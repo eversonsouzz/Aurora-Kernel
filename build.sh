@@ -122,7 +122,7 @@ step_config() {
 step_soc() {
 	echo "== [soc] Building SM7325 qcom-soc modules =="
 	ensure_soc_staging
-	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" KERNEL_SRC="$TOP" M="$SOC_STG/build" -j"$J" modules \
+	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" KERNEL_SRC="$TOP" SOC_STAGING="$SOC_STG" M="$SOC_STG/build" -j"$J" modules \
 		2>&1 | tee "$OUT/soc.log" | grep -E 'error:|Error |ERROR|undefined!|^make.*\*\*\*' || true
 	grep -q '\*\*\*' "$OUT/soc.log" && return 1 || return 0
 }
@@ -146,7 +146,7 @@ step_collect() {
 		cp "$LAH/arch/arm64/boot/dts/vendor/qcom/$f" "$DIST/dtb/"
 	done
 	"${KMAKE[@]}" O="$GKI" INSTALL_MOD_PATH="$DIST" INSTALL_MOD_STRIP=1 modules_install >/dev/null
-	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" KERNEL_SRC="$TOP" M="$SOC_STG/build" \
+	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" KERNEL_SRC="$TOP" SOC_STAGING="$SOC_STG" M="$SOC_STG/build" \
 		INSTALL_MOD_PATH="$DIST" INSTALL_MOD_STRIP=1 modules_install 2>&1 >/dev/null | grep -v 'Skipping depmod' || true
 	local krel
 	krel=$(ls "$DIST/lib/modules")
