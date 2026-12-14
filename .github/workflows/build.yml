@@ -12,8 +12,8 @@ on:
         required: false
         default: "aurora-v1.4.2"
         type: string
-      force_rebuild_gki:
-        description: "Ignore cached GKI/SDK and rebuild from scratch"
+      force_rebuild:
+        description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
         required: false
         default: false
         type: boolean
@@ -37,8 +37,10 @@ jobs:
       - name: Checkout Aurora Kernel
         uses: actions/checkout@v4
 
-      - name: Determine flavor and build name
+      - name: Determine flavor, build name, and per-stage cache keys
+        id: keys
         run: |
+          set -euo pipefail
           if [ "${GITHUB_REF_NAME}" = "aosp" ]; then
             echo "FLAVOR=aosp" >> "$GITHUB_ENV"
           else
@@ -47,13 +49,67 @@ jobs:
           BNAME="${{ inputs.build_name }}"
           echo "BUILD_NAME=${BNAME:-aurora-v1.4.2}" >> "$GITHUB_ENV"
 
+          hash_trees() {
+            git rev-parse "$@" | sha256sum | cut -c1-16
+          }
+
+          BASE=$(hash_trees \
+            HEAD:Makefile \
+            HEAD:arch/arm64/configs \
+            HEAD:arch/arm64/include/uapi/asm/setup.h \
+            HEAD:fs/exfat/dir.c \
+            HEAD:techpack/qcom-soc \
+            HEAD:arch/arm64/boot/dts/vendor)
+
+          emit() {
+            local name=$1; shift
+            local h
+            h=$(printf '%s\n' "$BASE" "$(git rev-parse "$@")" | sha256sum | cut -c1-16)
+            echo "${name}=aurora-${name}-v1-${h}" >> "$GITHUB_OUTPUT"
+          }
+
+          echo "base=aurora-base-v1-${BASE}" >> "$GITHUB_OUTPUT"
+          emit secure      HEAD:techpack/secure/ioncompat HEAD:techpack/secure/securemsm
+          emit display     HEAD:techpack/mm-drivers HEAD:techpack/display HEAD:techpack/graphics HEAD:techpack/samsung/qfprom-sys
+          emit touch       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/vibrator
+          emit wifibt      HEAD:techpack/wlan
+          emit compat      HEAD:techpack/secure/adsprpc HEAD:techpack/samsung/compat
+          emit power       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/power HEAD:techpack/samsung/oneui/a52sxq_core
+          emit audio       HEAD:techpack/mm-drivers HEAD:techpack/audio
+          emit video       HEAD:techpack/video
+          emit fingerprint HEAD:techpack/samsung/fingerprint
+          emit modem       HEAD:techpack/data
+          emit nfc         HEAD:techpack/samsung/nfc
+          emit sensors     HEAD:techpack/samsung/sensors HEAD:techpack/samsung/power
+          emit oneui       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/oneui HEAD:techpack/display/lcd_class
+          emit camera      HEAD:techpack/camera HEAD:techpack/secure/ioncompat HEAD:techpack/samsung/power/src-a73/leds
+
+      - name: Cache host .deb packages
+        uses: actions/cache@v4
+        with:
+          path: /tmp/host-debs
+          key: aurora-host-debs-v1-${{ runner.os }}
+
       - name: Install host build dependencies
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-            bc bison cpio curl device-tree-compiler flex git kmod libdw-dev libelf-dev \
-            libfdt-dev libssl-dev lz4 pkg-config python3 rsync unzip zip zlib1g-dev zstd
+          PKGS=(bc bison cpio curl device-tree-compiler flex git kmod libdw-dev libelf-dev libfdt-dev libssl-dev lz4 pkg-config python3 rsync unzip zip zlib1g-dev zstd)
+          if ls /tmp/host-debs/*.deb >/dev/null 2>&1; then
+            sudo dpkg -i /tmp/host-debs/*.deb || true
+          fi
+          MISSING=()
+          for p in "${PKGS[@]}"; do
+            dpkg -s "$p" >/dev/null 2>&1 || MISSING+=("$p")
+          done
+          if [ "${#MISSING[@]}" -gt 0 ]; then
+            mkdir -p /tmp/host-debs/partial
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get \
+              -o Dir::Cache::Archives=/tmp/host-debs -o APT::Keep-Downloaded-Packages=true \
+              install -y -qq --no-install-recommends "${MISSING[@]}"
+            sudo rm -rf /tmp/host-debs/partial /tmp/host-debs/lock
+            sudo chown -R "$(id -u):$(id -g)" /tmp/host-debs
+          fi
 
       - name: Cache Rust 1.82.0 toolchain + musl target
         uses: actions/cache@v4
@@ -119,48 +175,258 @@ jobs:
           echo "$HOST_PREFIX/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=$HOST_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
-      - name: Compute GKI/SDK cache key (git tree hashes)
-        id: base-key
-        run: |
-          KEY=$(git rev-parse \
-            HEAD:Makefile \
-            HEAD:arch/arm64/configs \
-            HEAD:arch/arm64/include/uapi/asm/setup.h \
-            HEAD:fs/exfat/dir.c \
-            HEAD:techpack/qcom-soc \
-            HEAD:arch/arm64/boot/dts/vendor | sha256sum | cut -c1-16)
-          echo "key=aurora-base-v1-$KEY" >> "$GITHUB_OUTPUT"
-          echo "Computed base cache key: aurora-base-v1-$KEY"
-
-      - name: Restore cached GKI dist + SDK
-        id: cache-base
-        if: ${{ !inputs.force_rebuild_gki }}
+      # ---------------- Restore all caches ----------------
+      - name: Restore GKI + SDK cache
+        id: c_base
+        if: ${{ !inputs.force_rebuild }}
         uses: actions/cache/restore@v4
         with:
           path: |
             out/dist
             out/sdk
-          key: ${{ steps.base-key.outputs.key }}
+          key: ${{ steps.keys.outputs.base }}
 
+      - name: Restore secure cache
+        id: c_secure
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/secure
+          key: ${{ steps.keys.outputs.secure }}
+
+      - name: Restore display + GPU cache
+        id: c_display
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/display
+          key: ${{ steps.keys.outputs.display }}
+
+      - name: Restore touch + vibrator cache
+        id: c_touch
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/touch
+          key: ${{ steps.keys.outputs.touch }}
+
+      - name: Restore Wi-Fi + BT cache
+        id: c_wifibt
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/wifibt
+          key: ${{ steps.keys.outputs.wifibt }}
+
+      - name: Restore compat (adsprpc/bwcompat/dspboot) cache
+        id: c_compat
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/compat
+          key: ${{ steps.keys.outputs.compat }}
+
+      - name: Restore power (S2MU106/SM5451) cache
+        id: c_power
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/power
+          key: ${{ steps.keys.outputs.power }}
+
+      - name: Restore audio (Bolero/CS35L41) cache
+        id: c_audio
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/audio
+          key: ${{ steps.keys.outputs.audio }}
+
+      - name: Restore video (msm-vidc) cache
+        id: c_video
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/video
+          key: ${{ steps.keys.outputs.video }}
+
+      - name: Restore fingerprint cache
+        id: c_fp
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/fingerprint
+          key: ${{ steps.keys.outputs.fingerprint }}
+
+      - name: Restore modem + IPA cache
+        id: c_modem
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/modem
+          key: ${{ steps.keys.outputs.modem }}
+
+      - name: Restore NFC cache
+        id: c_nfc
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/nfc
+          key: ${{ steps.keys.outputs.nfc }}
+
+      - name: Restore sensors cache
+        id: c_sensors
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/sensors
+          key: ${{ steps.keys.outputs.sensors }}
+
+      - name: Restore One UI + ntfs3 cache
+        id: c_oneui
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/oneui
+          key: ${{ steps.keys.outputs.oneui }}
+
+      - name: Restore camera + i2c-gpio cache
+        id: c_camera
+        if: ${{ !inputs.force_rebuild }}
+        uses: actions/cache/restore@v4
+        with:
+          path: out/modules/camera
+          key: ${{ steps.keys.outputs.camera }}
+
+      # ---------------- Build + immediately save each stage ----------------
       - name: Build Linux 6.12 GKI + SM7325 qcom-soc + base DTB
-        if: ${{ steps.cache-base.outputs.cache-hit != 'true' }}
+        if: ${{ steps.c_base.outputs.cache-hit != 'true' }}
         run: ./build.sh gki config soc dtbs collect
 
-      - name: Save GKI dist + SDK cache
-        if: ${{ !inputs.force_rebuild_gki && steps.cache-base.outputs.cache-hit != 'true' }}
+      - name: Save GKI + SDK cache
+        if: ${{ !inputs.force_rebuild && steps.c_base.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with:
           path: |
             out/dist
             out/sdk
-          key: ${{ steps.cache-base.outputs.cache-primary-key }}
+          key: ${{ steps.keys.outputs.base }}
 
-      - name: Hydrate SDK from cache
-        if: ${{ steps.cache-base.outputs.cache-hit == 'true' }}
+      - name: Hydrate SDK from cache (when any module needs building)
+        if: ${{ steps.c_base.outputs.cache-hit == 'true' && (steps.c_secure.outputs.cache-hit != 'true' || steps.c_display.outputs.cache-hit != 'true' || steps.c_touch.outputs.cache-hit != 'true' || steps.c_wifibt.outputs.cache-hit != 'true' || steps.c_compat.outputs.cache-hit != 'true' || steps.c_power.outputs.cache-hit != 'true' || steps.c_audio.outputs.cache-hit != 'true' || steps.c_video.outputs.cache-hit != 'true' || steps.c_fp.outputs.cache-hit != 'true' || steps.c_modem.outputs.cache-hit != 'true' || steps.c_nfc.outputs.cache-hit != 'true' || steps.c_sensors.outputs.cache-hit != 'true' || steps.c_oneui.outputs.cache-hit != 'true' || steps.c_camera.outputs.cache-hit != 'true') }}
         run: ./build.sh hydrate
 
-      - name: Build all Qualcomm & Samsung A73 techpack modules
-        run: ./build.sh modules
+      - name: Build secure modules
+        if: ${{ steps.c_secure.outputs.cache-hit != 'true' }}
+        run: ./build.sh secure
+      - name: Save secure cache
+        if: ${{ !inputs.force_rebuild && steps.c_secure.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/secure, key: "${{ steps.keys.outputs.secure }}" }
+
+      - name: Build display + GPU modules
+        if: ${{ steps.c_display.outputs.cache-hit != 'true' }}
+        run: ./build.sh display
+      - name: Save display + GPU cache
+        if: ${{ !inputs.force_rebuild && steps.c_display.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/display, key: "${{ steps.keys.outputs.display }}" }
+
+      - name: Build touch + vibrator modules
+        if: ${{ steps.c_touch.outputs.cache-hit != 'true' }}
+        run: ./build.sh touch
+      - name: Save touch + vibrator cache
+        if: ${{ !inputs.force_rebuild && steps.c_touch.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/touch, key: "${{ steps.keys.outputs.touch }}" }
+
+      - name: Build Wi-Fi + BT modules
+        if: ${{ steps.c_wifibt.outputs.cache-hit != 'true' }}
+        run: ./build.sh wifibt
+      - name: Save Wi-Fi + BT cache
+        if: ${{ !inputs.force_rebuild && steps.c_wifibt.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/wifibt, key: "${{ steps.keys.outputs.wifibt }}" }
+
+      - name: Build compat modules
+        if: ${{ steps.c_compat.outputs.cache-hit != 'true' }}
+        run: ./build.sh compat
+      - name: Save compat cache
+        if: ${{ !inputs.force_rebuild && steps.c_compat.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/compat, key: "${{ steps.keys.outputs.compat }}" }
+
+      - name: Build power modules
+        if: ${{ steps.c_power.outputs.cache-hit != 'true' }}
+        run: ./build.sh power
+      - name: Save power cache
+        if: ${{ !inputs.force_rebuild && steps.c_power.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/power, key: "${{ steps.keys.outputs.power }}" }
+
+      - name: Build audio modules
+        if: ${{ steps.c_audio.outputs.cache-hit != 'true' }}
+        run: ./build.sh audio
+      - name: Save audio cache
+        if: ${{ !inputs.force_rebuild && steps.c_audio.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/audio, key: "${{ steps.keys.outputs.audio }}" }
+
+      - name: Build video module
+        if: ${{ steps.c_video.outputs.cache-hit != 'true' }}
+        run: ./build.sh video
+      - name: Save video cache
+        if: ${{ !inputs.force_rebuild && steps.c_video.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/video, key: "${{ steps.keys.outputs.video }}" }
+
+      - name: Build fingerprint modules
+        if: ${{ steps.c_fp.outputs.cache-hit != 'true' }}
+        run: ./build.sh fingerprint
+      - name: Save fingerprint cache
+        if: ${{ !inputs.force_rebuild && steps.c_fp.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/fingerprint, key: "${{ steps.keys.outputs.fingerprint }}" }
+
+      - name: Build modem + IPA modules
+        if: ${{ steps.c_modem.outputs.cache-hit != 'true' }}
+        run: ./build.sh modem
+      - name: Save modem + IPA cache
+        if: ${{ !inputs.force_rebuild && steps.c_modem.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/modem, key: "${{ steps.keys.outputs.modem }}" }
+
+      - name: Build NFC module
+        if: ${{ steps.c_nfc.outputs.cache-hit != 'true' }}
+        run: ./build.sh nfc
+      - name: Save NFC cache
+        if: ${{ !inputs.force_rebuild && steps.c_nfc.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/nfc, key: "${{ steps.keys.outputs.nfc }}" }
+
+      - name: Build sensors module
+        if: ${{ steps.c_sensors.outputs.cache-hit != 'true' }}
+        run: ./build.sh sensors
+      - name: Save sensors cache
+        if: ${{ !inputs.force_rebuild && steps.c_sensors.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/sensors, key: "${{ steps.keys.outputs.sensors }}" }
+
+      - name: Build One UI + ntfs3 modules
+        if: ${{ steps.c_oneui.outputs.cache-hit != 'true' }}
+        run: ./build.sh oneui
+      - name: Save One UI + ntfs3 cache
+        if: ${{ !inputs.force_rebuild && steps.c_oneui.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/oneui, key: "${{ steps.keys.outputs.oneui }}" }
+
+      - name: Build camera + i2c-gpio modules
+        if: ${{ steps.c_camera.outputs.cache-hit != 'true' }}
+        run: ./build.sh camera
+      - name: Save camera + i2c-gpio cache
+        if: ${{ !inputs.force_rebuild && steps.c_camera.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with: { path: out/modules/camera, key: "${{ steps.keys.outputs.camera }}" }
 
       - name: Package Aurora Kernel TWRP ZIP
         run: ./build.sh zip
