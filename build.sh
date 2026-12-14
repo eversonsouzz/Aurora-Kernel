@@ -50,7 +50,7 @@ export LIBCLANG_PATH="${LIBCLANG_PATH:-$(dirname "$CLANG")/lib}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Aurora}"
 export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v1.4.2}"
 J=${J:-$(nproc)}
-FLAVOR=${FLAVOR:-oneui}
+FLAVOR=${FLAVOR:-aosp}
 BUILD_NAME=${BUILD_NAME:-aurora-v1.4.2}
 
 RUSTARGS=(RUSTC="$RUSTBIN/rustc" HOSTRUSTC="$RUSTBIN/rustc" BINDGEN="$BINDGEN")
