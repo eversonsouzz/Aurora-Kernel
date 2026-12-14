@@ -119,6 +119,19 @@ jobs:
           echo "$HOST_PREFIX/bin" >> "$GITHUB_PATH"
           echo "LD_LIBRARY_PATH=$HOST_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
+      - name: Compute GKI/SDK cache key (git tree hashes)
+        id: base-key
+        run: |
+          KEY=$(git rev-parse \
+            HEAD:Makefile \
+            HEAD:arch/arm64/configs \
+            HEAD:arch/arm64/include/uapi/asm/setup.h \
+            HEAD:fs/exfat/dir.c \
+            HEAD:techpack/qcom-soc \
+            HEAD:arch/arm64/boot/dts/vendor | sha256sum | cut -c1-16)
+          echo "key=aurora-base-v1-$KEY" >> "$GITHUB_OUTPUT"
+          echo "Computed base cache key: aurora-base-v1-$KEY"
+
       - name: Restore cached GKI dist + SDK
         id: cache-base
         if: ${{ !inputs.force_rebuild_gki }}
@@ -127,7 +140,7 @@ jobs:
           path: |
             out/dist
             out/sdk
-          key: aurora-base-v1-${{ hashFiles('Makefile', 'arch/arm64/configs/**', 'arch/arm64/include/uapi/asm/setup.h', 'fs/exfat/dir.c', 'techpack/qcom-soc/**', 'arch/arm64/boot/dts/vendor/**') }}
+          key: ${{ steps.base-key.outputs.key }}
 
       - name: Build Linux 6.12 GKI + SM7325 qcom-soc + base DTB
         if: ${{ steps.cache-base.outputs.cache-hit != 'true' }}
