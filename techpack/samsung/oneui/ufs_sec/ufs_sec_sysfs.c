@@ -46,7 +46,7 @@
 #include <ufs/ufs.h>
 #include <ufs/ufshcd.h>
 
-#include "../../../samsung612/modules/sec_core/include/linux/sec_class.h"
+#include "../../sec_core/include/linux/sec_class.h"
 
 /* Exported by the GKI core (EXPORT_SYMBOL_GPL), declared only in ufshcd-priv.h. */
 int ufshcd_query_descriptor_retry(struct ufs_hba *hba, enum query_opcode opcode,
