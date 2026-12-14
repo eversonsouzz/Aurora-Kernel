@@ -190,3 +190,5 @@ sphinx_*/
 /scripts/aurora/a52boot/target/
 /scripts/aurora/a52boot/out/
 /scripts/aurora/ufdt-host/ufdt-check
+!.github/
+!.github/**

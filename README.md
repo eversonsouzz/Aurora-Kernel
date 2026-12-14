@@ -1,156 +1,62 @@
-# How do I submit patches to Android Common Kernels
+# Aurora Kernel — Linux 6.12 for Samsung Galaxy A73 5G (`a73xq` / SM-A736B)
 
-1. BEST: Make all of your changes to upstream Linux. If appropriate, backport to the stable releases.
-   These patches will be merged automatically in the corresponding common kernels. If the patch is already
-   in upstream Linux, post a backport of the patch that conforms to the patch requirements below.
-   - Do not send patches upstream that contain only symbol exports. To be considered for upstream Linux,
-additions of `EXPORT_SYMBOL_GPL()` require an in-tree modular driver that uses the symbol -- so include
-the new driver or changes to an existing driver in the same patchset as the export.
-   - When sending patches upstream, the commit message must contain a clear case for why the patch
-is needed and beneficial to the community. Enabling out-of-tree drivers or functionality is not
-a persuasive case.
+Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12`)** kernel source tree for the Samsung Galaxy A73 5G (Qualcomm Snapdragon 778G / SM7325 / `yupik`), organized in the standard Android/Qualcomm `techpack/` layout so ROM and kernel developers can navigate, patch, and build directly without external donor scripts.
 
-2. LESS GOOD: Develop your patches out-of-tree (from an upstream Linux point-of-view). Unless these are
-   fixing an Android-specific bug, these are very unlikely to be accepted unless they have been
-   coordinated with kernel-team@android.com. If you want to proceed, post a patch that conforms to the
-   patch requirements below.
+## Branches
 
-# Common Kernel patch requirements
+| Branch | Target ROM | Packaging |
+| --- | --- | --- |
+| **`oneui`** *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules |
+| **`aosp`** | AOSP / LineageOS (Simon1511 `sm7325`) | Live-repack TWRP zip (`a52boot`, preserves LineageOS ramdisk & `fstab.qcom`) + raw prebuilts (`Image`, `vendor_boot.dtb`, `dtbo.img`, `modules/`) + LineageOS UDFPS/FOD (`fod_pressed` sysfs, `finger_mask`/HBM guards) |
 
-- All patches must conform to the Linux kernel coding standards and pass `scripts/checkpatch.pl`
-- Patches shall not break gki_defconfig or allmodconfig builds for arm, arm64, x86, x86_64 architectures
-(see  https://source.android.com/setup/build/building-kernels)
-- If the patch is not merged from an upstream branch, the subject must be tagged with the type of patch:
-`UPSTREAM:`, `BACKPORT:`, `FROMGIT:`, `FROMLIST:`, or `ANDROID:`.
-- All patches must have a `Change-Id:` tag (see https://gerrit-review.googlesource.com/Documentation/user-changeid.html)
-- If an Android bug has been assigned, there must be a `Bug:` tag.
-- All patches must have a `Signed-off-by:` tag by the author and the submitter
+## Repository Layout
 
-Additional requirements are listed below based on patch type
-
-## Requirements for backports from mainline Linux: `UPSTREAM:`, `BACKPORT:`
-
-- If the patch is a cherry-pick from Linux mainline with no changes at all
-    - tag the patch subject with `UPSTREAM:`.
-    - add upstream commit information with a `(cherry picked from commit ...)` line
-    - Example:
-        - if the upstream commit message is
 ```
-        important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        UPSTREAM: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
+.
+├── arch/arm64/
+│   ├── boot/dts/
+│   │   ├── vendor/              # Qualcomm SM7325 / yupik base devicetree
+│   │   └── samsung/a73xq/       # All Galaxy A73 5G DTS/DTSI overlays
+│   └── configs/vendor/          # lahaina_perf.fragment
+├── drivers/, kernel/, mm/, net/, fs/, include/, ...   # Linux 6.12.81 ACK (pre-patched)
+├── techpack/
+│   ├── qcom-soc/                # SM7325 SoC drivers (pre-patched)
+│   ├── display/                 # MSM DRM + Samsung 4 A73 AMOLED panels + lcd + notifier
+│   ├── mm-drivers/              # hw_fence, sync_fence, msm_ext_display
+│   ├── graphics/                # Adreno 642L KGSL
+│   ├── video/                   # Venus/iris2 V4L2 (msm-vidc)
+│   ├── camera/                  # Spectra 6.12 + A73 108MP/OIS/6-sensor config
+│   ├── audio/                   # Bolero + Q6/ADSP + Cirrus Logic CS35L41 stereo amps
+│   ├── wlan/                    # WCN6750 qcacld-3.0 + icnss2 + BT + subsys_compat
+│   ├── data/                    # dataipa + datarmnet + datarmnet-ext + modem-guard + drb
+│   ├── secure/                  # securemsm + ioncompat + frpc-adsprpc
+│   └── samsung/                 # A73 Samsung drivers (S2MU106, SM5451, Synaptics S3908,
+│                                #   Goodix GW9558X, NXP PN547, vibrator, sensors, compat, oneui)
+├── scripts/aurora/              # Packaging, DTB fixups, a52boot, ABL libufdt checker
+├── build.sh                     # Unified single-command build script
+└── .github/workflows/build.yml  # Self-contained GitHub Actions CI
 ```
 
-- If the patch requires any changes from the upstream version, tag the patch with `BACKPORT:`
-instead of `UPSTREAM:`.
-    - use the same tags as `UPSTREAM:`
-    - add comments about the changes under the `(cherry picked from commit ...)` line
-    - Example:
-```
-        BACKPORT: important patch from upstream
+## Building
 
-        This is the detailed description of the important patch
+Requires AOSP Clang (`clang-r547379`), Rust `1.82.0` (`aarch64-unknown-linux-musl` + `rust-src`), `bindgen`, `pahole >= 1.28`, and standard kernel host tools (`dtc`, `fdtoverlay`, `lz4`, `cpio`, `python3`).
 
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
+```bash
+# Full build + flashable TWRP zip (One UI):
+FLAVOR=oneui ./build.sh all
 
-        Bug: 135791357
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        (cherry picked from commit c31e73121f4c1ec41143423ac6ce3ce6dafdcec1)
-        [joe: Resolved minor conflict in drivers/foo/bar.c ]
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
+# Full build + live-repack TWRP zip + raw prebuilts (AOSP / LineageOS):
+FLAVOR=aosp ./build.sh all
+
+# Incremental module rebuild + zip:
+./build.sh power zip
 ```
 
-## Requirements for other backports: `FROMGIT:`, `FROMLIST:`,
+## Credits
 
-- If the patch has been merged into an upstream maintainer tree, but has not yet
-been merged into Linux mainline
-    - tag the patch subject with `FROMGIT:`
-    - add info on where the patch came from as `(cherry picked from commit <sha1> <repo> <branch>)`. This
-must be a stable maintainer branch (not rebased, so don't use `linux-next` for example).
-    - if changes were required, use `BACKPORT: FROMGIT:`
-    - Example:
-        - if the commit message in the maintainer tree is
-```
-        important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-```
->- then Joe Smith would upload the patch for the common kernel as
-```
-        FROMGIT: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        (cherry picked from commit 878a2fd9de10b03d11d2f622250285c7e63deace
-         https://git.kernel.org/pub/scm/linux/kernel/git/foo/bar.git test-branch)
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-
-- If the patch has been submitted to LKML, but not accepted into any maintainer tree
-    - tag the patch subject with `FROMLIST:`
-    - add a `Link:` tag with a link to the submittal on lore.kernel.org
-    - add a `Bug:` tag with the Android bug (required for patches not accepted into
-a maintainer tree)
-    - if changes were required, use `BACKPORT: FROMLIST:`
-    - Example:
-```
-        FROMLIST: important patch from upstream
-
-        This is the detailed description of the important patch
-
-        Signed-off-by: Fred Jones <fred.jones@foo.org>
-
-        Bug: 135791357
-        Link: https://lore.kernel.org/lkml/20190619171517.GA17557@someone.com/
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If a patch has been submitted to the community, but rejected, do NOT use the
-  `FROMLIST:` tag to try to hide this fact.  Use the `ANDROID:` tag as
-  described below as this must be considered as an Android-specific submission,
-  not an upstream submission as the community will not accept these changes
-  as-is.
-
-## Requirements for Android-specific patches: `ANDROID:`
-
-- If the patch is fixing a bug to Android-specific code
-    - tag the patch subject with `ANDROID:`
-    - add a `Fixes:` tag that cites the patch with the bug
-    - Example:
-```
-        ANDROID: fix android-specific bug in foobar.c
-
-        This is the detailed description of the important fix
-
-        Fixes: 1234abcd2468 ("foobar: add cool feature")
-        Change-Id: I4caaaa566ea080fa148c5e768bb1a0b6f7201c01
-        Signed-off-by: Joe Smith <joe.smith@foo.org>
-```
-
-- If the patch is a new feature
-    - tag the patch subject with `ANDROID:`
-    - add a `Bug:` tag with the Android bug (required for android-specific features)
-
+- **@kusti420** — SM7325 Linux 6.12 bring-up foundation
+- **@Simon1511** — LineageOS `sm7325` / `a73xq` AOSP kernel & UDFPS/HBM adaptations
+- **@OmarAlsmehan** — Nova-Kernel SM7325 reference
+- **@utkustnr** — MCK reference
+- **@salvogiangri** — UN1CA
+- **@eversonsouzz** — Aurora Kernel Galaxy A73 5G port & maintenance

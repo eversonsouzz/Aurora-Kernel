@@ -1,0 +1,168 @@
+name: Aurora Kernel (Linux 6.12) — Galaxy A73 5G (a73xq)
+
+on:
+  push:
+    branches:
+      - oneui
+      - aosp
+  workflow_dispatch:
+    inputs:
+      build_name:
+        description: "Release tag suffix (e.g. aurora-v1.4.2)"
+        required: false
+        default: "aurora-v1.4.2"
+        type: string
+      force_rebuild_gki:
+        description: "Ignore cached GKI/SDK and rebuild from scratch"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ANDROID_TREE: /tmp/android-tools
+
+    steps:
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Checkout Aurora Kernel
+        uses: actions/checkout@v4
+
+      - name: Determine flavor and build name
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "aosp" ]; then
+            echo "FLAVOR=aosp" >> "$GITHUB_ENV"
+          else
+            echo "FLAVOR=oneui" >> "$GITHUB_ENV"
+          fi
+          BNAME="${{ inputs.build_name }}"
+          echo "BUILD_NAME=${BNAME:-aurora-v1.4.2}" >> "$GITHUB_ENV"
+
+      - name: Install host build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            bc bison cpio curl device-tree-compiler flex git kmod libdw-dev libelf-dev \
+            libfdt-dev libssl-dev lz4 pkg-config python3 rsync unzip zip zlib1g-dev zstd
+
+      - name: Cache Rust 1.82.0 toolchain + musl target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup
+            ~/.cargo/bin
+          key: aurora-rust-v1-1.82.0-musl
+
+      - name: Install Rust 1.82.0 (kernel Rust + a52boot musl target)
+        run: |
+          set -euo pipefail
+          if [ ! -x "$HOME/.rustup/toolchains/1.82.0-x86_64-unknown-linux-gnu/bin/rustc" ]; then
+            rustup toolchain install 1.82.0 --profile minimal --component rust-src
+          fi
+          rustup target list --installed | grep -qx aarch64-unknown-linux-musl || \
+            rustup target add aarch64-unknown-linux-musl
+
+      - name: Cache Clang r547379, bindgen, and pahole v1.28
+        uses: actions/cache@v4
+        with:
+          path: /tmp/android-tools
+          key: aurora-tools-v1-r547379-pahole128
+
+      - name: Fetch AOSP Clang r547379, bindgen, and build pahole v1.28
+        run: |
+          set -euo pipefail
+          CLANG_DIR="$ANDROID_TREE/prebuilts/clang/host/linux-x86/clang-r547379"
+          TOOLS_BIN="$ANDROID_TREE/prebuilts/clang-tools/linux-x86/bin"
+          HOST_PREFIX="$ANDROID_TREE/host"
+          mkdir -p "$CLANG_DIR" "$TOOLS_BIN" "$HOST_PREFIX"
+
+          if [ ! -x "$CLANG_DIR/bin/clang" ]; then
+            for ref in refs/heads/main refs/tags/android-16.0.0_r1 refs/tags/android-15.0.0_r36; do
+              url="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/${ref}/clang-r547379.tar.gz"
+              if curl -fL --retry 3 --retry-delay 5 "$url" -o /tmp/clang.tar.gz; then
+                tar -xzf /tmp/clang.tar.gz -C "$CLANG_DIR"
+                rm -f /tmp/clang.tar.gz
+                break
+              fi
+            done
+          fi
+          "$CLANG_DIR/bin/clang" --version
+
+          if ! LIBCLANG_PATH="$CLANG_DIR/lib" "$TOOLS_BIN/bindgen" --version >/dev/null 2>&1; then
+            cargo install --locked bindgen-cli --version 0.69.4
+            cp -f "$(command -v bindgen)" "$TOOLS_BIN/bindgen"
+          fi
+
+          if [ ! -x "$HOST_PREFIX/bin/pahole" ]; then
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends cmake ninja-build
+            rm -rf /tmp/dwarves-src /tmp/dwarves-build
+            git clone --depth 1 --branch v1.28 --recurse-submodules --shallow-submodules \
+              https://github.com/acmel/dwarves.git /tmp/dwarves-src
+            cmake -S /tmp/dwarves-src -B /tmp/dwarves-build -G Ninja \
+              -DCMAKE_BUILD_TYPE=Release -D__LIB=lib \
+              -DCMAKE_INSTALL_PREFIX="$HOST_PREFIX" -DCMAKE_INSTALL_RPATH="$HOST_PREFIX/lib"
+            cmake --build /tmp/dwarves-build -j"$(nproc)"
+            cmake --install /tmp/dwarves-build
+            rm -rf /tmp/dwarves-src /tmp/dwarves-build
+          fi
+
+          echo "$HOST_PREFIX/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$HOST_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+
+      - name: Restore cached GKI dist + SDK
+        id: cache-base
+        if: ${{ !inputs.force_rebuild_gki }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            out/dist
+            out/sdk
+          key: aurora-base-v1-${{ hashFiles('Makefile', 'arch/arm64/configs/**', 'arch/arm64/include/uapi/asm/setup.h', 'fs/exfat/dir.c', 'techpack/qcom-soc/**', 'arch/arm64/boot/dts/vendor/**') }}
+
+      - name: Build Linux 6.12 GKI + SM7325 qcom-soc + base DTB
+        if: ${{ steps.cache-base.outputs.cache-hit != 'true' }}
+        run: ./build.sh gki config soc dtbs collect
+
+      - name: Save GKI dist + SDK cache
+        if: ${{ !inputs.force_rebuild_gki && steps.cache-base.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            out/dist
+            out/sdk
+          key: ${{ steps.cache-base.outputs.cache-primary-key }}
+
+      - name: Hydrate SDK from cache
+        if: ${{ steps.cache-base.outputs.cache-hit == 'true' }}
+        run: ./build.sh hydrate
+
+      - name: Build all Qualcomm & Samsung A73 techpack modules
+        run: ./build.sh modules
+
+      - name: Package Aurora Kernel TWRP ZIP
+        run: ./build.sh zip
+
+      - name: Upload Aurora Kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-a73xq
+          path: out-aurora/
+          retention-days: 14
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-build-logs-${{ env.FLAVOR }}
+          path: out/*.log
+          retention-days: 7
