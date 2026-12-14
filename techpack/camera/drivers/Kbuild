@@ -239,7 +239,7 @@ ifeq ($(CONFIG_SPECTRA_CAMERA),m)
 endif
 
 # ---- a52sxq 6.12 port additions (drivers612/camera/Kbuild.tail) ----
-ccflags-y += -I$(srctree)/../soc-repo/include -I$(srctree)/../soc-repo/include/uapi
+ccflags-y += -I$(srctree)/techpack/qcom-soc/include -I$(srctree)/techpack/qcom-soc/include/uapi
 CFLAGS_cam_trace.o := -I$(src)/cam_utils
 # 5.4 structs end in one-element arrays used as flexible arrays; GKI's
 # UBSAN bounds traps turn every such access into a panic (redwood hit it in
