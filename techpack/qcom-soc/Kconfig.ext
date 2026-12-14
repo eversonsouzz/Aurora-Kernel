@@ -1,0 +1,2 @@
+# generated for Aurora Kernel
+source "$(KCONFIG_EXT_PREFIX)Kconfig.msm"
