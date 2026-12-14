@@ -61,7 +61,7 @@
 #include <linux/version.h>
 #include <linux/namei.h>
 #include <linux/path.h>
-#include "../../../../bsp612/kernel/fs/proc/internal.h"	/* struct proc_inode (RANDSTRUCT_NONE) */
+#include "../../../../fs/proc/internal.h"	/* struct proc_inode (RANDSTRUCT_NONE) */
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
 static inline struct kernfs_node *a52_kn_parent(struct kernfs_node *kn) { return rcu_dereference_raw(kn->__parent); }
