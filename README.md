@@ -20,9 +20,9 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party `android16-6.12` GKI images | **Experimental** (Strict GKI KMI) |
 
 > [!WARNING]
-> As branches GKI ([`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) e [`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki)) continuam **experimentais** e voltadas exclusivamente para testes com imagens GKI **`android16-6.12`** de terceiros (AnyKernel3 / WildKernels / KernelSU-Next / SUSFS) — **`oneui-gki` já testada e bootando** (ex.: `6.12.92-android16-Wild`). Para uso diário estável, utilize sempre as branches principais (**`oneui`** / **`aosp`**).
-> - **KMI congelada:** apenas imagens que preservam a KMI congelada do `android16-6.12` dão boot (builds LTS sem KMI congelada ou `6.18-android17` falham ao carregar os módulos de vendor).
-> - **SD card exFAT:** trocar o `Image` do Aurora por um GKI genérico remove o patch in-tree em [`fs/exfat/dir.c`](fs/exfat/dir.c) (`CONFIG_EXFAT_FS=y`), deixando a leitura de pastas em cartões SD exFAT mais lenta.
+> The GKI branches ([`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) and [`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki)) remain **experimental** and are dedicated exclusively to testing third-party **`android16-6.12`** GKI images (AnyKernel3 / WildKernels / KernelSU-Next / SUSFS) — with **`oneui-gki` already tested and verified booting** (e.g., `6.12.92-android16-Wild`). For stable daily use, always use the main branches (**`oneui`** / **`aosp`**).
+> - **Frozen KMI only:** only images preserving the frozen `android16-6.12` KMI will boot (non-frozen LTS builds or `6.18-android17` fail to load vendor modules).
+> - **exFAT SD card speed:** replacing Aurora's `Image` with a generic GKI drops the in-tree [`fs/exfat/dir.c`](fs/exfat/dir.c) readahead plug fix (`CONFIG_EXFAT_FS=y`), making directory listing on exFAT external SD cards slower.
 
 ## Guides & Documentation
 
