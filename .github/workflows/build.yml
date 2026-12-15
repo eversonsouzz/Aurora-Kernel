@@ -65,10 +65,10 @@ jobs:
             local name=$1; shift
             local h
             h=$(printf '%s\n' "$BASE" "$(git rev-parse "$@")" | sha256sum | cut -c1-16)
-            echo "${name}=aurora-${name}-v1-${h}" >> "$GITHUB_OUTPUT"
+            echo "${name}=aurora-${name}-v2-${h}" >> "$GITHUB_OUTPUT"
           }
 
-          echo "base=aurora-base-v1-${BASE}" >> "$GITHUB_OUTPUT"
+          echo "base=aurora-base-v2-${BASE}" >> "$GITHUB_OUTPUT"
           emit secure      HEAD:techpack/secure/ioncompat HEAD:techpack/secure/securemsm
           emit display     HEAD:techpack/mm-drivers HEAD:techpack/display HEAD:techpack/graphics HEAD:techpack/samsung/qfprom-sys
           emit touch       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/vibrator
@@ -128,23 +128,23 @@ jobs:
           rustup target list --installed | grep -qx aarch64-unknown-linux-musl || \
             rustup target add aarch64-unknown-linux-musl
 
-      - name: Cache Clang r547379, bindgen, and pahole v1.28
+      - name: Cache Clang r536225, bindgen, and pahole v1.28
         uses: actions/cache@v4
         with:
           path: /tmp/android-tools
-          key: aurora-tools-v2-r547379-pahole128-bindgen695
+          key: aurora-tools-v3-r536225-pahole128-bindgen695
 
-      - name: Fetch AOSP Clang r547379, bindgen, and build pahole v1.28
+      - name: Fetch AOSP Clang r536225, bindgen, and build pahole v1.28
         run: |
           set -euo pipefail
-          CLANG_DIR="$ANDROID_TREE/prebuilts/clang/host/linux-x86/clang-r547379"
+          CLANG_DIR="$ANDROID_TREE/prebuilts/clang/host/linux-x86/clang-r536225"
           TOOLS_BIN="$ANDROID_TREE/prebuilts/clang-tools/linux-x86/bin"
           HOST_PREFIX="$ANDROID_TREE/host"
           mkdir -p "$CLANG_DIR" "$TOOLS_BIN" "$HOST_PREFIX"
 
           if [ ! -x "$CLANG_DIR/bin/clang" ]; then
             for ref in refs/heads/main refs/tags/android-16.0.0_r1 refs/tags/android-15.0.0_r36; do
-              url="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/${ref}/clang-r547379.tar.gz"
+              url="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/${ref}/clang-r536225.tar.gz"
               if curl -fL --retry 3 --retry-delay 5 "$url" -o /tmp/clang.tar.gz; then
                 tar -xzf /tmp/clang.tar.gz -C "$CLANG_DIR"
                 rm -f /tmp/clang.tar.gz
