@@ -2,7 +2,7 @@
 
 Este documento reúne **todos os detalhes técnicos** de como o **Aurora Kernel (Linux 6.12.81)** foi construído e portado para o **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** — tanto para **One UI** quanto para **AOSP / LineageOS** (testado no **Axion Android 16**).
 
-O objetivo é que **qualquer pessoa** consiga entender, reproduzir, modificar e depurar tudo **sem precisar de IA**.
+O objetivo é que **qualquer pessoa** consiga entender, reproduzir, modificar e depurar tudo **passo a passo e de forma independente**.
 
 ---
 
@@ -213,7 +213,7 @@ FLAVOR=aosp ./build.sh all
 
 ---
 
-## 8. Checklist Real de Depuração no Celular (Termux + Root, Sem IA)
+## 8. Checklist Real de Depuração no Celular (Termux + Root)
 
 | Sintoma | Comando no Termux (`su`) | O que verificar |
 | --- | --- | --- |
