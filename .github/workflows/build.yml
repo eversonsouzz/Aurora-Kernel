@@ -440,11 +440,56 @@ jobs:
       - name: Package Aurora Kernel TWRP ZIP
         run: ./build.sh zip
 
-      - name: Upload Aurora Kernel artifacts
+      - name: Upload pure TWRP ZIP to Gofile
+        id: gofile
+        run: |
+          set -euo pipefail
+          ZIP=$(ls -1 out-aurora/Aurora-Kernel-*.zip | head -n 1)
+          ZIP_NAME=$(basename "$ZIP")
+          ZIP_SIZE=$(du -h "$ZIP" | cut -f1)
+          SHA=$(awk '{print $1}' out-aurora/SHA256SUMS)
+
+          RESP=$(curl -sS --retry 3 --retry-delay 3 -F "file=@${ZIP}" https://upload.gofile.io/uploadfile || true)
+          LINK=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d.get("data",{}).get("downloadPage",""))' "$RESP" 2>/dev/null || true)
+
+          if [ -z "$LINK" ]; then
+            SRV=$(curl -sS https://api.gofile.io/servers | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d["data"]["servers"][0]["name"])' 2>/dev/null || true)
+            if [ -n "$SRV" ]; then
+              RESP=$(curl -sS --retry 3 --retry-delay 3 -F "file=@${ZIP}" "https://${SRV}.gofile.io/contents/uploadfile" || true)
+              LINK=$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d.get("data",{}).get("downloadPage",""))' "$RESP" 2>/dev/null || true)
+            fi
+          fi
+
+          echo "========================================================"
+          echo "  FILE:   $ZIP_NAME ($ZIP_SIZE)"
+          echo "  SHA256: $SHA"
+          echo "  GOFILE: ${LINK:-upload failed}"
+          echo "========================================================"
+
+          {
+            echo "## Aurora Kernel — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
+            echo ""
+            if [ -n "$LINK" ]; then
+              echo "### [Download direto no Gofile (ZIP puro pronto pro TWRP)](${LINK})"
+            else
+              echo "⚠️ Upload no Gofile falhou nesta rodada — use o artefato do GitHub abaixo."
+            fi
+            echo ""
+            echo "| Campo | Valor |"
+            echo "|---|---|"
+            echo "| Arquivo | \`${ZIP_NAME}\` |"
+            echo "| Tamanho | \`${ZIP_SIZE}\` |"
+            echo "| Branch / Flavor | \`${GITHUB_REF_NAME}\` (\`${FLAVOR}\`) |"
+            echo "| SHA256 | \`${SHA}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Aurora Kernel artifacts (GitHub)
         uses: actions/upload-artifact@v4
         with:
           name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-a73xq
-          path: out-aurora/
+          path: |
+            out-aurora/Aurora-Kernel-*.zip
+            out-aurora/SHA256SUMS
           retention-days: 14
 
       - name: Upload build logs on failure
