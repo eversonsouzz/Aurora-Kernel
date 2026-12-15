@@ -51,8 +51,9 @@ extern int set_freq_limit(unsigned int id, unsigned int freq) __weak;
  */
 static int (*p_set_freq_limit)(unsigned int id, unsigned int freq) = set_freq_limit;
 
-/* sched-walt.ko, EXPORT_SYMBOL_GPL: looked up lazily with symbol_get(). */
-extern int sched_set_boost(int type);
+/* sched-walt.ko, EXPORT_SYMBOL_GPL: weak ABS64 data-initializer binding (KMI-safe, no __symbol_get). */
+extern int sched_set_boost(int type) __weak;
+static int (*p_sched_set_boost)(int type) = sched_set_boost;
 
 /* ----------------------------------------------------------------------------------------- */
 /* Built-in copy of the 5.4 DT node (arch/arm64/boot/dts/samsung/a52/a52sxq/                  */
@@ -103,7 +104,6 @@ static bool ib_dying;
 static int evdev_mt_slot;
 static int evdev_mt_event[MAX_DEVICE_TYPE_NUM];
 static int current_hmp_boost;
-static int (*p_sched_set_boost)(int type);
 
 /* ----------------------------------------------------------------------------------------- */
 /* resource back ends (5.4 input_booster_qc.c) */
@@ -119,11 +119,12 @@ static void set_hmp(int level)
 		current_hmp_boost = level;
 	}
 	pr_booster("hmp_boost : %d\n", level);
-	if (!p_sched_set_boost)
-		p_sched_set_boost = symbol_get(sched_set_boost);
-	if (p_sched_set_boost) {
-		if (p_sched_set_boost(level) < 0)
-			pr_err_once("sched_set_boost(%d) failed\n", level);
+	{
+		int (*fn)(int) = READ_ONCE(p_sched_set_boost);
+		if (fn) {
+			if (fn(level) < 0)
+				pr_err_once("sched_set_boost(%d) failed\n", level);
+		}
 	}
 }
 
@@ -1018,8 +1019,6 @@ static void __exit input_booster_exit(void)
 		rel[HMPBOOST] = 0;
 	ib_release_booster(rel);
 	mutex_unlock(&ib_lock);
-	if (p_sched_set_boost)
-		symbol_put(sched_set_boost);
 
 	if (ib_class_ok) {
 		for (i = 0; i < MAX_DEVICE_TYPE_NUM; i++)

@@ -2767,17 +2767,20 @@ error_allocate_mem:
 
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
 /*
- * a52sxq 6.12: charger (VBUS) state to the touch IC, as on 5.4 (CONFIG_VBUS_NOTIFIER=y there:
- * the IC switches to its charger noise mode). On 5.4 everything is built in; here the notifier
- * lives in vbus_notifier.ko, which the ramdisks load one stage AFTER the touch driver. A direct
- * call would make stm_ts.ko depend on it (other load order, modules.dep change), so the two
- * functions are looked up with symbol_get() once the module is there. vbus_notifier_register()
- * replays the current VBUS state to a new listener, so a late bind loses nothing. A ramdisk
- * whose vbus_notifier.ko has no a52sxq_vbus_notifier_register: one line after the last try, no
- * charger mode (as before this change).
+ * KMI-safe soft weak binding (no __symbol_get/__symbol_put, which are trimmed from strict
+ * android16-6.12 GKI images). Address taken only in non-const static data initializers
+ * (R_AARCH64_ABS64) and read via READ_ONCE to avoid GOT relocations on arm64.
  */
 #define STM_TS_VBUS_BIND_MS	2000
-#define STM_TS_VBUS_BIND_TRIES	45
+
+extern int a52sxq_vbus_notifier_register(struct notifier_block *nb,
+		notifier_fn_t notifier, vbus_notifier_device_t listener) __weak;
+extern int a52sxq_vbus_notifier_unregister(struct notifier_block *nb) __weak;
+static int (*p_stm_vbus_reg)(struct notifier_block *nb,
+		notifier_fn_t notifier, vbus_notifier_device_t listener) =
+	a52sxq_vbus_notifier_register;
+static int (*p_stm_vbus_unreg)(struct notifier_block *nb) =
+	a52sxq_vbus_notifier_unregister;
 
 static void stm_ts_vbus_bind_work(struct work_struct *work)
 {
@@ -2787,22 +2790,13 @@ static void stm_ts_vbus_bind_work(struct work_struct *work)
 	if (ts->plat_data->shutdown_called || ts->vbus_bound)
 		return;
 
-	reg = symbol_get(a52sxq_vbus_notifier_register);
-	if (!reg) {
-		if (++ts->vbus_bind_tries < STM_TS_VBUS_BIND_TRIES)
-			schedule_delayed_work(&ts->vbus_bind_work, msecs_to_jiffies(STM_TS_VBUS_BIND_MS));
-		else
-			input_err(true, &ts->client->dev,
-					"%s: no a52sxq_vbus_notifier_register after %d tries: no charger mode\n",
-					__func__, ts->vbus_bind_tries);
+	reg = READ_ONCE(p_stm_vbus_reg);
+	if (!reg)
 		return;
-	}
 
-	/* the reference on vbus_notifier.ko taken by symbol_get() is kept while registered */
 	ts->vbus_bound = true;
 	reg(&ts->vbus_nb, stm_ts_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
-	input_info(true, &ts->client->dev, "%s: vbus notifier registered (try %d)\n",
-			__func__, ts->vbus_bind_tries + 1);
+	input_info(true, &ts->client->dev, "%s: vbus notifier registered\n", __func__);
 }
 
 static void stm_ts_vbus_unbind(struct stm_ts_data *ts)
@@ -2812,12 +2806,9 @@ static void stm_ts_vbus_unbind(struct stm_ts_data *ts)
 	cancel_delayed_work_sync(&ts->vbus_bind_work);
 	if (!ts->vbus_bound)
 		return;
-	unreg = symbol_get(a52sxq_vbus_notifier_unregister);
-	if (unreg) {
+	unreg = READ_ONCE(p_stm_vbus_unreg);
+	if (unreg)
 		unreg(&ts->vbus_nb);
-		symbol_put(a52sxq_vbus_notifier_unregister);
-		symbol_put(a52sxq_vbus_notifier_register);
-	}
 	ts->vbus_bound = false;
 }
 #endif

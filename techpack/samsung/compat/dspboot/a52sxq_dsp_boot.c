@@ -733,6 +733,9 @@ static void tunables_write(void)
 }
 #endif
 
+extern int sched_set_boost(int type) __weak;
+static int (*p_sched_set_boost)(int type) = sched_set_boost;
+
 static void walt_boost_release_fn(struct work_struct *w)
 {
 #ifdef A52_TUNABLES
@@ -741,7 +744,7 @@ static void walt_boost_release_fn(struct work_struct *w)
 #endif
 	if (l3_vote_release)
 		l3_vote_release_do();
-	int (*set_boost)(int) = (int (*)(int))__symbol_get("sched_set_boost");
+	int (*set_boost)(int) = READ_ONCE(p_sched_set_boost);
 	int ret;
 
 	if (!set_boost) {
@@ -749,7 +752,6 @@ static void walt_boost_release_fn(struct work_struct *w)
 		return;
 	}
 	ret = set_boost(-1);
-	symbol_put_addr(set_boost);
 	pr_info("a52sxq_dsp_boot: WALT boot boost released (sched_set_boost(-1) = %d)\n", ret);
 }
 static DECLARE_DELAYED_WORK(walt_boost_work, walt_boost_release_fn);
