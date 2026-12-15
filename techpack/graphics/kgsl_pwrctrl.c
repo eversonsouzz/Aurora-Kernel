@@ -7,6 +7,7 @@
 #include <linux/clk/qcom.h>
 #include <linux/devfreq.h>
 #include <linux/fs.h>
+#include <linux/kernfs.h>
 #include <linux/interconnect.h>
 #include <linux/iopoll.h>
 #include <linux/version.h>
@@ -1389,38 +1390,38 @@ static ssize_t _gpu_devfreq_file(struct kgsl_device *device, const char *name,
 		char *rbuf, const char *wbuf, size_t count)
 {
 	struct devfreq *devfreq = device->pwrscale.devfreqptr;
-	char *kpath, *path;
-	struct file *filp;
-	loff_t pos = 0;
-	ssize_t ret;
+	struct kobject *kobj;
+	struct kernfs_node *kn;
+	const struct sysfs_ops *ops;
+	ssize_t ret = -EIO;
 
 	if (IS_ERR_OR_NULL(devfreq))
 		return -ENODEV;
 
-	kpath = kobject_get_path(&devfreq->dev.kobj, GFP_KERNEL);
-	if (!kpath)
-		return -ENOMEM;
+	kobj = &devfreq->dev.kobj;
+	if (!kobj->sd || !kobj->ktype || !kobj->ktype->sysfs_ops)
+		return -ENODEV;
 
-	path = kasprintf(GFP_KERNEL, "/sys%s/%s", kpath, name);
-	kfree(kpath);
-	if (!path)
-		return -ENOMEM;
+	kn = kernfs_find_and_get(kobj->sd, name);
+	if (!kn)
+		return -ENOENT;
 
-	filp = filp_open(path, wbuf ? O_WRONLY : O_RDONLY, 0);
-	kfree(path);
-	if (IS_ERR(filp))
-		return PTR_ERR(filp);
+	if (kernfs_type(kn) != KERNFS_FILE || !kn->priv) {
+		kernfs_put(kn);
+		return -EINVAL;
+	}
 
+	ops = kobj->ktype->sysfs_ops;
 	if (wbuf) {
-		ret = kernel_write(filp, wbuf, count, &pos);
-	} else {
-		ret = kernel_read(filp, rbuf, PAGE_SIZE - 1, &pos);
-		if (ret >= 0)
+		if (ops->store)
+			ret = ops->store(kobj, kn->priv, wbuf, count);
+	} else if (ops->show) {
+		ret = ops->show(kobj, kn->priv, rbuf);
+		if (ret >= 0 && ret < PAGE_SIZE)
 			rbuf[ret] = '\0';
 	}
 
-	filp_close(filp, NULL);
-
+	kernfs_put(kn);
 	return ret;
 }
 

@@ -21,12 +21,68 @@
  */
 #define pr_fmt(fmt) "sdfat-alias: " fmt
 
+#include <linux/cred.h>
 #include <linux/fs.h>
 #include <linux/fs_context.h>
 #include <linux/fs_parser.h>
 #include <linux/module.h>
+#include <linux/mutex.h>
+#include <linux/nsproxy.h>
 #include <linux/slab.h>
 #include <linux/string.h>
+#include <linux/user_namespace.h>
+#include <net/net_namespace.h>
+
+static int sdfat_parse_param_source(struct fs_context *fc, struct fs_parameter *param)
+{
+	if (strcmp(param->key, "source") != 0)
+		return -ENOPARAM;
+	if (param->type != fs_value_is_string)
+		return invalf(fc, "Non-string source");
+	if (fc->source)
+		return invalf(fc, "Multiple sources");
+	fc->source = param->string;
+	param->string = NULL;
+	return 0;
+}
+
+/*
+ * KMI-safe replacement for fs_context_for_mount() (trimmed from abi.stg).
+ * Takes ownership of the module reference already held by get_fs_type().
+ */
+static struct fs_context *sdfat_fs_context_for_mount(struct file_system_type *fs_type,
+						     unsigned int sb_flags)
+{
+	struct fs_context *n;
+	int ret;
+
+	n = kzalloc(sizeof(*n), GFP_KERNEL_ACCOUNT);
+	if (!n) {
+		module_put(fs_type->owner);
+		return ERR_PTR(-ENOMEM);
+	}
+
+	n->purpose = FS_CONTEXT_FOR_MOUNT;
+	n->sb_flags = sb_flags;
+	n->fs_type = fs_type;	/* inherits get_fs_type() module ref; freed by put_fs_context() */
+	n->cred = get_current_cred();
+	n->net_ns = get_net(current->nsproxy->net_ns);
+	n->log.prefix = fs_type->name;
+	mutex_init(&n->uapi_mutex);
+	n->user_ns = get_user_ns(n->cred->user_ns);
+
+	if (!fs_type->init_fs_context) {
+		put_fs_context(n);
+		return ERR_PTR(-EOPNOTSUPP);
+	}
+	ret = fs_type->init_fs_context(n);
+	if (ret < 0) {
+		put_fs_context(n);
+		return ERR_PTR(ret);
+	}
+	n->need_free = true;
+	return n;
+}
 
 enum { SDFAT_AUTO, SDFAT_EXFAT, SDFAT_VFAT };
 
@@ -85,7 +141,7 @@ static int sdfat_parse_param(struct fs_context *fc, struct fs_parameter *param)
 	struct sdfat_opt *o;
 	int ret;
 
-	ret = vfs_parse_fs_param_source(fc, param);
+	ret = sdfat_parse_param_source(fc, param);
 	if (ret != -ENOPARAM)
 		return ret;
 
@@ -150,8 +206,7 @@ static int sdfat_forward(struct fs_context *fc, bool exfat, bool silent)
 	type = get_fs_type(name);
 	if (!type)
 		return -ENODEV;
-	n = fs_context_for_mount(type, fc->sb_flags | (silent ? SB_SILENT : 0));
-	module_put(type->owner);	/* fs_context_for_mount() holds its own reference */
+	n = sdfat_fs_context_for_mount(type, fc->sb_flags | (silent ? SB_SILENT : 0));
 	if (IS_ERR(n))
 		return PTR_ERR(n);
 
