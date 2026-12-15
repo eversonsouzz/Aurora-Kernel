@@ -6,8 +6,8 @@
 #   ./build.sh [step ...]        (default: all)
 #
 # Steps:
-#   gki          Build Linux 6.12 GKI Image + GKI modules (out/gki)
-#   config       Configure out/lahaina with lahaina_perf.fragment + qcom-soc Kconfig
+#   gki          Build Linux 6.12 GKI Image + GKI modules (out/gki, gki_defconfig + a73xq_gki.fragment)
+#   config       Configure out/lahaina with a73xq_gki.fragment + lahaina_perf.fragment + qcom-soc Kconfig
 #   soc          Stage & build SM7325 (lahaina/yupik) SoC modules
 #   dtbs         Build base yupik DTB from arch/arm64/boot/dts/vendor
 #   collect      Collect out/dist (Image, DTB, stripped modules, depmod) + out/sdk
@@ -95,24 +95,20 @@ step_gki() {
 	echo "== [gki] Building Linux 6.12 GKI Image + modules =="
 	rm -f "$TOP"/localversion* "$TOP/.scmversion"
 	"${KMAKE[@]}" O="$GKI" gki_defconfig >/dev/null
-	"$TOP/scripts/config" --file "$GKI/.config" \
-		--set-str CONFIG_LOCALVERSION "-Aurora" \
-		--disable CONFIG_LOCALVERSION_AUTO \
-		--disable CONFIG_ZRAM_DEF_COMP_LZORLE \
-		--enable CONFIG_ZRAM_DEF_COMP_LZ4
+	( cd "$TOP" && ARCH=arm64 LLVM="$CLANG/" \
+		scripts/kconfig/merge_config.sh -m -O "$GKI" "$GKI/.config" "$TOP/arch/arm64/configs/vendor/a73xq_gki.fragment" >/dev/null )
 	"${KMAKE[@]}" O="$GKI" olddefconfig >/dev/null
 	"${KMAKE[@]}" O="$GKI" -j"$J" Image modules 2>&1 | tee "$OUT/gki.log" | grep -E 'error:|Error [0-9]|^make.*\*\*\*' || true
 	[ -f "$GKI/arch/arm64/boot/Image" ] && [ -f "$GKI/Module.symvers" ]
 }
 
 step_config() {
-	echo "== [config] Preparing out/lahaina with lahaina_perf.fragment =="
+	echo "== [config] Preparing out/lahaina with a73xq_gki.fragment + lahaina_perf.fragment =="
 	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" gki_defconfig >/dev/null
 	( cd "$TOP" && ARCH=arm64 LLVM="$CLANG/" KCONFIG_EXT_PREFIX="$SOC_SRC/" \
-		scripts/kconfig/merge_config.sh -m -O "$LAH" "$LAH/.config" "$TOP/arch/arm64/configs/vendor/lahaina_perf.fragment" >/dev/null )
-	"$TOP/scripts/config" --file "$LAH/.config" \
-		--set-str CONFIG_LOCALVERSION "-Aurora" \
-		--disable CONFIG_LOCALVERSION_AUTO
+		scripts/kconfig/merge_config.sh -m -O "$LAH" "$LAH/.config" \
+		"$TOP/arch/arm64/configs/vendor/a73xq_gki.fragment" \
+		"$TOP/arch/arm64/configs/vendor/lahaina_perf.fragment" >/dev/null )
 	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" olddefconfig >/dev/null
 	"${KMAKE[@]}" O="$LAH" KCONFIG_EXT_PREFIX="$SOC_SRC/" -j"$J" modules_prepare 2>&1 | tail -3
 	cp "$GKI/Module.symvers" "$LAH/Module.symvers"
