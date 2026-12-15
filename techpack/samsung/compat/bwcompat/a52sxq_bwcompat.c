@@ -150,6 +150,23 @@ static struct kernfs_node *sysfs_root(void)
 	return kn;
 }
 
+static inline void a52_kmi_kernfs_get(struct kernfs_node *kn)
+{
+	if (kn) {
+		WARN_ON(!atomic_read(&kn->count));
+		atomic_inc(&kn->count);
+	}
+}
+
+static inline struct kobject *a52_kmi_kobject_get_unless_zero(struct kobject *kobj)
+{
+	if (!kobj)
+		return NULL;
+	if (!kref_get_unless_zero(&kobj->kref))
+		return NULL;
+	return kobj;
+}
+
 /* "a/b/c" below the sysfs root -> referenced kernfs node (symlinks followed), or NULL */
 static struct kernfs_node *kn_lookup(const char *path)
 {
@@ -161,7 +178,7 @@ static struct kernfs_node *kn_lookup(const char *path)
 	dup = kstrdup(path, GFP_KERNEL);
 	if (!dup)
 		return NULL;
-	kernfs_get(kn);
+	a52_kmi_kernfs_get(kn);
 	p = dup;
 	while (kn && (comp = strsep(&p, "/"))) {
 		if (!*comp)
@@ -171,7 +188,7 @@ static struct kernfs_node *kn_lookup(const char *path)
 		kn = next;
 		if (kn && kernfs_type(kn) == KERNFS_LINK) {
 			next = kn->symlink.target_kn;
-			kernfs_get(next);
+			a52_kmi_kernfs_get(next);
 			kernfs_put(kn);
 			kn = next;
 		}
@@ -196,7 +213,7 @@ static ssize_t attr_store(const char *path, const char *val)
 		kernfs_put(kn);
 		return -EINVAL;
 	}
-	kobj = kobject_get_unless_zero(parent->priv);
+	kobj = a52_kmi_kobject_get_unless_zero(parent->priv);
 	if (!kobj) {
 		kernfs_put(kn);
 		return -ENODEV;

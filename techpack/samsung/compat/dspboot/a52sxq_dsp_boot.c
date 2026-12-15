@@ -206,6 +206,13 @@ static int swr_collect(struct device *dev, void *data)
 	return 0;
 }
 
+static inline int a52_kmi_device_reprobe(struct device *dev)
+{
+	if (dev->driver)
+		device_release_driver(dev);
+	return device_attach(dev);
+}
+
 /* outside the bus iteration: the master's remove deletes its slave devices */
 static unsigned int swr_reprobe(void)
 {
@@ -214,7 +221,7 @@ static unsigned int swr_reprobe(void)
 
 	bus_for_each_dev(&platform_bus_type, NULL, &l, swr_collect);
 	for (i = 0; i < l.n; i++) {
-		int ret = device_reprobe(l.d[i]);
+		int ret = a52_kmi_device_reprobe(l.d[i]);
 
 		dev_info(l.d[i], "a52sxq_dsp_boot: SoundWire master with an unbound slave re-probed (%d)\n", ret);
 		put_device(l.d[i]);
@@ -455,6 +462,23 @@ static struct kernfs_node *a52_sysfs_root(void)
 	return kn;
 }
 
+static inline void a52_kmi_kernfs_get(struct kernfs_node *kn)
+{
+	if (kn) {
+		WARN_ON(!atomic_read(&kn->count));
+		atomic_inc(&kn->count);
+	}
+}
+
+static inline struct kobject *a52_kmi_kobject_get_unless_zero(struct kobject *kobj)
+{
+	if (!kobj)
+		return NULL;
+	if (!kref_get_unless_zero(&kobj->kref))
+		return NULL;
+	return kobj;
+}
+
 /* "/sys/a/b/c" -> referenced kernfs node of c (symlinks followed), or NULL */
 static struct kernfs_node *a52_kn_lookup(struct kernfs_node *root, const char *path)
 {
@@ -465,7 +489,7 @@ static struct kernfs_node *a52_kn_lookup(struct kernfs_node *root, const char *p
 
 	if (!strncmp(p, "/sys/", 5))
 		p += 5;
-	kernfs_get(root);
+	a52_kmi_kernfs_get(root);
 	kn = root;
 	while (*p) {
 		for (i = 0; p[i] && p[i] != '/' && i < (int)sizeof(comp) - 1; i++)
@@ -482,7 +506,7 @@ static struct kernfs_node *a52_kn_lookup(struct kernfs_node *root, const char *p
 			return NULL;
 		if (kernfs_type(next) == KERNFS_LINK) {
 			kn = next->symlink.target_kn;
-			kernfs_get(kn);
+			a52_kmi_kernfs_get(kn);
 			kernfs_put(next);
 		} else {
 			kn = next;
@@ -657,7 +681,7 @@ static void a52_sysfs_set_perms(struct kernfs_node *root, const char *path,
 		kernfs_put(kn);
 		return;
 	}
-	kobj = kobject_get_unless_zero(parent->priv);
+	kobj = a52_kmi_kobject_get_unless_zero(parent->priv);
 	attr = kn->priv;
 	if (kobj && kobj->sd == parent) {
 		ret = sysfs_file_change_owner(kobj, attr->name, uid, gid);

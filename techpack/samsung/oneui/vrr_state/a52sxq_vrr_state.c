@@ -79,6 +79,14 @@ static DEVICE_ATTR_RO(panel_vcom_type);
 static struct device_attribute *a52_attrs[] = { &dev_attr_vrr_state, &dev_attr_panel_vcom_type };
 static bool a52_added[ARRAY_SIZE(a52_attrs)];
 
+static inline void a52_kmi_kernfs_get(struct kernfs_node *kn)
+{
+	if (kn) {
+		WARN_ON(!atomic_read(&kn->count));
+		atomic_inc(&kn->count);
+	}
+}
+
 /* kernfs node of /sys/class/lcd/panel's target directory, with a kernfs reference, or NULL */
 static struct kernfs_node *panel_kn(void)
 {
@@ -101,10 +109,10 @@ static struct kernfs_node *panel_kn(void)
 		return NULL;		/* panel not registered yet */
 	if (kernfs_type(a) == KERNFS_LINK && a->symlink.target_kn) {
 		t = a->symlink.target_kn;	/* the link holds a reference on its target */
-		kernfs_get(t);
+		a52_kmi_kernfs_get(t);
 	} else if (kernfs_type(a) == KERNFS_DIR) {
 		t = a;
-		kernfs_get(t);
+		a52_kmi_kernfs_get(t);
 	}
 	kernfs_put(a);
 	if (t && (kernfs_type(t) != KERNFS_DIR || !t->priv)) {
