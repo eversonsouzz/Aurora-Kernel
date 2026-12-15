@@ -4,3 +4,6 @@ CONFIG_LOCALVERSION="-Aurora"
 # CONFIG_ZRAM_DEF_COMP_LZORLE is not set
 CONFIG_ZRAM_DEF_COMP_LZ4=y
 CONFIG_THERMAL_STATISTICS=y
+# Disable RUST_INLINE_HELPERS: rustup rustc 1.82.0 emits LLVM 19.1.1 bitcode
+# which older AOSP clang-r536225 (LLVM 19.0.1) miscompiles in __ashmem_init.
+# CONFIG_RUST_INLINE_HELPERS is not set
