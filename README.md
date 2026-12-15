@@ -14,15 +14,17 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 
 | Branch | Target ROM | Packaging | Status |
 | --- | --- | --- | --- |
-| [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Boots on A73 |
-| [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip (`boot.img`, `vendor_boot.img` with AOSP `ext4`/`f2fs`/`erofs` no-AVB `fstab.qcom`, `dtbo.img`) + raw prebuilts + LineageOS UDFPS/FOD (`fod_pressed` sysfs, `finger_mask`/HBM guards) | Boots on AOSP (tested on Axion Android 16) |
-| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party `android16-6.12` GKI images (Google GKI, WildKernels, KernelSU-Next, SUSFS) | **Experimental** — verified booting (e.g. `6.12.92-Wild`) |
-| [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party `android16-6.12` GKI images | **Experimental** (Strict GKI KMI) |
+| [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Stable — boots on A73 |
+| [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip (`boot.img`, `vendor_boot.img` with AOSP `ext4`/`f2fs`/`erofs` no-AVB `fstab.qcom`, `dtbo.img`) + raw prebuilts + LineageOS UDFPS/FOD (`fod_pressed` sysfs, `finger_mask`/HBM guards) | Stable — boots on AOSP (Android 16/17) |
+| [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) | AOSP / LineageOS (`sm7325`) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party `android16-6.12` GKI images (Google GKI, WildKernels, KernelSU-Next, SUSFS) | **Stable** — verified on AOSP (e.g. `6.12.92-Wild`) |
+| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party `android16-6.12` GKI images (Google GKI, WildKernels, KernelSU-Next, SUSFS) | **Experimental** — boots on One UI 9 (`6.12.92-Wild`); fails at boot animation on One UI 8 |
 
-> [!WARNING]
-> The GKI branches ([`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) and [`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki)) remain **experimental** and are dedicated exclusively to testing third-party **`android16-6.12`** GKI images (AnyKernel3 / WildKernels / KernelSU-Next / SUSFS) — with **`oneui-gki` already tested and verified booting** (e.g., `6.12.92-android16-Wild`). For stable daily use, always use the main branches (**`oneui`** / **`aosp`**).
+> [!NOTE]
+> The GKI branches ([`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) and [`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki)) are dedicated to third-party **`android16-6.12`** GKI images (AnyKernel3 / WildKernels / KernelSU-Next / SUSFS):
+> - **`aosp-gki` is stable** and verified on AOSP (e.g., `6.12.92-android16-Wild`), including `/chosen/bootargs` → `/firmware/android` mirroring to recover properties truncated at 2048 bytes (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*`).
+> - **`oneui-gki` remains experimental** — verified booting on **One UI 9** (`6.12.92-android16-Wild`), but **does not finish booting on One UI 8** (gets stuck/dies at the boot animation). For One UI 8 / stable daily One UI use, use **`oneui`**.
 > - **Frozen KMI only:** only images preserving the frozen `android16-6.12` KMI will boot (non-frozen LTS builds or `6.18-android17` fail to load vendor modules).
-> - **exFAT SD card speed:** replacing Aurora's `Image` with a generic GKI drops the in-tree [`fs/exfat/dir.c`](fs/exfat/dir.c) readahead plug fix (`CONFIG_EXFAT_FS=y`), making directory listing on exFAT external SD cards slower.
+> - **exFAT SD card speed:** replacing Aurora's `Image` with a generic GKI drops the in-tree [`fs/exfat/dir.c`](fs/exfat/dir.c) readahead plug fix (`CONFIG_EXFAT_FS=y`), making directory listing on exFAT external SD cards slightly slower (much less noticeable on AOSP with `fuse-bpf` than on One UI).
 
 ## Guides & Documentation
 
