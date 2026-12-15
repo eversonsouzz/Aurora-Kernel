@@ -3,9 +3,9 @@
 # Aurora Kernel (Linux 6.12) TWRP packager for Samsung Galaxy A73 5G (SM-A736B / a73xq)
 #
 # Supports:
-#   FLAVOR=oneui (default)  Direct MCK-style TWRP zip (boot.img + vendor_boot.img + dtbo.img)
-#   FLAVOR=aosp             Live-repack TWRP zip (a52boot-arm64, preserves LineageOS/AOSP ramdisk
-#                           and fstab.qcom) + raw prebuilts (Image, vendor_boot.dtb, dtbo.img, modules/)
+#   FLAVOR=oneui (default)  Direct TWRP zip (boot.img + vendor_boot.img + dtbo.img) for One UI
+#   FLAVOR=aosp             Direct TWRP zip (boot.img + vendor_boot.img + dtbo.img) for AOSP/LineageOS
+#                           with AOSP ext4/f2fs/erofs no-AVB fstab.qcom in vendor_boot ramdisk
 #
 # Usage:
 #   FLAVOR=oneui ./scripts/aurora/package-zip.sh [name] [out_dir]
@@ -485,47 +485,62 @@ fi
 [ -n "${GPU_BUSY_UP:-}" ] && echo "options governor_msm_adreno_tz a52_busy_up_pct=$GPU_BUSY_UP" >> "$LM/modules.options"
 echo 'options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=qcom,adsp-notify+qcom,msm-audio-apr+qcom,audio-ref-clk+qcom,msm-cdc-pinctrl+qcom,q6core-audio+qcom,adsp-loader' >> "$LM/modules.options"
 
+if [ "$FLAVOR" = "aosp" ] && [ -f "$HERE/aosp-fstab.qcom" ]; then
+	mkdir -p "$RD/first_stage_ramdisk"
+	cp "$HERE/aosp-fstab.qcom" "$RD/first_stage_ramdisk/fstab.qcom"
+	echo "== AOSP fstab.qcom (ext4/f2fs/erofs, no-AVB) injected into vendor_boot ramdisk"
+fi
+
 (cd "$RD" && find . -mindepth 1 | LC_ALL=C sort | cpio -o -H newc --quiet --owner=0:0) | lz4 -l -12 -q > "$K/vendor-ramdisk-a73.cpio.lz4"
 printf '\0\0\0\0' >> "$K/vendor-ramdisk-a73.cpio.lz4"
 
 VER_TAG="${NAME#aurora-}"
 
-if [ "$FLAVOR" = "oneui" ]; then
-	# ---------------------------------------------------------------- 6a. OneUI Direct Images TWRP ZIP
+# ---------------------------------------------------------------- 6. Direct Images TWRP ZIP (OneUI & AOSP)
+if [ "$FLAVOR" = "aosp" ] && [ -f "$HERE/a73-base-aosp/boot-base.img" ] && [ -f "$HERE/a73-base-aosp/vendor_boot-base.img" ]; then
+	BASE_DIR="$HERE/a73-base-aosp"
+else
 	BASE_DIR="$HERE/a73-base"
-	[ -f "$BASE_DIR/boot-base.img" ] || die "missing $BASE_DIR/boot-base.img"
-	[ -f "$BASE_DIR/vendor_boot-base.img" ] || die "missing $BASE_DIR/vendor_boot-base.img"
+fi
+[ -f "$BASE_DIR/boot-base.img" ] || die "missing $BASE_DIR/boot-base.img"
+[ -f "$BASE_DIR/vendor_boot-base.img" ] || die "missing $BASE_DIR/vendor_boot-base.img"
 
+if [ "$FLAVOR" = "aosp" ]; then
+	ZK="Aurora-Kernel-${VER_TAG}-aosp-a73xq-twrp.zip"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP ($KREL)"
+else
 	ZK="Aurora-Kernel-${VER_TAG}-oneui-a73xq-twrp.zip"
 	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI ($KREL)"
-	IMG_WORK=$ST/imgwork
-	ZIMG=$ST/zimg
-	mkdir -p "$IMG_WORK" "$ZIMG/images" "$ZIMG/META-INF/com/google/android"
+fi
 
-	cp "$BASE_DIR/boot-base.img" "$IMG_WORK/boot-in.img"
-	truncate -s 100663296 "$IMG_WORK/boot-in.img"
-	cp "$BASE_DIR/vendor_boot-base.img" "$IMG_WORK/vendor_boot-in.img"
-	truncate -s 100663296 "$IMG_WORK/vendor_boot-in.img"
+IMG_WORK=$ST/imgwork
+ZIMG=$ST/zimg
+mkdir -p "$IMG_WORK" "$ZIMG/images" "$ZIMG/META-INF/com/google/android"
 
-	"$AKH" mkboot "$IMG_WORK/boot-in.img" "$K/Image" "$IMG_WORK/boot-full.img"
-	"$AKH" mkvendor "$IMG_WORK/vendor_boot-in.img" "$K/vendor_boot.dtb" "$K/vendor-cmdline.txt" \
-		"$K/vendor-ramdisk-a73.cpio.lz4" "$IMG_WORK/vendor_boot-full.img"
-	"$AKH" budget "$IMG_WORK/boot-full.img" "$IMG_WORK/vendor_boot-full.img"
+cp "$BASE_DIR/boot-base.img" "$IMG_WORK/boot-in.img"
+truncate -s 100663296 "$IMG_WORK/boot-in.img"
+cp "$BASE_DIR/vendor_boot-base.img" "$IMG_WORK/vendor_boot-in.img"
+truncate -s 100663296 "$IMG_WORK/vendor_boot-in.img"
 
-	trim4k() {
-		local src=$1 dst=$2
-		local csz=$("$AKH" info "$src" | sed -n 's/^content_size=//p')
-		local aligned=$(( (csz + 4095) / 4096 * 4096 ))
-		dd if="$src" of="$dst" bs=4096 count=$(( aligned / 4096 )) status=none
-	}
-	trim4k "$IMG_WORK/boot-full.img" "$ZIMG/images/boot.img"
-	trim4k "$IMG_WORK/vendor_boot-full.img" "$ZIMG/images/vendor_boot.img"
-	DTBO_SZ=$(stat -c %s "$K/dtbo.raw")
-	cp "$K/dtbo.raw" "$ZIMG/images/dtbo.img"
-	truncate -s $(( (DTBO_SZ + 4095) / 4096 * 4096 )) "$ZIMG/images/dtbo.img"
+"$AKH" mkboot "$IMG_WORK/boot-in.img" "$K/Image" "$IMG_WORK/boot-full.img"
+"$AKH" mkvendor "$IMG_WORK/vendor_boot-in.img" "$K/vendor_boot.dtb" "$K/vendor-cmdline.txt" \
+	"$K/vendor-ramdisk-a73.cpio.lz4" "$IMG_WORK/vendor_boot-full.img"
+"$AKH" budget "$IMG_WORK/boot-full.img" "$IMG_WORK/vendor_boot-full.img"
 
-	printf '# Dummy file\n' > "$ZIMG/META-INF/com/google/android/updater-script"
-	cat > "$ZIMG/META-INF/com/google/android/update-binary" <<UBEOF
+trim4k() {
+	local src=$1 dst=$2
+	local csz=$("$AKH" info "$src" | sed -n 's/^content_size=//p')
+	local aligned=$(( (csz + 4095) / 4096 * 4096 ))
+	dd if="$src" of="$dst" bs=4096 count=$(( aligned / 4096 )) status=none
+}
+trim4k "$IMG_WORK/boot-full.img" "$ZIMG/images/boot.img"
+trim4k "$IMG_WORK/vendor_boot-full.img" "$ZIMG/images/vendor_boot.img"
+DTBO_SZ=$(stat -c %s "$K/dtbo.raw")
+cp "$K/dtbo.raw" "$ZIMG/images/dtbo.img"
+truncate -s $(( (DTBO_SZ + 4095) / 4096 * 4096 )) "$ZIMG/images/dtbo.img"
+
+printf '# Dummy file\n' > "$ZIMG/META-INF/com/google/android/updater-script"
+cat > "$ZIMG/META-INF/com/google/android/update-binary" <<UBEOF
 #!/sbin/sh
 OUTFD=/proc/self/fd/\$2
 ZIPFILE="\$3"
@@ -549,62 +564,8 @@ dd if="\$TMPDIR/images/vendor_boot.img" of="/dev/block/bootdevice/by-name/vendor
 sync; set_progress 100; rm -rf "\$TMPDIR"
 ui_print "$TITLE_INSTALL installed successfully!"
 UBEOF
-	chmod 0755 "$ZIMG/META-INF/com/google/android/update-binary"
-	python3 -I "$HERE/detzip.py" "$OUT/$ZK" "$ZIMG"
-else
-	# ---------------------------------------------------------------- 6b. AOSP/LineageOS Live-Repack TWRP ZIP + Raw Prebuilts
-	ZK="Aurora-Kernel-${VER_TAG}-aosp-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP/LineageOS ($KREL)"
-	ZAOSP=$ST/zaosp
-	mkdir -p "$ZAOSP/bin" "$ZAOSP/kernel" "$ZAOSP/META-INF/com/google/android"
-	cp "$AKA" "$ZAOSP/bin/a52boot"
-	chmod 0755 "$ZAOSP/bin/a52boot"
-	cp "$K/Image" "$K/vendor_boot.dtb" "$K/vendor-cmdline.txt" "$K/vendor-ramdisk-a73.cpio.lz4" "$K/dtbo.raw" "$ZAOSP/kernel/"
-
-	printf '# Dummy file\n' > "$ZAOSP/META-INF/com/google/android/updater-script"
-	cat > "$ZAOSP/META-INF/com/google/android/update-binary" <<UBEOF
-#!/sbin/sh
-OUTFD=/proc/self/fd/\$2
-ZIPFILE="\$3"
-TMPDIR="/tmp/aurora-aosp-flash"
-ui_print() { while [ "\$1" ]; do echo -e "ui_print \$1\nui_print" >> "\$OUTFD"; shift; done; }
-set_progress() { echo "set_progress \$1" >> "\$OUTFD"; }
-ui_print "********************************************"
-ui_print "   $TITLE_INSTALL"
-ui_print "   Preserves LineageOS/AOSP ramdisk & fstab "
-ui_print "          Galaxy A73 5G (a73xq)             "
-ui_print "********************************************"
-if ! getprop ro.boot.bootloader | grep -qE "A736"; then ui_print "! Not Galaxy A73 5G, aborting"; exit 1; fi
-rm -rf "\$TMPDIR" && mkdir -p "\$TMPDIR"
-unzip -o "\$ZIPFILE" "bin/a52boot" "kernel/*" -d "\$TMPDIR" >/dev/null || exit 1
-chmod 0755 "\$TMPDIR/bin/a52boot"
-AK="\$TMPDIR/bin/a52boot"
-BYNAME="/dev/block/bootdevice/by-name"
-set_progress 20; ui_print "- Reading current ROM boot & vendor_boot..."
-dd if="\$BYNAME/boot" of="\$TMPDIR/boot-in.img" bs=4M || exit 1
-dd if="\$BYNAME/vendor_boot" of="\$TMPDIR/vendor_boot-in.img" bs=4M || exit 1
-set_progress 45; ui_print "- Repacking boot & vendor_boot (preserving AOSP ramdisk)..."
-"\$AK" mkboot "\$TMPDIR/boot-in.img" "\$TMPDIR/kernel/Image" "\$TMPDIR/boot-out.img" || exit 1
-"\$AK" mkvendor "\$TMPDIR/vendor_boot-in.img" "\$TMPDIR/kernel/vendor_boot.dtb" "\$TMPDIR/kernel/vendor-cmdline.txt" \
-	"\$TMPDIR/kernel/vendor-ramdisk-a73.cpio.lz4" "\$TMPDIR/vendor_boot-out.img" || exit 1
-"\$AK" budget "\$TMPDIR/boot-out.img" "\$TMPDIR/vendor_boot-out.img" || exit 1
-set_progress 70; ui_print "- Flashing boot, dtbo and vendor_boot..."
-dd if="\$TMPDIR/boot-out.img" of="\$BYNAME/boot" bs=4M || exit 1
-dd if="\$TMPDIR/kernel/dtbo.raw" of="\$BYNAME/dtbo" bs=4M || exit 1
-dd if="\$TMPDIR/vendor_boot-out.img" of="\$BYNAME/vendor_boot" bs=4M || exit 1
-sync; set_progress 100; rm -rf "\$TMPDIR"
-ui_print "$TITLE_INSTALL installed successfully!"
-UBEOF
-	chmod 0755 "$ZAOSP/META-INF/com/google/android/update-binary"
-	python3 -I "$HERE/detzip.py" "$OUT/$ZK" "$ZAOSP"
-
-	# Also export raw AOSP prebuilts for ROM/LineageOS integration
-	PRE="$OUT/aosp-prebuilt"
-	rm -rf "$PRE" && mkdir -p "$PRE/modules"
-	cp "$K/Image" "$K/vendor_boot.dtb" "$K/dtbo.raw" "$K/vendor-cmdline.txt" "$PRE/"
-	mv "$PRE/dtbo.raw" "$PRE/dtbo.img"
-	cp -a "$LM/." "$PRE/modules/"
-fi
+chmod 0755 "$ZIMG/META-INF/com/google/android/update-binary"
+python3 -I "$HERE/detzip.py" "$OUT/$ZK" "$ZIMG"
 
 (cd "$OUT" && sha256sum "$ZK" > SHA256SUMS)
 unzip -tq "$OUT/$ZK" > /dev/null || die "$ZK: unzip -t failed"
