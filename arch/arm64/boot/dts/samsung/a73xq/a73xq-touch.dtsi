@@ -107,7 +107,6 @@
 		sec,area-size = <133 266 341>;
 		sec,max_coords = <4096 4096>;
 		enable_settings_aot;
-		support_dex_mode;
 		support_ear_detect_mode;
 		support_refresh_rate_mode;
 		support_open_short_test;
