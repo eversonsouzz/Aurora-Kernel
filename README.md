@@ -16,6 +16,11 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | --- | --- | --- | --- |
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Boots on A73 |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip (`boot.img`, `vendor_boot.img` with AOSP `ext4`/`f2fs`/`erofs` no-AVB `fstab.qcom`, `dtbo.img`) + raw prebuilts + LineageOS UDFPS/FOD (`fod_pressed` sysfs, `finger_mask`/HBM guards) | Boots on AOSP (tested on Axion Android 16) |
+| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party GKI `6.12.81` images (Google GKI, WildKernels, KernelSU-Next, SUSFS) | **Experimental** (Strict GKI KMI) |
+| [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) with strict `abi.stg` KMI audit for 3rd-party GKI `6.12.81` images | **Experimental** (Strict GKI KMI) |
+
+> [!WARNING]
+> As branches GKI ([`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) e [`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki)) são **experimentais** e voltadas exclusivamente para testes com imagens GKI `6.12.81` de terceiros (AnyKernel3 / WildKernels / KernelSU-Next / SUSFS). Para uso diário estável, utilize as branches principais (`oneui` / `aosp`).
 
 ## Guides & Documentation
 
