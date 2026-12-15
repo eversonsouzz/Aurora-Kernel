@@ -447,9 +447,12 @@ static int sc_val[SC_N];
 static const int sc_max[SC_N] = { 5, 4, 1000, 1000, 1000, 1000 };
 static struct ctl_table_header *sc_hdr;
 
+extern int sched_set_boost(int type) __weak;
+static int (*p_sched_set_boost)(int type) = sched_set_boost;
+
 static void sc_forward_boost(int type)
 {
-	int (*fn)(int) = (int (*)(int))__symbol_get("sched_set_boost");
+	int (*fn)(int) = READ_ONCE(p_sched_set_boost);
 	int ret;
 
 	if (!fn) {
@@ -459,7 +462,6 @@ static void sc_forward_boost(int type)
 	ret = fn(type);		/* WALT validates the type itself (-EINVAL) */
 	if (ret)
 		pr_warn_ratelimited("sched_set_boost(%d) = %d\n", type, ret);
-	symbol_put_addr(fn);
 }
 
 static int sc_handler(const struct ctl_table *table, int write, void *buffer, size_t *lenp, loff_t *ppos)

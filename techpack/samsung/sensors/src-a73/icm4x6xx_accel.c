@@ -629,47 +629,22 @@ void accel_factory_init_work(void)
 }
 
 #ifdef CONFIG_SEC_VIB_NOTIFIER
-#define A73_MOTOR_BIND_MS	2000
-#define A73_MOTOR_BIND_TRIES	90
-
-static void a73_motor_bind_work_fn(struct work_struct *work);
-static DECLARE_DELAYED_WORK(a73_motor_bind_work, a73_motor_bind_work_fn);
-static int a73_motor_bind_tries;
 static bool a73_motor_bound;
 
-static void a73_motor_bind_work_fn(struct work_struct *work)
+static void a73_motor_bind(void)
 {
-	int (*reg)(struct notifier_block *nb);
-
 	if (a73_motor_bound)
 		return;
-	reg = symbol_get(sec_vib_notifier_register);
-	if (!reg) {
-		if (++a73_motor_bind_tries < A73_MOTOR_BIND_TRIES)
-			schedule_delayed_work(&a73_motor_bind_work, msecs_to_jiffies(A73_MOTOR_BIND_MS));
-		else
-			pr_err("[FACTORY] %s: no sec_vib_notifier_register after %d tries: no motor masking\n",
-				__func__, a73_motor_bind_tries);
-		return;
-	}
 	a73_motor_bound = true;
-	reg(&pdata_motor->motor_nb);
-	pr_info("[FACTORY] %s: vibrator notifier registered (try %d)\n", __func__, a73_motor_bind_tries + 1);
+	sec_vib_notifier_register(&pdata_motor->motor_nb);
+	pr_info("[FACTORY] %s: vibrator notifier registered\n", __func__);
 }
 
 static void a73_motor_unbind(void)
 {
-	int (*unreg)(struct notifier_block *nb);
-
-	cancel_delayed_work_sync(&a73_motor_bind_work);
 	if (!a73_motor_bound)
 		return;
-	unreg = symbol_get(sec_vib_notifier_unregister);
-	if (unreg) {
-		unreg(&pdata_motor->motor_nb);
-		symbol_put(sec_vib_notifier_unregister);
-		symbol_put(sec_vib_notifier_register);
-	}
+	sec_vib_notifier_unregister(&pdata_motor->motor_nb);
 	a73_motor_bound = false;
 }
 #endif
@@ -700,7 +675,7 @@ static int __init icm4x6xx_accel_factory_init(void)
 	INIT_WORK(&pdata_motor->work_slpi_motor, slpi_motor_work_func);
 
 	atomic_set(&pdata_motor->motor_state, MOTOR_OFF);
-	schedule_delayed_work(&a73_motor_bind_work, 0);
+	a73_motor_bind();
 #endif
 	pdata = kzalloc(sizeof(*pdata), GFP_KERNEL);
 	pdata->accel_wq = create_singlethread_workqueue("accel_wq");

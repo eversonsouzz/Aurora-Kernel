@@ -1,10 +1,10 @@
-name: Aurora Kernel (Linux 6.12) — Galaxy A73 5G (a73xq)
+name: Aurora Kernel (Linux 6.12 GKI Strict KMI) — Galaxy A73 5G (a73xq)
 
 on:
   push:
     branches:
-      - oneui
-      - aosp
+      - oneui-gki
+      - aosp-gki
   workflow_dispatch:
     inputs:
       build_name:
@@ -41,7 +41,7 @@ jobs:
         id: keys
         run: |
           set -euo pipefail
-          if [ "${GITHUB_REF_NAME}" = "aosp" ]; then
+          if [ "${GITHUB_REF_NAME}" = "aosp" ] || [ "${GITHUB_REF_NAME}" = "aosp-gki" ]; then
             echo "FLAVOR=aosp" >> "$GITHUB_ENV"
           else
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
@@ -74,13 +74,13 @@ jobs:
           emit touch       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/vibrator
           emit wifibt      HEAD:techpack/wlan
           emit compat      HEAD:techpack/secure/adsprpc HEAD:techpack/samsung/compat
-          emit power       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/power HEAD:techpack/samsung/oneui/a52sxq_core
+          emit power       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/power HEAD:techpack/samsung/oneui/a52sxq_core
           emit audio       HEAD:techpack/mm-drivers HEAD:techpack/audio
           emit video       HEAD:techpack/video
           emit fingerprint HEAD:techpack/samsung/fingerprint
-          emit modem       HEAD:techpack/data
+          emit modem       HEAD:techpack/data HEAD:techpack/display
           emit nfc         HEAD:techpack/samsung/nfc
-          emit sensors     HEAD:techpack/samsung/sensors HEAD:techpack/samsung/power
+          emit sensors     HEAD:techpack/samsung/sensors HEAD:techpack/samsung/power HEAD:techpack/samsung/vibrator
           emit oneui       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/oneui HEAD:techpack/display/lcd_class
           emit camera      HEAD:techpack/camera HEAD:techpack/secure/ioncompat HEAD:techpack/samsung/power/src-a73/leds
 
@@ -467,7 +467,9 @@ jobs:
           echo "========================================================"
 
           {
-            echo "## Aurora Kernel — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
+            echo "## Aurora Kernel [GKI Strict KMI] — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
+            echo ""
+            echo "> Branch dedicada exclusivamente à compatibilidade **100% GKI / AnyKernel3** (`android16-6.12` KMI estrito — auditada contra `gki/aarch64/abi.stg`)."
             echo ""
             if [ -n "$LINK" ]; then
               echo "### [Download direto no Gofile (ZIP puro pronto pro TWRP)](${LINK})"
@@ -486,7 +488,7 @@ jobs:
       - name: Upload Aurora Kernel artifacts (GitHub)
         uses: actions/upload-artifact@v4
         with:
-          name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-a73xq
+          name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-gki-a73xq
           path: |
             out-aurora/Aurora-Kernel-*.zip
             out-aurora/SHA256SUMS
