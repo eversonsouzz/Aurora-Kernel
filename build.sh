@@ -27,7 +27,7 @@
 #   oneui        Build Samsung OneUI compat modules + native Linux 6.12 ntfs3.ko
 #   camera       Build Spectra 6.12 camera.ko + i2c-gpio.ko
 #   modules      Build all techpack/vendor modules above
-#   zip          Package flashable TWRP zip (set FLAVOR=oneui|aosp, BUILD_NAME=aurora-v1.4.2)
+#   zip          Package flashable TWRP zip (set FLAVOR=oneui|aosp, BUILD_NAME=aurora-v1.5)
 #   all          Full clean build from GKI through flashable TWRP zip
 
 set -euo pipefail
@@ -48,11 +48,11 @@ RUSTBIN=${RUSTBIN:-$HOME/.rustup/toolchains/1.82.0-x86_64-unknown-linux-gnu/bin}
 BINDGEN=${BINDGEN:-${ANDROID_TREE:-$HOME/android}/prebuilts/clang-tools/linux-x86/bin/bindgen}
 export LIBCLANG_PATH="${LIBCLANG_PATH:-$(dirname "$CLANG")/lib}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Aurora}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v1.4.2}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v1.5}"
 export KBUILD_GENDWARFKSYMS_STABLE=1
 J=${J:-$(nproc)}
 FLAVOR=${FLAVOR:-aosp}
-BUILD_NAME=${BUILD_NAME:-aurora-v1.4.2}
+BUILD_NAME=${BUILD_NAME:-aurora-v1.5}
 
 RUSTARGS=(RUSTC="$RUSTBIN/rustc" HOSTRUSTC="$RUSTBIN/rustc" BINDGEN="$BINDGEN")
 KMAKE=(make -C "$TOP" ARCH=arm64 LLVM="$CLANG/" KBUILD_GENDWARFKSYMS_STABLE=1 "${RUSTARGS[@]}")
