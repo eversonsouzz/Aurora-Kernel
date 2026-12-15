@@ -214,8 +214,16 @@ echo "  dtbo.raw: $(stat -c %s "$K/dtbo.raw") bytes"
 
 # ---------------------------------------------------------------- 4. Vendor cmdline
 VER_NUM="${NAME#aurora-v}"
+# AOSP/LOS24 (API 37): Samsung ABL appends an empty "androidboot.verifiedbootstate=" when vbmeta
+# is disabled, causing init's AvbHandle::IsDeviceUnlocked() to return false and unmount
+# /debug_ramdisk before PropertyInit() can load /adb_debug.prop (ro.bpf.kver_override=6.12.81).
+# Because GetKernelCmdline() takes the first occurrence, placing androidboot.verifiedbootstate=orange
+# in vendor_boot cmdline enables /debug_ramdisk/adb_debug.prop so LOS24's product.prop
+# (ro.bpf.kver_override=5.10.239) is overridden and netd1shot getsockoptTest() does not abort.
+AOSP_AVB_CMDLINE=""
+[ "$FLAVOR" = "aosp" ] && AOSP_AVB_CMDLINE=" androidboot.verifiedbootstate=orange"
 cat > "$K/vendor-cmdline.txt" <<EOF
-console=null androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 loop.max_part=7 firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image iptable_raw.raw_before_defrag=1 ip6table_raw.raw_before_defrag=1 printk.devkmsg=on log_buf_len=1M clk_ignore_unused pd_ignore_unused regulator_ignore_unused androidboot.a73xq.k612vb=1 androidboot.a73xq.k612phase=8 androidboot.aurora.version=${VER_NUM} androidboot.aurora.flavor=${FLAVOR} androidboot.first_stage_console=2
+console=null androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3 loop.max_part=7 firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image iptable_raw.raw_before_defrag=1 ip6table_raw.raw_before_defrag=1 printk.devkmsg=on log_buf_len=1M clk_ignore_unused pd_ignore_unused regulator_ignore_unused androidboot.a73xq.k612vb=1 androidboot.a73xq.k612phase=8 androidboot.aurora.version=${VER_NUM} androidboot.aurora.flavor=${FLAVOR} androidboot.first_stage_console=2${AOSP_AVB_CMDLINE}
 EOF
 
 # ---------------------------------------------------------------- 5. First-stage modules ramdisk fragment
