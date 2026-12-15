@@ -114,7 +114,7 @@ FLAVOR=aosp ./build.sh all
 
 ## CI & Artifacts
 
-Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) or [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) (or manual `workflow_dispatch`) runs [`.github/workflows/build.yml`](.github/workflows/build.yml) with per-stage git-tree caching and publishes the flashable TWRP zip (`SHA256SUMS` included) to both **GitHub Actions Artifacts** and **Gofile** (direct link in the run summary).
+Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui), [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp), [`oneui-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki), or [`aosp-gki`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) (or manual `workflow_dispatch`) runs [`.github/workflows/build.yml`](.github/workflows/build.yml) with per-stage git-tree caching and automatically publishes the flashable TWRP zip (plus `.sha256`) to [**GitHub Releases**](https://github.com/eversonsouzz/Aurora-Kernel/releases/latest), **GitHub Actions Artifacts**, and **Gofile** (direct link in the run summary).
 
 ## Credits
 
