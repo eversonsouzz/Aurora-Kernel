@@ -11,19 +11,19 @@
 Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO QCM6490/SM7325 `yupik`)** kernel source tree for the Samsung Galaxy A73 5G (`SM-A736B` / `a73xq`), organized in the standard Android/Qualcomm `techpack/` layout so ROM and kernel developers can navigate, patch, and build directly with a single script.
 
 > [!WARNING]
-> **Experimental — Branch dedicada para Compatibilidade Estrita GKI (`android16-6.12` / AnyKernel3 / KernelSU-Next / WildKernels)**
+> **Experimental — Dedicated Branch for Strict GKI Compatibility (`android16-6.12` / AnyKernel3 / KernelSU-Next / WildKernels)**
 >
-> As branches **`oneui-gki`** e **`aosp-gki`** continuam **experimentais**. O propósito delas é **exclusivamente** manter os módulos vendor (`vendor_boot.img`) do Aurora Kernel **100% compatíveis com imagens GKI `android16-6.12` compiladas com KMI estrito** (`CONFIG_TRIM_UNUSED_KSYMS=y` + `abi_symbollist.raw`), permitindo flashar imagens `Image` / `AnyKernel3.zip` oficiais ou de terceiros (Google GKI, WildKernels, KernelSU-Next, SUSFS, etc.) por cima do `boot.img` sem erro de `Unknown symbol`.
+> The **`oneui-gki`** and **`aosp-gki`** branches remain **experimental**. Their sole purpose is to keep Aurora Kernel's vendor modules (`vendor_boot.img`) **100% compatible with `android16-6.12` GKI images built with strict KMI enforcement** (`CONFIG_TRIM_UNUSED_KSYMS=y` + `abi_symbollist.raw`), allowing you to flash official or third-party `Image` / `AnyKernel3.zip` builds (Google GKI, WildKernels, KernelSU-Next, SUSFS, etc.) on top of `boot.img` without `Unknown symbol` errors.
 >
-> **Status dos testes:** `oneui-gki` já foi **testada e validada bootando no A73** com imagem GKI `android16-6.12` de terceiros (ex.: `6.12.92-android16-Wild` via AnyKernel3). Ainda assim, as branches principais para uso diário estável continuam sendo [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) e [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp).
+> **Test status:** `oneui-gki` has been **tested and verified booting on the A73** with third-party `android16-6.12` GKI images (e.g., `6.12.92-android16-Wild` via AnyKernel3). That said, the main branches for stable daily use remain [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) and [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp).
 >
-> O que esta branch faz de diferente em relação às branches principais (`oneui` / `aosp`):
-> - Remove todos os usos de `symbol_get()` / `symbol_put()` / `__symbol_get()` (símbolos fora da KMI oficial do Android 16 6.12) nos módulos `techpack/` substituindo por hooks diretos/push e ponteiros weak seguros em arm64 (`R_AARCH64_ABS64`), preservando 100% das funções (MIPI dinâmico via `dev_ril_bridge`, modo carregador do touch via `vbus_notifier`, mascaramento de motor no acelerômetro via `sec_vibrator`, `sched_set_boost` do WALT).
-> - Executa automaticamente na CI e no `package-zip.sh` a auditoria estrita [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) sobre **todos os `.ko`** empacotados contra [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (símbolos + CRCs em ordem exata de `modules.load`).
+> What this branch does differently compared to the main branches (`oneui` / `aosp`):
+> - Removes all `symbol_get()` / `symbol_put()` / `__symbol_get()` calls (non-KMI symbols outside the official Android 16 6.12 symbol list) across `techpack/` modules, replacing them with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
+> - Automatically runs the strict [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) audit in CI and `package-zip.sh` across **every packaged `.ko`** against [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (symbols + CRCs in exact `modules.load` order).
 >
-> **Limitações ao usar `Image` GKI de terceiros:**
-> - **Apenas KMI congelada do `android16-6.12`:** builds **LTS sem KMI congelada** (ex.: `6.12.117 LTS`) ou **outras versões major** (ex.: `6.18-android17`) falham no `first_stage_init` por incompatibilidade de `module_layout` / símbolos dos módulos vendor.
-> - **Cartão SD exFAT mais lento:** como `CONFIG_EXFAT_FS=y` é built-in no `Image` GKI, trocar o `Image` do Aurora por um GKI genérico remove o patch in-tree de readahead + `blk_start_plug` em [`fs/exfat/dir.c`](fs/exfat/dir.c), deixando a leitura de pastas em cartões SD exFAT mais lenta. Para uso diário com todos os fixes do Aurora, mantenha o `boot.img` do Aurora ou use as branches principais ([`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) / [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp)).
+> **Limitations when using third-party GKI `Image` builds:**
+> - **Frozen `android16-6.12` KMI only:** **non-frozen LTS builds** (e.g., `6.12.117 LTS`) or **different major kernel versions** (e.g., `6.18-android17`) will fail during `first_stage_init` due to `module_layout` / symbol mismatches with the vendor modules.
+> - **Slower exFAT SD card folder listing:** because `CONFIG_EXFAT_FS=y` is built into the GKI `Image`, replacing Aurora's `Image` with a generic GKI drops the in-tree directory readahead + `blk_start_plug` fix in [`fs/exfat/dir.c`](fs/exfat/dir.c), making directory browsing on exFAT external SD cards slower. For daily use with all Aurora fixes intact, keep Aurora's own `boot.img` or use the main branches ([`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) / [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp)).
 
 ## Branches
 
@@ -31,8 +31,8 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | --- | --- | --- | --- | --- |
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Main branch | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Boots on A73 |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Main branch | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD | Boots on AOSP (Axion Android 16) |
-| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Exclusiva para compatibilidade 100% GKI/AnyKernel3** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + auditoria KMI estrita | **Experimental** — verified booting (e.g. `6.12.92-Wild`) |
-| [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | **Exclusiva para compatibilidade 100% GKI/AnyKernel3** (`abi.stg` strict KMI) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) + auditoria KMI estrita | **Experimental** (Strict GKI KMI) |
+| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + strict KMI audit | **Experimental** — verified booting (e.g. `6.12.92-Wild`) |
+| [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) + strict KMI audit | **Experimental** (Strict GKI KMI) |
 
 ## Guides & Documentation
 
