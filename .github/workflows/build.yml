@@ -508,6 +508,9 @@ jobs:
             "- **\`Aurora-Kernel-${TAG}-aosp-gki-a73xq-twrp.zip\`** — AOSP / LineageOS — **Stable** strict \`android16-6.12\` GKI KMI" \
             "- **\`Aurora-Kernel-${TAG}-oneui-gki-a73xq-twrp.zip\`** — Samsung One UI — **Experimental** strict \`android16-6.12\` GKI KMI (Aurora zip boots on One UI 8/9; 3rd-party AnyKernel3 boots on One UI 9, fails at boot animation on One UI 8)" \
             "" \
+            "### Known Notes" \
+            "- **One UI (first boot after Format Data):** the first boot after formatting data may come up without IMEI — a single reboot resolves it." \
+            "" \
             "> Each branch automatically updates its own ZIP in this release on push.")
 
           if ! gh release view "$TAG" >/dev/null 2>&1; then

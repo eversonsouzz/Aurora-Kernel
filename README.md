@@ -26,6 +26,10 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > - **Frozen KMI only:** only images preserving the frozen `android16-6.12` KMI will boot (non-frozen LTS builds or `6.18-android17` fail to load vendor modules).
 > - **exFAT SD card speed:** replacing Aurora's `Image` with a generic GKI drops the in-tree [`fs/exfat/dir.c`](fs/exfat/dir.c) readahead plug fix (`CONFIG_EXFAT_FS=y`), making directory listing on exFAT external SD cards slightly slower (much less noticeable on AOSP with `fuse-bpf` than on One UI).
 
+### Known Notes
+
+- **One UI (first boot after Format Data):** on the very first boot after formatting data on One UI, the device may come up without IMEI — a single reboot resolves it (under investigation).
+
 ## Guides & Documentation
 
 Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 architecture, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
