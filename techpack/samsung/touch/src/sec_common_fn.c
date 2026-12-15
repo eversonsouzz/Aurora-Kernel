@@ -1273,6 +1273,22 @@ static void sec_input_vbus_notification_work(struct work_struct *work)
 	if (pdata->shutdown_called)
 		return;
 
+	if (pdata->power_state == SEC_INPUT_STATE_POWER_OFF) {
+		input_info(true, pdata->dev, "%s: ic power is off, deferring charger_flag:%d to resume\n",
+				__func__, pdata->charger_flag);
+		return;
+	}
+
+	if (!completion_done(&pdata->resume_done)) {
+		ret = wait_for_completion_interruptible_timeout(&pdata->resume_done,
+				msecs_to_jiffies(SEC_TS_WAKE_LOCK_TIME));
+		if (ret <= 0) {
+			input_err(true, pdata->dev, "%s: LPM resume not done (%d), skipping i2c\n",
+					__func__, ret);
+			return;
+		}
+	}
+
 	input_info(true, pdata->dev, "%s: charger_flag:%d\n", __func__, pdata->charger_flag);
 
 	ret = pdata->set_charger_mode(pdata->dev, pdata->charger_flag);
@@ -1280,6 +1296,36 @@ static void sec_input_vbus_notification_work(struct work_struct *work)
 		input_info(true, pdata->dev, "%s: failed to set charger_flag\n", __func__);
 		return;
 	}
+}
+
+#define SEC_INPUT_VBUS_BIND_MS		2000
+#define SEC_INPUT_VBUS_BIND_TRIES	45
+
+static void sec_input_vbus_bind_work(struct work_struct *work)
+{
+	struct sec_ts_plat_data *pdata = container_of(work, struct sec_ts_plat_data, vbus_bind_work.work);
+	int (*reg)(struct notifier_block *nb, notifier_fn_t notifier, vbus_notifier_device_t listener);
+
+	if (!pdata->dev || pdata->shutdown_called || pdata->vbus_bound)
+		return;
+
+	reg = symbol_get(a52sxq_vbus_notifier_register);
+	if (!reg) {
+		if (++pdata->vbus_bind_tries < SEC_INPUT_VBUS_BIND_TRIES)
+			schedule_delayed_work(&pdata->vbus_bind_work,
+					msecs_to_jiffies(SEC_INPUT_VBUS_BIND_MS));
+		else
+			input_err(true, pdata->dev,
+					"%s: no a52sxq_vbus_notifier_register after %d tries: no charger mode\n",
+					__func__, pdata->vbus_bind_tries);
+		return;
+	}
+
+	/* Keep symbol_get() ref on vbus_notifier.ko while registered */
+	pdata->vbus_bound = true;
+	reg(&pdata->vbus_nb, sec_input_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
+	input_info(true, pdata->dev, "%s: vbus notifier registered (try %d)\n",
+			__func__, pdata->vbus_bind_tries + 1);
 }
 #endif
 
@@ -1301,10 +1347,17 @@ void sec_input_register_vbus_notifier(struct device *dev)
 		MANAGER_NOTIFY_PDIC_INITIAL);
 	input_info(true, dev, "%s: register ccic notification\n", __func__);
 #endif
+	pdata->vbus_bound = false;
+	pdata->vbus_bind_tries = 0;
 	pdata->vbus_notifier_workqueue = create_singlethread_workqueue("sec_input_vbus_noti");
+	if (!pdata->vbus_notifier_workqueue) {
+		input_err(true, dev, "%s: failed to create vbus_notifier_workqueue\n", __func__);
+		return;
+	}
 	INIT_WORK(&pdata->vbus_notifier_work, sec_input_vbus_notification_work);
-	vbus_notifier_register(&pdata->vbus_nb, sec_input_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
-	input_info(true, dev, "%s: register vbus notification\n", __func__);
+	INIT_DELAYED_WORK(&pdata->vbus_bind_work, sec_input_vbus_bind_work);
+	schedule_delayed_work(&pdata->vbus_bind_work, msecs_to_jiffies(SEC_INPUT_VBUS_BIND_MS));
+	input_info(true, dev, "%s: scheduled late vbus notification bind\n", __func__);
 #endif
 
 }
@@ -1323,10 +1376,23 @@ void sec_input_unregister_vbus_notifier(struct device *dev)
 #if IS_ENABLED(CONFIG_USB_TYPEC_MANAGER_NOTIFIER)
 	manager_notifier_unregister(&pdata->ccic_nb);
 #endif
-	vbus_notifier_unregister(&pdata->vbus_nb);
+	cancel_delayed_work_sync(&pdata->vbus_bind_work);
+	if (pdata->vbus_bound) {
+		int (*unreg)(struct notifier_block *nb) = symbol_get(a52sxq_vbus_notifier_unregister);
+
+		if (unreg) {
+			unreg(&pdata->vbus_nb);
+			symbol_put(a52sxq_vbus_notifier_unregister);
+			symbol_put(a52sxq_vbus_notifier_register);
+		}
+		pdata->vbus_bound = false;
+	}
 	cancel_work_sync(&pdata->vbus_notifier_work);
-	flush_workqueue(pdata->vbus_notifier_workqueue);
-	destroy_workqueue(pdata->vbus_notifier_workqueue);
+	if (pdata->vbus_notifier_workqueue) {
+		flush_workqueue(pdata->vbus_notifier_workqueue);
+		destroy_workqueue(pdata->vbus_notifier_workqueue);
+		pdata->vbus_notifier_workqueue = NULL;
+	}
 #endif
 }
 EXPORT_SYMBOL(sec_input_unregister_vbus_notifier);
