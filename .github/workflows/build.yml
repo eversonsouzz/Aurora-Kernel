@@ -492,8 +492,6 @@ jobs:
           set -euo pipefail
           ZIP=$(ls -1 out-aurora/Aurora-Kernel-*.zip | head -n 1)
           ZIP_NAME=$(basename "$ZIP")
-          SHA_FILE="out-aurora/${ZIP_NAME}.sha256"
-          cp out-aurora/SHA256SUMS "$SHA_FILE"
 
           TAG="${BUILD_NAME#aurora-}"
           case "$TAG" in
@@ -522,9 +520,11 @@ jobs:
               --latest || true
           fi
 
+          gh release delete-asset "$TAG" "${ZIP_NAME}.sha256" -y >/dev/null 2>&1 || true
+
           UPLOADED=0
           for attempt in 1 2 3; do
-            if gh release upload "$TAG" "$ZIP" "$SHA_FILE" --clobber; then
+            if gh release upload "$TAG" "$ZIP" --clobber; then
               UPLOADED=1
               break
             fi
