@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       build_name:
-        description: "Release tag suffix (e.g. aurora-v1.4.2)"
+        description: "Release tag suffix (e.g. aurora-v1.5)"
         required: false
-        default: "aurora-v1.4.2"
+        default: "aurora-v1.5"
         type: string
       force_rebuild:
         description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
@@ -47,7 +47,7 @@ jobs:
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          echo "BUILD_NAME=${BNAME:-aurora-v1.4.2}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BNAME:-aurora-v1.5}" >> "$GITHUB_ENV"
 
           hash_trees() {
             git rev-parse "$@" | sha256sum | cut -c1-16
