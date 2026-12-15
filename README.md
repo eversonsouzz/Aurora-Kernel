@@ -37,6 +37,9 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) | AOSP / LineageOS (`sm7325`) | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) + strict KMI audit | **Stable** — verified on AOSP (e.g. `6.12.92-Wild`) |
 | [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + strict KMI audit | **Experimental** — Aurora zip boots on One UI 8/9; 3rd-party AnyKernel3 (`6.12.92-Wild`) boots on One UI 9, fails at boot animation on One UI 8 |
 
+> [!TIP]
+> **Known One UI note:** on the very first boot after **Format Data** on One UI, the device may come up without IMEI — a single reboot resolves it (under investigation).
+
 ## Guides & Documentation
 
 Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 architecture, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
