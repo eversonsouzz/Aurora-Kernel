@@ -210,7 +210,7 @@ static struct snd_pcm_hardware msm_pcm_hardware = {
 	.channels_min =         1,
 	.channels_max =         1,
 	/* a52sxq: Samsung 5.4 queue length 2..10 (the ROM's compress_voip asks for fewer than 10 periods) */
-	.buffer_bytes_max =	sizeof(struct voip_buf_node) * VOIP_MIN_Q_LEN,
+	.buffer_bytes_max =	sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN,
 	.period_bytes_min =	VOIP_MIN_VOC_PKT_SIZE,
 	.period_bytes_max =	VOIP_MAX_VOC_PKT_SIZE,
 	.periods_min =		VOIP_MIN_Q_LEN,

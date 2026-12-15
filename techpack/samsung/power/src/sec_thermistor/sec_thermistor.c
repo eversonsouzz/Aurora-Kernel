@@ -19,6 +19,7 @@
 #include <linux/hwmon.h>
 #include <linux/hwmon-sysfs.h>
 #include <linux/iio/consumer.h>
+#include <linux/thermal.h>
 #include <linux/platform_data/sec_thermistor.h>
 #if IS_ENABLED(CONFIG_DRV_SAMSUNG)
 #include <linux/sec_class.h>
@@ -29,6 +30,7 @@ struct sec_therm_info {
 	struct device *dev;
 	struct device *sec_dev;
 	struct device *hwmon_dev;
+	struct thermal_zone_device *tz;
 	struct sec_therm_platform_data *pdata;
 	struct iio_channel *chan;
 	char name[PLATFORM_NAME_SIZE];
@@ -255,6 +257,53 @@ int sec_therm_get_ap_temperature(void)
 	return temp;
 }
 
+#if IS_ENABLED(CONFIG_THERMAL)
+static int sec_therm_tz_get_temp(struct thermal_zone_device *tzd, int *temp)
+{
+	struct sec_therm_info *info = thermal_zone_device_priv(tzd);
+	int adc;
+
+	adc = sec_therm_get_adc_data(info);
+	if (adc < 0)
+		return adc;
+
+	*temp = convert_adc_to_temper(info, adc) * 100;
+	return 0;
+}
+
+static const struct thermal_zone_device_ops sec_therm_tz_ops = {
+	.get_temp = sec_therm_tz_get_temp,
+};
+
+static void sec_therm_register_tz(struct sec_therm_info *info)
+{
+	struct thermal_zone_params tzp = {
+		.governor_name = "user_space",
+		.no_hwmon = true,
+	};
+	char tz_name[THERMAL_NAME_LENGTH];
+	int ret;
+
+	snprintf(tz_name, sizeof(tz_name), "%s-therm", info->hwmon_name);
+	info->tz = thermal_tripless_zone_device_register(tz_name, info,
+			&sec_therm_tz_ops, &tzp);
+	if (IS_ERR(info->tz)) {
+		dev_warn(info->dev, "failed to register thermal zone %s (%ld)\n",
+			 tz_name, PTR_ERR(info->tz));
+		info->tz = NULL;
+		return;
+	}
+
+	ret = thermal_zone_device_enable(info->tz);
+	if (ret) {
+		dev_warn(info->dev, "failed to enable thermal zone %s (%d)\n",
+			 tz_name, ret);
+		thermal_zone_device_unregister(info->tz);
+		info->tz = NULL;
+	}
+}
+#endif
+
 static int sec_therm_probe(struct platform_device *pdev)
 {
 	struct sec_therm_info *info;
@@ -320,6 +369,10 @@ static int sec_therm_probe(struct platform_device *pdev)
 	if (info->id == 0)
 		g_ap_therm_info = info;
 
+#if IS_ENABLED(CONFIG_THERMAL)
+	sec_therm_register_tz(info);
+#endif
+
 	dev_info(info->dev, "%s successfully probed.\n", info->name);
 
 	return 0;
@@ -342,6 +395,13 @@ static void sec_therm_remove(struct platform_device *pdev)
 
 	if (info->id == 0)
 		g_ap_therm_info = NULL;
+
+#if IS_ENABLED(CONFIG_THERMAL)
+	if (info->tz) {
+		thermal_zone_device_unregister(info->tz);
+		info->tz = NULL;
+	}
+#endif
 
 	sysfs_remove_group(&info->sec_dev->kobj, &sec_therm_group);
 #if IS_ENABLED(CONFIG_DRV_SAMSUNG)
