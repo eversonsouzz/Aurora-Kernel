@@ -19,7 +19,7 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -482,6 +482,58 @@ jobs:
             echo "| Branch / Flavor | \`${GITHUB_REF_NAME}\` (\`${FLAVOR}\`) |"
             echo "| SHA256 | \`${SHA}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish TWRP ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ZIP=$(ls -1 out-aurora/Aurora-Kernel-*.zip | head -n 1)
+          ZIP_NAME=$(basename "$ZIP")
+          SHA_FILE="out-aurora/${ZIP_NAME}.sha256"
+          cp out-aurora/SHA256SUMS "$SHA_FILE"
+
+          TAG="${BUILD_NAME#aurora-}"
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v${TAG}" ;;
+          esac
+
+          NOTES=$(printf '%s\n' \
+            "## Aurora Kernel ${TAG} — Linux 6.12 for Samsung Galaxy A73 5G (\`a73xq\` / SM-A736B)" \
+            "" \
+            "Flash directly in **TWRP** (\`boot.img\`, \`vendor_boot.img\`, \`dtbo.img\`)." \
+            "" \
+            "### Available Builds" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) *(main)*" \
+            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) *(main)*" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-gki-a73xq-twrp.zip\`** — Samsung One UI — **Experimental** strict \`android16-6.12\` GKI KMI" \
+            "- **\`Aurora-Kernel-${TAG}-aosp-gki-a73xq-twrp.zip\`** — AOSP / LineageOS — **Experimental** strict \`android16-6.12\` GKI KMI" \
+            "" \
+            "> Each branch automatically updates its own ZIP in this release on push.")
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --target oneui \
+              --title "Aurora Kernel ${TAG} (Linux 6.12 — Galaxy A73 5G)" \
+              --notes "$NOTES" \
+              --latest || true
+          fi
+
+          UPLOADED=0
+          for attempt in 1 2 3; do
+            if gh release upload "$TAG" "$ZIP" "$SHA_FILE" --clobber; then
+              UPLOADED=1
+              break
+            fi
+            echo "Release upload attempt ${attempt} failed, retrying in 5s..."
+            sleep 5
+          done
+          [ "$UPLOADED" -eq 1 ] || exit 1
+
+          REL_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### [Download on GitHub Releases (${TAG})](${REL_URL})" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Aurora Kernel artifacts (GitHub)
         uses: actions/upload-artifact@v4
