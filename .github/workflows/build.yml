@@ -508,7 +508,7 @@ jobs:
             "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) *(main)*" \
             "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) *(main)*" \
             "- **\`Aurora-Kernel-${TAG}-aosp-gki-a73xq-twrp.zip\`** — AOSP / LineageOS — **Stable** strict \`android16-6.12\` GKI KMI" \
-            "- **\`Aurora-Kernel-${TAG}-oneui-gki-a73xq-twrp.zip\`** — Samsung One UI — **Experimental** strict \`android16-6.12\` GKI KMI (boots on One UI 9; fails at boot animation on One UI 8)" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-gki-a73xq-twrp.zip\`** — Samsung One UI — **Experimental** strict \`android16-6.12\` GKI KMI (Aurora zip boots on One UI 8/9; 3rd-party AnyKernel3 boots on One UI 9, fails at boot animation on One UI 8)" \
             "" \
             "> Each branch automatically updates its own ZIP in this release on push.")
 
