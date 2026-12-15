@@ -237,7 +237,7 @@ step_touch() {
 	local ts="$TP/samsung/touch/src"
 	local vb="$TP/samsung/vibrator/src-a73"
 	"${MMAKE[@]}" M="$sc" modules
-	"${MMAKE[@]}" M="$ts" KBUILD_EXTRA_SYMBOLS="$sc/Module.symvers" SEC_INPUT_VBUS=0 modules
+	"${MMAKE[@]}" M="$ts" KBUILD_EXTRA_SYMBOLS="$sc/Module.symvers" SEC_INPUT_VBUS=1 modules
 	"${MMAKE[@]}" M="$vb" modules
 	local dst="$MODS/touch"
 	rm -rf "$dst" && mkdir -p "$dst"

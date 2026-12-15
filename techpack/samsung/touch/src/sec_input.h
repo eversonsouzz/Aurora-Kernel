@@ -782,6 +782,9 @@ struct sec_ts_plat_data {
 	bool charger_flag;
 	struct work_struct vbus_notifier_work;
 	struct workqueue_struct *vbus_notifier_workqueue;
+	struct delayed_work vbus_bind_work;
+	bool vbus_bound;
+	int vbus_bind_tries;
 	struct notifier_block vbus_nb;
 	struct notifier_block ccic_nb;
 	bool otg_flag;

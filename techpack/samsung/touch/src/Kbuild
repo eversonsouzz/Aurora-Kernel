@@ -18,22 +18,14 @@ sec_cfg := \
 	-DCONFIG_SAMSUNG_PRODUCT_SHIP=1 \
 	-DCONFIG_QGKI=1
 
-# Charger (VBUS) state to the touch IC, as on 5.4 (CONFIG_VBUS_NOTIFIER=y there): DEFAULT ON since
-# 2026-11-24 (SPEC/01 gap 5: no shipped stm_ts.ko had stm_ts_vbus_notification). Only stm_ts.ko is
-# built with it (its private struct; sec_common_fn's own vbus path needs the DT flag
-# support_vbus_notifier, which this phone does not set, and stays off). stm_ts.ko does NOT depend on
-# vbus_notifier.ko: it binds late with symbol_get(a52sxq_vbus_notifier_register) (stm_core.c), so the
-# load order and modules.dep stay as they were. SEC_INPUT_VBUS=0 builds the old module without it.
+# Charger (VBUS) state to the touch IC, as on 5.4 (CONFIG_VBUS_NOTIFIER=y there): DEFAULT ON.
+# Both stm_ts.ko and sec_common_fn.ko (used by Synaptics S3908 on A73) bind late with
+# symbol_get(a52sxq_vbus_notifier_register), so neither depends on vbus_notifier.ko and
+# load order / modules.dep stay unchanged. SEC_INPUT_VBUS=0 builds without VBUS notifier.
 SEC_INPUT_VBUS ?= 1
 SEC_INPUT_VBUS_INC ?= $(src)/../../power/include
 ifeq ($(SEC_INPUT_VBUS),1)
-stm_vbus_cfg := -DCONFIG_VBUS_NOTIFIER=1 -I$(SEC_INPUT_VBUS_INC)
-CFLAGS_stm/stm_i2c.o += $(stm_vbus_cfg)
-CFLAGS_stm/stm_core.o += $(stm_vbus_cfg)
-CFLAGS_stm/stm_fn.o += $(stm_vbus_cfg)
-CFLAGS_stm/stm_fw.o += $(stm_vbus_cfg)
-CFLAGS_stm/stm_dump.o += $(stm_vbus_cfg)
-CFLAGS_stm/stm_cmd.o += $(stm_vbus_cfg)
+sec_cfg += -DCONFIG_VBUS_NOTIFIER=1 -I$(SEC_INPUT_VBUS_INC)
 endif
 
 # a52sxq.userspace switch (soft binding, no dependency on a52sxq.ko): <linux/a52sxq_userspace.h>

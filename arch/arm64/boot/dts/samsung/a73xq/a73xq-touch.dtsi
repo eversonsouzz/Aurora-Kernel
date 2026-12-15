@@ -113,6 +113,7 @@
 		support_fod;
 		support_fod_lp_mode;
 		support_vrr;
+		support_vbus_notifier;
 		sec,lcdid_mask = <0xfffff0>;
 		sec,select_lcdid = <0x801000 0x11000 0x21000 0x801040>;
 		sec,firmware_name = "tsp_synaptics/s3908_a73xq_sdc.bin",
