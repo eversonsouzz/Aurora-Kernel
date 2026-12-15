@@ -17,7 +17,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 >
 > **Status:**
 > - **`aosp-gki` — Stable:** tested and verified working on AOSP / LineageOS (`sm7325`) with third-party `android16-6.12` GKI images (e.g., `6.12.92-android16-Wild` via AnyKernel3).
-> - **`oneui-gki` — Experimental:** verified booting on **One UI 9** (e.g., `6.12.92-android16-Wild`), but **does not finish booting on One UI 8** (gets stuck/dies at the boot animation). For One UI 8 / stable One UI daily use, use [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui).
+> - **`oneui-gki` — Experimental:** Aurora's own `oneui-gki` build works on One UI 8 and One UI 9, and third-party AnyKernel3 `android16-6.12` GKI images (e.g., `6.12.92-android16-Wild`) boot on **One UI 9** — however, flashing a **third-party AnyKernel3 GKI image on One UI 8** gets stuck/dies at the boot animation. For One UI 8 daily use, keep Aurora's own `boot.img` or use [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui).
 >
 > What this branch does differently compared to the main branches (`oneui` / `aosp`):
 > - Removes all `symbol_get()` / `symbol_put()` / `__symbol_get()` calls (non-KMI symbols outside the official Android 16 6.12 symbol list) across `techpack/` modules, replacing them with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
@@ -35,7 +35,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Main branch | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Stable — boots on A73 |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Main branch | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD | Stable — boots on AOSP (Android 16/17) |
 | [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) | AOSP / LineageOS (`sm7325`) | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) + strict KMI audit | **Stable** — verified on AOSP (e.g. `6.12.92-Wild`) |
-| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + strict KMI audit | **Experimental** — boots on One UI 9 (`6.12.92-Wild`); fails at boot animation on One UI 8 |
+| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Dedicated 100% GKI/AnyKernel3 compatibility** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + strict KMI audit | **Experimental** — Aurora zip boots on One UI 8/9; 3rd-party AnyKernel3 (`6.12.92-Wild`) boots on One UI 9, fails at boot animation on One UI 8 |
 
 ## Guides & Documentation
 
