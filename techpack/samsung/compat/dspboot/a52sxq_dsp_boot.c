@@ -41,6 +41,7 @@
 #include <linux/of.h>
 #include <linux/platform_device.h>
 #include <linux/remoteproc.h>
+#include <linux/slab.h>
 #include <linux/sysfs.h>
 #include <linux/version.h>
 #include <linux/workqueue.h>
@@ -1027,10 +1028,122 @@ static struct bin_attribute a52kmsg_attr = {
 };
 static bool a52kmsg_made;
 
+/*
+ * Recover full androidboot.* parameters on standard GKI Images (COMMAND_LINE_SIZE=2048).
+ *
+ * Samsung's ABL appends ~2.6 KiB of androidboot.* arguments (em.model, rp, bootloader, ...)
+ * after DTB bootargs + vendor_boot cmdline (~3.6 KiB total). Stock/third-party GKI Images
+ * (Google GKI, WildKernels, KSU/SUSFS) truncate /proc/cmdline at 2048 bytes, dropping
+ * ro.boot.em.model, ro.boot.rp (breaks LineageOS wifi_firmware.rc bind-mounts -> no Wi-Fi)
+ * and ro.boot.bootloader (causes sm7325-common libinit to fall back to Galaxy A52s).
+ *
+ * The full, untruncated bootargs remain intact in /chosen/bootargs in the live DT. Mirror
+ * every androidboot.<key>=<val> token into /firmware/android/<key> during first_stage_init
+ * so second-stage init's ProcessKernelDt() populates all ro.boot.* properties before
+ * ProcessKernelCmdline(), ExportKernelBootProps(), vendor_load_properties(), and `on fs`.
+ */
+static void __init a52_mirror_bootargs_to_dt(void)
+{
+	static const char prefix[] = "androidboot.";
+	const char *args = NULL, *p;
+	struct device_node *fw;
+	unsigned int added = 0;
+
+	if (!of_chosen || of_property_read_string(of_chosen, "bootargs", &args) || !args)
+		return;
+
+	fw = of_find_node_by_path("/firmware/android");
+	if (!fw) {
+		pr_warn("a52sxq_dsp_boot: /firmware/android DT node missing; cannot mirror bootargs\n");
+		return;
+	}
+
+	p = args;
+	while (*p) {
+		const char *tok_start, *tok_end, *eq, *key, *val;
+		size_t key_len, val_len;
+		char key_buf[64];
+		bool in_quote = false;
+		struct property *prop;
+		struct device_node *child;
+
+		while (*p == ' ' || *p == '\t' || *p == '\n' || *p == '\r')
+			p++;
+		if (!*p)
+			break;
+
+		tok_start = p;
+		while (*p && (in_quote || (*p != ' ' && *p != '\t' && *p != '\n' && *p != '\r'))) {
+			if (*p == '"')
+				in_quote = !in_quote;
+			p++;
+		}
+		tok_end = p;
+
+		if ((size_t)(tok_end - tok_start) <= sizeof(prefix) - 1 ||
+		    strncmp(tok_start, prefix, sizeof(prefix) - 1) != 0)
+			continue;
+
+		key = tok_start + sizeof(prefix) - 1;
+		eq = memchr(key, '=', tok_end - key);
+		if (!eq)
+			continue;
+
+		key_len = eq - key;
+		val = eq + 1;
+		val_len = tok_end - val;
+
+		if (val_len >= 2 && val[0] == '"' && val[val_len - 1] == '"') {
+			val++;
+			val_len -= 2;
+		}
+
+		if (!key_len || key_len >= sizeof(key_buf) || !val_len)
+			continue;
+		if (key[0] == '.' || memchr(key, '/', key_len))
+			continue;
+
+		memcpy(key_buf, key, key_len);
+		key_buf[key_len] = '\0';
+
+		if (!strcmp(key_buf, "compatible") || !strcmp(key_buf, "name") ||
+		    !strcmp(key_buf, "fstab") || !strcmp(key_buf, "vbmeta"))
+			continue;
+
+		if (of_get_property(fw, key_buf, NULL))
+			continue;
+		child = of_get_child_by_name(fw, key_buf);
+		if (child) {
+			of_node_put(child);
+			continue;
+		}
+
+		prop = kzalloc(sizeof(*prop), GFP_KERNEL);
+		if (!prop)
+			continue;
+		prop->name = kmemdup_nul(key_buf, key_len, GFP_KERNEL);
+		prop->value = kmemdup_nul(val, val_len, GFP_KERNEL);
+		prop->length = val_len + 1;
+		if (!prop->name || !prop->value || of_add_property(fw, prop)) {
+			kfree(prop->value);
+			kfree(prop->name);
+			kfree(prop);
+			continue;
+		}
+		added++;
+	}
+
+	of_node_put(fw);
+	pr_info("a52sxq_dsp_boot: mirrored %u androidboot.* params from /chosen/bootargs (%zu bytes) to /firmware/android\n",
+		added, strlen(args));
+}
+
 static int __init dspboot_init(void)
 {
 	int ret;
 	struct device *root;
+
+	a52_mirror_bootargs_to_dt();
 
 #ifdef A52_TUNABLES
 	/* Cache /proc/sys ctl_table pointers now in first-stage init, BEFORE SELinux loads */
