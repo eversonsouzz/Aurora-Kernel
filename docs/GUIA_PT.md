@@ -224,4 +224,165 @@ FLAVOR=aosp ./build.sh all
 | **Touch meio lento no AOSP** | `su -c 'echo "1152000 0 0 0 1228800 0 0 0" > /proc/sys/walt/input_boost/input_boost_freq; echo 80 > /proc/sys/walt/input_boost/input_boost_ms; echo 0 > /sys/devices/system/cpu/cpufreq/policy4/walt/boost; echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/boost'` | Testa boost de toque ao vivo sem recompilar. |
 | **Câmera / Sensores / Áudio** | `su -c 'dumpsys media.camera \| head -n 30; dumpsys sensorservice \| head -n 20; cat /proc/asound/cards'` | Confirme 6 câmeras (`0..4, 54`), 33 sensores + UDFPS e `lahaina-yupikidp-snd-card`. |
 
-Com esse mapa completo (**Base QCM6490/ACK → Patches de núcleo → 14 estágios `build.sh` → DTS + fixups 5.4→6.12 → One UI vs AOSP → Diagnóstico no aparelho**), qualquer pessoa consegue aprender e manter o Linux 6.12 no A73 com total independência!
+Com esse mapa completo (**Base QCM6490/ACK → Patches de núcleo → 14 estágios `build.sh` → DTS + fixups 5.4→6.12 → One UI vs AOSP → Diagnóstico no aparelho**), vamos agora mergulhar nos **detalhes avançados de baixo nível** para que você domine cada peça do bring-up.
+
+---
+
+## 9. Anatomia do Boot no Galaxy A73 5G (ABL → Kernel 6.12 → Android)
+
+Entender exatamente **o que acontece nos primeiros segundos após apertar o botão Power** é o que separa quem chuta de quem resolve problemas de kernel:
+
+```mermaid
+flowchart TD
+    A["1. Samsung ABL (Bootloader)"] --> B["Lê boot.img (Image + PROCA magic 0x28)"]
+    A --> C["Lê vendor_boot.img (yupik.dtb + vendor_ramdisk + vendor_cmdline)"]
+    A --> D["Lê dtbo.img (a73xq-realboot-dtbo.dtbo casado por board-id)"]
+    B --> E["2. ABL aplica DTBO sobre DTB (libufdt) e concatena cmdlines"]
+    C --> E
+    D --> E
+    E --> F["3. Salta para Linux 6.12 Image (GKI limpo)"]
+    F --> G["4. First-Stage Init (carrega módulos críticos do ramdisk + fstab.qcom)"]
+    G --> H["5. Monta /system, /vendor, /data (UFS + ICE raw keys)"]
+    H --> I["6. Second-Stage Init (carrega techpack/*.ko + a52sxq_dsp_boot)"]
+    I --> J["7. Android HALs, SurfaceFlinger, Zygote → Tela Inicial"]
+```
+
+### Os 5 "Segredos" sem os quais um Samsung 5.4 NÃO boota no Linux 6.12
+Estes parâmetros ficam em [`scripts/aurora/package-zip.sh`](../scripts/aurora/package-zip.sh) e em `modules.options` dentro do ramdisk:
+
+| Ajuste | Onde vai | Por que é obrigatório |
+| --- | --- | --- |
+| **PROCA Magic (`0xecefecef` no offset `0x28`)** | Cabeçalho binário do `Image` (`PROCA_MAGIC=1`) | O bootloader Samsung (ABL) valida esses 4 bytes no cabeçalho do kernel ARM64; sem eles pode recusar ou falhar na inicialização. |
+| **`options qcom_scm a52_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | O TrustZone (TZ) da geração 5.4 não implementa o SHM Bridge moderno do 6.12; sem desligá-lo, chamadas seguras ao TZ falham ou dão panic. |
+| **`options qcom_ice a52_no_hwkm=1` + `options ufshcd_crypto_qti a52_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **Crítico para `/data`!** O firmware 5.4 usa chaves raw no ICE (Inline Crypto Engine) em vez de HWKM do 6.12. Sem isso, `/data` não descriptografa. |
+| **`options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | Segura o probe dos drivers de áudio/ADSP (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) até o subsistema ADSP subir, evitando falhas por condição de corrida no boot. |
+| **`options governor_msm_adreno_tz a52_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | Calibra a sensibilidade de subida de clock da GPU Adreno 642L. |
+
+### Como funciona o `first-stage.py` (Ordem de Carregamento de Módulos)
+O script [`scripts/aurora/first-stage.py`](../scripts/aurora/first-stage.py) resolve automaticamente quais módulos `.ko` precisam ir dentro do ramdisk do `vendor_boot`:
+1. Começa com a lista base da Qualcomm (`techpack/qcom-soc/modules-lists/modules.list.msm.lahaina`).
+2. Remove módulos exclusivos do Snapdragon 888 (`SM8350_ONLY`: `gcc-sm8350.ko`, `dispcc-sm8350.ko`, `pinctrl-lahaina.ko`, `qnoc-lahaina.ko`, etc.).
+3. Adiciona USB (`dwc3-msm.ko`, `phy-msm-snps-hs.ko`, `phy-msm-ssusb-qmp.ko`) e botões/GPIOs do PMIC (`pinctrl-spmi-gpio.ko`, `qcom-pon.ko`, `pm8941-pwrkey.ko`).
+4. Lê o `modules.dep` gerado pelo `depmod` e faz busca em profundidade para escrever `modules.load` **sempre colocando dependências antes dos dependentes**.
+
+---
+
+## 10. Exemplos Práticos em C: Portando um Driver 5.4 → 6.12 na Mão
+
+Abaixo estão exemplos reais de **antes (Linux 5.4)** e **depois (Linux 6.12)** que aparecem o tempo todo ao portar drivers Samsung/Qualcomm:
+
+### 1) `remove()` retornando `void`
+```c
+/* ANTES (Linux 5.4) */
+static int meu_driver_remove(struct platform_device *pdev)
+{
+    cleanup(pdev);
+    return 0;
+}
+
+/* DEPOIS (Linux 6.12) */
+static void meu_driver_remove(struct platform_device *pdev)
+{
+    cleanup(pdev);
+}
+```
+
+### 2) `i2c_driver.probe` sem o segundo parâmetro
+```c
+/* ANTES (Linux 5.4) */
+static int meu_i2c_probe(struct i2c_client *client, const struct i2c_device_id *id)
+
+/* DEPOIS (Linux 6.12) */
+static int meu_i2c_probe(struct i2c_client *client)
+```
+
+### 3) `class_create()` e `strscpy()`
+```c
+/* ANTES (Linux 5.4) */
+my_class = class_create(THIS_MODULE, "sec_algo");
+strlcpy(dst, src, sizeof(dst));
+
+/* DEPOIS (Linux 6.12) */
+my_class = class_create("sec_algo");
+strscpy(dst, src, sizeof(dst));
+```
+
+### 4) Registrar zona térmica sem trips (exemplo real de [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c))
+```c
+static int sec_therm_tz_get_temp(struct thermal_zone_device *tzd, int *temp)
+{
+    struct sec_therm_info *info = thermal_zone_device_priv(tzd);
+    int adc = sec_therm_get_adc_data(info);
+    if (adc < 0)
+        return adc;
+    *temp = convert_adc_to_temper(info, adc) * 100; /* 0.1°C -> m°C */
+    return 0;
+}
+
+static const struct thermal_zone_device_ops sec_therm_tz_ops = {
+    .get_temp = sec_therm_tz_get_temp,
+};
+
+struct thermal_zone_params tzp = {
+    .governor_name = "user_space",
+    .no_hwmon = true,
+};
+info->tz = thermal_tripless_zone_device_register("ap-therm", info, &sec_therm_tz_ops, &tzp);
+if (!IS_ERR(info->tz))
+    thermal_zone_device_enable(info->tz);
+```
+
+### 5) Como resolver `Unknown symbol` em módulos out-of-tree (`KBUILD_EXTRA_SYMBOLS`)
+Quando um módulo em `techpack/samsung/power/` chama uma função exportada por `sec_core.ko` ou por `qcom-soc`, o `modpost` precisa saber os CRCs desses símbolos. Por isso o [`build.sh`](../build.sh) passa:
+```bash
+make -C "$TOP" O="$LAH" ARCH=arm64 M="techpack/samsung/power" \
+    KBUILD_EXTRA_SYMBOLS="out/modules/touch/sec_core.symvers out/soc-repo-staging/build/Module.symvers" \
+    A73=1 modules
+```
+> **Dica:** sempre que um módulo reclamar de `Unknown symbol foo (err -2)` ao carregar no celular (`insmod`/`dmesg`), verifique duas coisas: (1) se o módulo que exporta `foo` carregou **antes** no `modules.load`, e (2) se a função tem `EXPORT_SYMBOL(foo)` ou `EXPORT_SYMBOL_GPL(foo)` com o mesmo `Module.symvers` da build atual.
+
+---
+
+## 11. Como Ler um Kernel Panic / Crash e Achar a Linha Exata no Código
+
+Quando o kernel trava e você encontra no `dmesg` ou em `/sys/fs/pstore/console-ramoops-0` algo assim:
+```text
+Unable to handle kernel NULL pointer dereference at virtual address 0000000000000018
+pc : sec_therm_probe+0x12c/0x340 [sec_thermistor]
+lr : platform_probe+0x68/0xc0
+```
+Como descobrir a **linha exata do arquivo `.c`** sem chutar?
+1. Use o binário **antes do strip** (com símbolos de debug), ou o `out/gki/vmlinux` se o crash foi no núcleo:
+   ```bash
+   # Para crash dentro do kernel principal (vmlinux):
+   llvm-addr2line -e out/gki/vmlinux -f -i ffffffc080123456
+
+   # Para crash dentro de um módulo .ko (use o .ko original, NÃO o stripped de out/modules):
+   llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f -i sec_therm_probe+0x12c
+   ```
+2. **Entendendo os códigos de erro mais comuns no `dmesg`:**
+   - `-ENOENT (-2)`: arquivo de firmware não encontrado (cheque `firmware_class.path` na cmdline e `/vendor/firmware*`).
+   - `-ENODEV (-19)` / `-EINVAL (-22)`: nó do DTS faltando propriedade ou valor inválido.
+   - `-EBUSY (-16)`: conflito de recurso (ex.: dois drivers disputando o mesmo GPIO/pinctrl ou UDC ocupado).
+   - `-EPROBE_DEFER (-517)`: o driver depende de outro recurso (clock, regulador, IIO, bus) que ainda não subiu — se nunca sair de `DEFER`, cheque `cat /sys/kernel/debug/devices_deferred`!
+
+---
+
+## 12. Manutenção Contínua: Como Evoluir o Kernel no Futuro
+
+### Como ativar uma nova opção de Kconfig com segurança
+1. Se for opção do núcleo GKI (ex.: `CONFIG_THERMAL_STATISTICS=y`), adicione em [`arch/arm64/configs/vendor/a73xq_gki.fragment`](../arch/arm64/configs/vendor/a73xq_gki.fragment).
+2. Se for módulo do SoC SM7325, adicione em [`arch/arm64/configs/vendor/lahaina_perf.fragment`](../arch/arm64/configs/vendor/lahaina_perf.fragment).
+3. Teste a mesclagem antes de compilar:
+   ```bash
+   cp arch/arm64/configs/gki_defconfig /tmp/.config
+   scripts/kconfig/merge_config.sh -m -O /tmp /tmp/.config arch/arm64/configs/vendor/a73xq_gki.fragment
+   ```
+4. No GitHub Actions, qualquer mudança em `arch/arm64/configs/` invalida automaticamente a chave de cache `aurora-base`, recompilando o GKI limpo!
+
+### Como manter `oneui` e `aosp` sincronizadas sem dor de cabeça
+- Faça correções gerais na branch **`oneui`** em commits pequenos e focados.
+- Traga para a **`aosp`** com `git cherry-pick <hash>` (as únicas diferenças que devem permanecer entre as duas branches são os 6 arquivos da Seção 6).
+- Para mudanças apenas de documentação (`README.md`, `docs/`), adicione `[skip ci]` na mensagem do commit para economizar tempo de Actions.
+
+Com este guia completo, qualquer desenvolvedor consegue entender toda a engenharia por trás do Linux 6.12 no Galaxy A73 5G e evoluir o projeto com total autonomia!

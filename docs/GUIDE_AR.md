@@ -224,4 +224,165 @@ FLAVOR=aosp ./build.sh all
 | **بطء خفيف باللمس على AOSP** | `su -c 'echo "1152000 0 0 0 1228800 0 0 0" > /proc/sys/walt/input_boost/input_boost_freq; echo 80 > /proc/sys/walt/input_boost/input_boost_ms; echo 0 > /sys/devices/system/cpu/cpufreq/policy4/walt/boost; echo 0 > /sys/devices/system/cpu/cpufreq/policy7/walt/boost'` | اختبار فوري لتعزيز اللمس دون إعادة بناء. |
 | **الكاميرا والحساسات والصوت** | `su -c 'dumpsys media.camera \| head -n 30; dumpsys sensorservice \| head -n 20; cat /proc/asound/cards'` | تأكد من ظهور 6 كاميرات (`0..4, 54`) و 33 حساسًا + UDFPS وبطاقة الصوت `lahaina-yupikidp-snd-card`. |
 
-بهذه الخريطة الكاملة (**قاعدة QCM6490/ACK ← تعديلات النواة البسيطة ← مراحل `build.sh` الـ 14 ← ملفات DTS وجسور 5.4←6.12 ← فروق One UI و AOSP ← التشخيص العملي**)، يمكن لأي مطور أو متعلم فهم وصيانة نواة Linux 6.12 على Galaxy A73 5G باستقلالية تامة!
+بعد هذه الخريطة الشاملة (**قاعدة QCM6490/ACK ← تعديلات النواة البسيطة ← مراحل `build.sh` الـ 14 ← ملفات DTS وجسور 5.4←6.12 ← فروق One UI و AOSP ← التشخيص العملي**)، دعنا نتعمق الآن في **الآليات الهندسية منخفضة المستوى** لتتقن كل طبقة من طبقات جلب Linux 6.12.
+
+---
+
+## 9. تشريح عملية الإقلاع في Galaxy A73 5G (من ABL إلى Linux 6.12 ثم Android)
+
+فهم **ما يحدث في الثواني الأولى بعد الضغط على زر التشغيل** هو ما يميّز المطور الذي يحل المشكلات علميًا عمّن يخمّن:
+
+```mermaid
+flowchart TD
+    A["1. Samsung ABL (Bootloader)"] --> B["Reads boot.img (Image + PROCA magic at 0x28)"]
+    A --> C["Reads vendor_boot.img (yupik.dtb + vendor_ramdisk + vendor_cmdline)"]
+    A --> D["Reads dtbo.img (a73xq-realboot-dtbo.dtbo matched by board-id)"]
+    B --> E["2. ABL applies DTBO onto DTB (libufdt) and concatenates cmdlines"]
+    C --> E
+    D --> E
+    E --> F["3. Jumps into Linux 6.12 Image (Clean GKI)"]
+    F --> G["4. First-Stage Init (loads critical ramdisk modules + fstab.qcom)"]
+    G --> H["5. Mounts /system, /vendor, /data (UFS + ICE raw keys)"]
+    H --> I["6. Second-Stage Init (loads techpack/*.ko + a52sxq_dsp_boot)"]
+    I --> J["7. Android HALs, SurfaceFlinger, Zygote -> Home Screen"]
+```
+
+### "الأسرار" الخمسة التي بدونها لا يقلع هاتف سامسونج 5.4 على Linux 6.12
+تُضبط هذه القيم في [`scripts/aurora/package-zip.sh`](../scripts/aurora/package-zip.sh) وملف `modules.options` داخل ramdisk:
+
+| الإعداد | موضعه | لماذا هو ضروري |
+| --- | --- | --- |
+| **توقيع PROCA (`0xecefecef` عند الإزاحة `0x28`)** | ترويسة ملف `Image` (`PROCA_MAGIC=1`) | يفحص محمّل الإقلاع ABL هذه البايتات الأربع في ترويسة نواة ARM64؛ وبدونها قد يرفض الإقلاع. |
+| **`options qcom_scm a52_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | برنامج TrustZone من جيل 5.4 لا يدعم SHM Bridge الحديث في 6.12؛ تعطيله يمنع انهيار استدعاءات TZ الآمنة. |
+| **`options qcom_ice a52_no_hwkm=1` + `options ufshcd_crypto_qti a52_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **حرج لقسم `/data`!** يتوقع firmware 5.4 مفاتيح ICE الخام (raw keys) بدلًا من HWKM في 6.12؛ وبدونه يفشل فك تشفير `/data`. |
+| **`options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | يؤجل فحص تعريفات الصوت و ADSP (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) حتى يكتمل إقلاع ADSP، مما يمنع تعارض التوقيت أثناء الإقلاع. |
+| **`options governor_msm_adreno_tz a52_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | يضبط عتبة رفع تردد معالج الرسوميات Adreno 642L. |
+
+### كيف يرتّب `first-stage.py` وحدات الـ Ramdisk تلقائيًا
+يقوم [`scripts/aurora/first-stage.py`](../scripts/aurora/first-stage.py) بحساب الوحدات (`.ko`) التي يجب وضعها في ramdisk الخاص بـ `vendor_boot`:
+1. يبدأ من قائمة كوالكوم الرسمية (`techpack/qcom-soc/modules-lists/modules.list.msm.lahaina`).
+2. يزيل الوحدات الخاصة بـ Snapdragon 888 فقط (`SM8350_ONLY`: `gcc-sm8350.ko`، `dispcc-sm8350.ko`، `pinctrl-lahaina.ko`...).
+3. يضيف وحدات USB (`dwc3-msm.ko`، `phy-msm-snps-hs.ko`، `phy-msm-ssusb-qmp.ko`) وأزرار/GPIOs الخاصة بالـ PMIC (`pinctrl-spmi-gpio.ko`، `qcom-pon.ko`، `pm8941-pwrkey.ko`).
+4. يقرأ `modules.dep` بشكل متكرر ليكتب `modules.load` بحيث **تُحمَّل كل اعتمادية دائمًا قبل الوحدة التي تحتاجها**.
+
+---
+
+## 10. أمثلة عملية بلغة C: نقل تعريف من 5.4 إلى 6.12 يدويًا
+
+أمثلة حقيقية **قبل (Linux 5.4)** و **بعد (Linux 6.12)** ستواجهها باستمرار أثناء نقل تعريفات سامسونج وكوالكوم:
+
+### 1) دالة `remove()` تُرجع `void`
+```c
+/* قبل (Linux 5.4) */
+static int my_driver_remove(struct platform_device *pdev)
+{
+    cleanup(pdev);
+    return 0;
+}
+
+/* بعد (Linux 6.12) */
+static void my_driver_remove(struct platform_device *pdev)
+{
+    cleanup(pdev);
+}
+```
+
+### 2) دالة `i2c_driver.probe` بدون المعامل الثاني
+```c
+/* قبل (Linux 5.4) */
+static int my_i2c_probe(struct i2c_client *client, const struct i2c_device_id *id)
+
+/* بعد (Linux 6.12) */
+static int my_i2c_probe(struct i2c_client *client)
+```
+
+### 3) `class_create()` و `strscpy()`
+```c
+/* قبل (Linux 5.4) */
+my_class = class_create(THIS_MODULE, "sec_algo");
+strlcpy(dst, src, sizeof(dst));
+
+/* بعد (Linux 6.12) */
+my_class = class_create("sec_algo");
+strscpy(dst, src, sizeof(dst));
+```
+
+### 4) تسجيل منطقة حرارة بدون trips (مثال حقيقي من [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c))
+```c
+static int sec_therm_tz_get_temp(struct thermal_zone_device *tzd, int *temp)
+{
+    struct sec_therm_info *info = thermal_zone_device_priv(tzd);
+    int adc = sec_therm_get_adc_data(info);
+    if (adc < 0)
+        return adc;
+    *temp = convert_adc_to_temper(info, adc) * 100; /* 0.1°C -> m°C */
+    return 0;
+}
+
+static const struct thermal_zone_device_ops sec_therm_tz_ops = {
+    .get_temp = sec_therm_tz_get_temp,
+};
+
+struct thermal_zone_params tzp = {
+    .governor_name = "user_space",
+    .no_hwmon = true,
+};
+info->tz = thermal_tripless_zone_device_register("ap-therm", info, &sec_therm_tz_ops, &tzp);
+if (!IS_ERR(info->tz))
+    thermal_zone_device_enable(info->tz);
+```
+
+### 5) حل خطأ `Unknown symbol` في الوحدات الخارجية (`KBUILD_EXTRA_SYMBOLS`)
+عندما تستدعي وحدة في `techpack/samsung/power/` دالة مصدّرة من `sec_core.ko` أو `qcom-soc`، يحتاج `modpost` إلى قيم CRC لتلك الرموز، ولذلك يمرّر [`build.sh`](../build.sh):
+```bash
+make -C "$TOP" O="$LAH" ARCH=arm64 M="techpack/samsung/power" \
+    KBUILD_EXTRA_SYMBOLS="out/modules/touch/sec_core.symvers out/soc-repo-staging/build/Module.symvers" \
+    A73=1 modules
+```
+> **ملاحظة:** إذا ظهر خطأ `Unknown symbol foo (err -2)` في `dmesg`، تأكد من أمرين: (1) أن الوحدة المُصدّرة لـ `foo` تُحمَّل **قبلها** في `modules.load`، و (2) أن `foo` مُصدّرة عبر `EXPORT_SYMBOL` أو `EXPORT_SYMBOL_GPL` من نفس بناء `Module.symvers`.
+
+---
+
+## 11. كيفية قراءة انهيار النواة (Kernel Panic) وإيجاد السطر الدقيق في الكود
+
+عندما تنهار النواة ويظهر في `dmesg` أو `/sys/fs/pstore/console-ramoops-0`:
+```text
+Unable to handle kernel NULL pointer dereference at virtual address 0000000000000018
+pc : sec_therm_probe+0x12c/0x340 [sec_thermistor]
+lr : platform_probe+0x68/0xc0
+```
+لتحديد **ملف `.c` ورقم السطر الدقيق** استخدم الملف **غير المجرد (unstripped)** الذي يحتوي رموز التصحيح:
+```bash
+# لانهيار داخل النواة الأساسية (vmlinux):
+llvm-addr2line -e out/gki/vmlinux -f -i ffffffc080123456
+
+# لانهيار داخل وحدة .ko (استخدم ملف .ko الأصلي، وليس النسخة المجردة داخل out/modules):
+llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f -i sec_therm_probe+0x12c
+```
+
+### معاني أشهر رموز الخطأ في `dmesg`:
+- **`-ENOENT (-2)`:** ملف firmware مفقود (تحقق من `firmware_class.path` ومجلدات `/vendor/firmware*`).
+- **`-ENODEV (-19)` / `-EINVAL (-22)`:** خاصية ناقصة في DTS أو قيمة غير صالحة.
+- **`-EBUSY (-16)`:** تعارض موارد (مثل تعريفَين يتنازعان على نفس GPIO/pinctrl أو UDC مشغول).
+- **`-EPROBE_DEFER (-517)`:** التعريف ينتظر موردًا آخر (ساعة، منظم جهد، IIO) لم يجهز بعد — إذا بقي معلقًا افحص `cat /sys/kernel/debug/devices_deferred`!
+
+---
+
+## 12. الصيانة المستمرة: كيف تطور النواة مستقبلًا؟
+
+### إضافة خيار Kconfig جديد بأمان
+1. إذا كان خيارًا في نواة GKI الأساسية (مثل `CONFIG_THERMAL_STATISTICS=y`)، أضفه في [`arch/arm64/configs/vendor/a73xq_gki.fragment`](../arch/arm64/configs/vendor/a73xq_gki.fragment).
+2. إذا كان لوحدة معالج SM7325، أضفه في [`arch/arm64/configs/vendor/lahaina_perf.fragment`](../arch/arm64/configs/vendor/lahaina_perf.fragment).
+3. اختبر الدمج قبل البناء:
+   ```bash
+   cp arch/arm64/configs/gki_defconfig /tmp/.config
+   scripts/kconfig/merge_config.sh -m -O /tmp /tmp/.config arch/arm64/configs/vendor/a73xq_gki.fragment
+   ```
+4. في GitHub Actions، أي تعديل داخل `arch/arm64/configs/` يغيّر مفتاح التخزين المؤقت `aurora-base` تلقائيًا ويعيد بناء GKI بنظافة.
+
+### مزامنة فرعي `oneui` و `aosp` بسهولة
+- نفّذ الإصلاحات العامة في فرع **`oneui`** بالتزامات نظيفة وصغيرة.
+- انقلها إلى **`aosp`** باستخدام `git cherry-pick <hash>` (بحيث تبقى الفروق محصورة في الملفات الستة في القسم 6 فقط).
+- لتعديلات التوثيق فقط (`README.md` و `docs/`)، أضف `[skip ci]` في رسالة الالتزام لتوفير وقت GitHub Actions.
+
+بهذا المرجع الهندسي الكامل، يمكن لأي مطور أو متعلم فهم وتصحيح وتطوير نواة Linux 6.12 على Galaxy A73 5G باستقلالية تامة!
