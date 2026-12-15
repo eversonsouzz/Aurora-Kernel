@@ -3,7 +3,10 @@
 built modules' __kcrctab*/__crc_* symbols, so an external module can link against soc-repo module exports
 with modversions (the dist .ko files carry their CRCs; no soc-repo Module.symvers is kept for them)."""
 import os, subprocess, sys
-NM = os.path.expandvars('$ANDROID_TREE/prebuilts/clang/host/linux-x86/clang-r547379/bin/llvm-readelf')
+NM = os.environ.get('LLVM_READELF') or (
+    os.path.join(os.environ['CLANG'], 'llvm-readelf') if 'CLANG' in os.environ
+    else os.path.expandvars('$ANDROID_TREE/prebuilts/clang/host/linux-x86/clang-r536225/bin/llvm-readelf')
+)
 def secs(ko):
     out = subprocess.run([NM, '-SW', ko], capture_output=True, text=True, check=True).stdout
     s = {}
