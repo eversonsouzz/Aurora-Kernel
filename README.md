@@ -6,7 +6,7 @@
 [![Device](https://img.shields.io/badge/Device-Galaxy%20A73%205G%20(a73xq)-blueviolet.svg)](arch/arm64/boot/dts/samsung/a73xq)
 [![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](COPYING)
 
-[Branches](#branches) · [Hardware Support](#hardware-support) · [Kernel Configuration](#kernel-configuration) · [Repository Layout](#repository-layout) · [Building](#building) · [CI & Artifacts](#ci--artifacts) · [Credits](#credits)
+[Branches](#branches) · [Guides](#guides--documentation) · [Hardware Support](#hardware-support) · [Kernel Configuration](#kernel-configuration) · [Repository Layout](#repository-layout) · [Building](#building) · [CI & Artifacts](#ci--artifacts) · [Credits](#credits)
 
 Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO QCM6490/SM7325 `yupik`)** kernel source tree for the Samsung Galaxy A73 5G (`SM-A736B` / `a73xq`), organized in the standard Android/Qualcomm `techpack/` layout so ROM and kernel developers can navigate, patch, and build directly with a single script.
 
@@ -16,6 +16,14 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | --- | --- | --- | --- |
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Boots on A73 |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip (`boot.img`, `vendor_boot.img` with AOSP `ext4`/`f2fs`/`erofs` no-AVB `fstab.qcom`, `dtbo.img`) + raw prebuilts + LineageOS UDFPS/FOD (`fod_pressed` sysfs, `finger_mask`/HBM guards) | Boots on AOSP (tested on Axion Android 16) |
+
+## Guides & Documentation
+
+Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 architecture, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
+
+- **English:** [`docs/GUIDE_EN.md`](docs/GUIDE_EN.md)
+- **Português:** [`docs/GUIA_PT.md`](docs/GUIA_PT.md)
+- **العربية (Arabic):** [`docs/GUIDE_AR.md`](docs/GUIDE_AR.md)
 
 ## Hardware Support
 
@@ -65,6 +73,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 │   ├── secure/                  # securemsm + ioncompat + frpc-adsprpc
 │   └── samsung/                 # A73 Samsung drivers (S2MU106, SM5451, Synaptics S3908,
 │                                #   Goodix GW9558X, NXP PN547, vibrator, sensors, compat, oneui)
+├── docs/                        # Complete bring-up & build guides (EN, PT, AR)
 ├── scripts/aurora/              # Packaging, aosp-fstab.qcom, DTB/thermal fixups, a52boot, ABL libufdt checker
 ├── build.sh                     # Unified single-command build script
 └── .github/workflows/build.yml  # Self-contained GitHub Actions CI with per-stage caching
