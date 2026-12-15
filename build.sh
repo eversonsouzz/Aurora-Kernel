@@ -43,19 +43,20 @@ SOC_SRC=$TOP/techpack/qcom-soc
 SOC_STG=$OUT/soc-repo-staging
 TP=$TOP/techpack
 
-CLANG=${CLANG:-${ANDROID_TREE:-$HOME/android}/prebuilts/clang/host/linux-x86/clang-r547379/bin}
+CLANG=${CLANG:-${ANDROID_TREE:-$HOME/android}/prebuilts/clang/host/linux-x86/clang-r536225/bin}
 RUSTBIN=${RUSTBIN:-$HOME/.rustup/toolchains/1.82.0-x86_64-unknown-linux-gnu/bin}
 BINDGEN=${BINDGEN:-${ANDROID_TREE:-$HOME/android}/prebuilts/clang-tools/linux-x86/bin/bindgen}
 export LIBCLANG_PATH="${LIBCLANG_PATH:-$(dirname "$CLANG")/lib}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Aurora}"
 export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v1.4.2}"
+export KBUILD_GENDWARFKSYMS_STABLE=1
 J=${J:-$(nproc)}
 FLAVOR=${FLAVOR:-oneui}
 BUILD_NAME=${BUILD_NAME:-aurora-v1.4.2}
 
 RUSTARGS=(RUSTC="$RUSTBIN/rustc" HOSTRUSTC="$RUSTBIN/rustc" BINDGEN="$BINDGEN")
-KMAKE=(make -C "$TOP" ARCH=arm64 LLVM="$CLANG/" "${RUSTARGS[@]}")
-MMAKE=(make -C "$TOP" O="$LAH" ARCH=arm64 LLVM="$CLANG/" KCONFIG_EXT_PREFIX="$SOC_SRC/" -j"$J")
+KMAKE=(make -C "$TOP" ARCH=arm64 LLVM="$CLANG/" KBUILD_GENDWARFKSYMS_STABLE=1 "${RUSTARGS[@]}")
+MMAKE=(make -C "$TOP" O="$LAH" ARCH=arm64 LLVM="$CLANG/" KBUILD_GENDWARFKSYMS_STABLE=1 KCONFIG_EXT_PREFIX="$SOC_SRC/" -j"$J")
 SOC_SYM="$SOC_STG/build/Module.symvers"
 SOC_INC="-I$SOC_STG/include -I$SOC_STG/include/uapi"
 
@@ -98,8 +99,9 @@ step_gki() {
 	( cd "$TOP" && ARCH=arm64 LLVM="$CLANG/" \
 		scripts/kconfig/merge_config.sh -m -O "$GKI" "$GKI/.config" "$TOP/arch/arm64/configs/vendor/a73xq_gki.fragment" >/dev/null )
 	"${KMAKE[@]}" O="$GKI" olddefconfig >/dev/null
-	"${KMAKE[@]}" O="$GKI" -j"$J" Image modules 2>&1 | tee "$OUT/gki.log" | grep -E 'error:|Error [0-9]|^make.*\*\*\*' || true
+	"${KMAKE[@]}" O="$GKI" KCFLAGS="-D__ANDROID_COMMON_KERNEL__" -j"$J" Image modules 2>&1 | tee "$OUT/gki.log" | grep -E 'error:|Error [0-9]|^make.*\*\*\*' || true
 	[ -f "$GKI/arch/arm64/boot/Image" ] && [ -f "$GKI/Module.symvers" ]
+	python3 -I "$TOP/scripts/aurora/check-kmi.py" "$TOP/gki/aarch64/abi.stg" "$GKI/Module.symvers"
 }
 
 step_config() {
