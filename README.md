@@ -23,6 +23,7 @@ Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 a
 
 - **English:** [`docs/GUIDE_EN.md`](docs/GUIDE_EN.md)
 - **Português:** [`docs/GUIA_PT.md`](docs/GUIA_PT.md)
+- **Español:** [`docs/GUIA_ES.md`](docs/GUIA_ES.md)
 - **العربية (Arabic):** [`docs/GUIDE_AR.md`](docs/GUIDE_AR.md)
 
 ## Hardware Support
@@ -73,7 +74,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 │   ├── secure/                  # securemsm + ioncompat + frpc-adsprpc
 │   └── samsung/                 # A73 Samsung drivers (S2MU106, SM5451, Synaptics S3908,
 │                                #   Goodix GW9558X, NXP PN547, vibrator, sensors, compat, oneui)
-├── docs/                        # Complete bring-up & build guides (EN, PT, AR)
+├── docs/                        # Complete bring-up & build guides (EN, PT, ES, AR)
 ├── scripts/aurora/              # Packaging, aosp-fstab.qcom, DTB/thermal fixups, a52boot, ABL libufdt checker
 ├── build.sh                     # Unified single-command build script
 └── .github/workflows/build.yml  # Self-contained GitHub Actions CI with per-stage caching
