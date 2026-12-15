@@ -13,13 +13,17 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > [!WARNING]
 > **Experimental — Branch dedicada para Compatibilidade Estrita GKI (`android16-6.12` / AnyKernel3 / KernelSU-Next / WildKernels)**
 >
-> As branches **`oneui-gki`** e **`aosp-gki`** são **experimentais**. O propósito delas é **exclusivamente** manter os módulos vendor (`vendor_boot.img`) do Aurora Kernel **100% compatíveis com imagens GKI `6.12.81` compiladas com KMI estrito** (`CONFIG_TRIM_UNUSED_KSYMS=y` + `abi_symbollist.raw`), permitindo flashar qualquer `Image` / `AnyKernel3.zip` oficial ou de terceiros (Google GKI, WildKernels, KernelSU-Next, SUSFS, etc.) por cima do `boot.img` sem erro de `Unknown symbol`.
+> As branches **`oneui-gki`** e **`aosp-gki`** continuam **experimentais**. O propósito delas é **exclusivamente** manter os módulos vendor (`vendor_boot.img`) do Aurora Kernel **100% compatíveis com imagens GKI `android16-6.12` compiladas com KMI estrito** (`CONFIG_TRIM_UNUSED_KSYMS=y` + `abi_symbollist.raw`), permitindo flashar imagens `Image` / `AnyKernel3.zip` oficiais ou de terceiros (Google GKI, WildKernels, KernelSU-Next, SUSFS, etc.) por cima do `boot.img` sem erro de `Unknown symbol`.
 >
-> Por ser uma versão experimental voltada a testes com imagens GKI de terceiros, use as branches principais ([`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) / [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp)) para uso diário estável.
+> **Status dos testes:** `oneui-gki` já foi **testada e validada bootando no A73** com imagem GKI `android16-6.12` de terceiros (ex.: `6.12.92-android16-Wild` via AnyKernel3). Ainda assim, as branches principais para uso diário estável continuam sendo [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) e [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp).
 >
 > O que esta branch faz de diferente em relação às branches principais (`oneui` / `aosp`):
 > - Remove todos os usos de `symbol_get()` / `symbol_put()` / `__symbol_get()` (símbolos fora da KMI oficial do Android 16 6.12) nos módulos `techpack/` substituindo por hooks diretos/push e ponteiros weak seguros em arm64 (`R_AARCH64_ABS64`), preservando 100% das funções (MIPI dinâmico via `dev_ril_bridge`, modo carregador do touch via `vbus_notifier`, mascaramento de motor no acelerômetro via `sec_vibrator`, `sched_set_boost` do WALT).
 > - Executa automaticamente na CI e no `package-zip.sh` a auditoria estrita [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) sobre **todos os `.ko`** empacotados contra [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (símbolos + CRCs em ordem exata de `modules.load`).
+>
+> **Limitações ao usar `Image` GKI de terceiros:**
+> - **Apenas KMI congelada do `android16-6.12`:** builds **LTS sem KMI congelada** (ex.: `6.12.117 LTS`) ou **outras versões major** (ex.: `6.18-android17`) falham no `first_stage_init` por incompatibilidade de `module_layout` / símbolos dos módulos vendor.
+> - **Cartão SD exFAT mais lento:** como `CONFIG_EXFAT_FS=y` é built-in no `Image` GKI, trocar o `Image` do Aurora por um GKI genérico remove o patch in-tree de readahead + `blk_start_plug` em [`fs/exfat/dir.c`](fs/exfat/dir.c), deixando a leitura de pastas em cartões SD exFAT mais lenta. Para uso diário com todos os fixes do Aurora, mantenha o `boot.img` do Aurora ou use as branches principais ([`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) / [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp)).
 
 ## Branches
 
@@ -27,7 +31,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 | --- | --- | --- | --- | --- |
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Main branch | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | Boots on A73 |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Main branch | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD | Boots on AOSP (Axion Android 16) |
-| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Exclusiva para compatibilidade 100% GKI/AnyKernel3** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + auditoria KMI estrita | **Experimental** (Strict GKI KMI) |
+| [**`oneui-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-gki) *(experimental)* | Samsung One UI | **Exclusiva para compatibilidade 100% GKI/AnyKernel3** (`abi.stg` strict KMI) | Direct TWRP zip (`*-oneui-gki-a73xq-twrp.zip`) + auditoria KMI estrita | **Experimental** — verified booting (e.g. `6.12.92-Wild`) |
 | [**`aosp-gki`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-gki) *(experimental)* | AOSP / LineageOS (`sm7325`) | **Exclusiva para compatibilidade 100% GKI/AnyKernel3** (`abi.stg` strict KMI) | Direct TWRP zip (`*-aosp-gki-a73xq-twrp.zip`) + auditoria KMI estrita | **Experimental** (Strict GKI KMI) |
 
 ## Guides & Documentation
