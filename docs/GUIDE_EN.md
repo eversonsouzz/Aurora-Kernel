@@ -2,7 +2,7 @@
 
 This document contains **every technical detail** of how **Aurora Kernel (Linux 6.12.81)** was brought up and built for the **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** — for both **One UI** and **AOSP / LineageOS** (confirmed booting on **Axion Android 16**).
 
-It is written so **anyone** can learn, reproduce, modify, and debug everything **independently without AI**.
+It is written so **anyone** can learn, reproduce, modify, and debug everything **step by step and independently**.
 
 ---
 
@@ -213,7 +213,7 @@ FLAVOR=aosp ./build.sh all
 
 ---
 
-## 8. On-Device Debugging Checklist (Termux + Root, No AI Needed)
+## 8. On-Device Debugging Checklist (Termux + Root)
 
 | Symptom | Termux Command (`su`) | What to check |
 | --- | --- | --- |
@@ -343,7 +343,7 @@ make -C "$TOP" O="$LAH" ARCH=arm64 M="techpack/samsung/power" \
 
 ---
 
-## 11. How to Read a Kernel Panic & Find the Exact C Line (Without AI)
+## 11. How to Read a Kernel Panic & Find the Exact C Line
 
 When the kernel crashes and `dmesg` or `/sys/fs/pstore/console-ramoops-0` shows:
 ```text
