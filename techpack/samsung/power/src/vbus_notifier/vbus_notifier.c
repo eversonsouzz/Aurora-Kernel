@@ -125,13 +125,32 @@ void vbus_notifier_handle(vbus_status_t new_dev)
 }
 EXPORT_SYMBOL(vbus_notifier_handle);
 
+extern void sec_input_vbus_bind_ops(
+		int (*reg)(struct notifier_block *nb, notifier_fn_t notifier,
+			   vbus_notifier_device_t listener),
+		int (*unreg)(struct notifier_block *nb)) __weak;
+static void (*p_sec_input_vbus_bind_ops)(
+		int (*reg)(struct notifier_block *nb, notifier_fn_t notifier,
+			   vbus_notifier_device_t listener),
+		int (*unreg)(struct notifier_block *nb)) = sec_input_vbus_bind_ops;
+
 static int __init vbus_notifier_init(void)
 {
+	void (*bind)(int (*)(struct notifier_block *, notifier_fn_t, vbus_notifier_device_t),
+		     int (*)(struct notifier_block *)) = READ_ONCE(p_sec_input_vbus_bind_ops);
+
+	if (bind)
+		bind(a52sxq_vbus_notifier_register, a52sxq_vbus_notifier_unregister);
 	return 0;
 }
 
 static void __exit vbus_notifier_exit(void)
 {
+	void (*bind)(int (*)(struct notifier_block *, notifier_fn_t, vbus_notifier_device_t),
+		     int (*)(struct notifier_block *)) = READ_ONCE(p_sec_input_vbus_bind_ops);
+
+	if (bind)
+		bind(NULL, NULL);
 }
 
 module_init(vbus_notifier_init);

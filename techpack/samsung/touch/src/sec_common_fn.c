@@ -1296,35 +1296,37 @@ static void sec_input_vbus_notification_work(struct work_struct *work)
 	}
 }
 
-#define SEC_INPUT_VBUS_BIND_MS		2000
-#define SEC_INPUT_VBUS_BIND_TRIES	45
+static DEFINE_MUTEX(sec_input_vbus_lock);
+static int (*sec_input_vbus_reg_fn)(struct notifier_block *nb,
+		notifier_fn_t notifier, vbus_notifier_device_t listener);
+static int (*sec_input_vbus_unreg_fn)(struct notifier_block *nb);
+static struct sec_ts_plat_data *sec_input_vbus_pending;
 
-static void sec_input_vbus_bind_work(struct work_struct *work)
+void sec_input_vbus_bind_ops(
+		int (*reg)(struct notifier_block *nb, notifier_fn_t notifier,
+			   vbus_notifier_device_t listener),
+		int (*unreg)(struct notifier_block *nb))
 {
-	struct sec_ts_plat_data *pdata = container_of(work, struct sec_ts_plat_data, vbus_bind_work.work);
-	int (*reg)(struct notifier_block *nb, notifier_fn_t notifier, vbus_notifier_device_t listener);
+	struct sec_ts_plat_data *pdata = NULL;
 
-	if (!pdata->dev || pdata->shutdown_called || pdata->vbus_bound)
-		return;
-
-	reg = symbol_get(a52sxq_vbus_notifier_register);
-	if (!reg) {
-		if (++pdata->vbus_bind_tries < SEC_INPUT_VBUS_BIND_TRIES)
-			schedule_delayed_work(&pdata->vbus_bind_work,
-					msecs_to_jiffies(SEC_INPUT_VBUS_BIND_MS));
-		else
-			input_err(true, pdata->dev,
-					"%s: no a52sxq_vbus_notifier_register after %d tries: no charger mode\n",
-					__func__, pdata->vbus_bind_tries);
-		return;
+	mutex_lock(&sec_input_vbus_lock);
+	sec_input_vbus_reg_fn = reg;
+	sec_input_vbus_unreg_fn = unreg;
+	if (reg && sec_input_vbus_pending &&
+	    sec_input_vbus_pending->dev &&
+	    !sec_input_vbus_pending->shutdown_called &&
+	    !sec_input_vbus_pending->vbus_bound) {
+		pdata = sec_input_vbus_pending;
+		pdata->vbus_bound = true;
 	}
+	mutex_unlock(&sec_input_vbus_lock);
 
-	/* Keep symbol_get() ref on vbus_notifier.ko while registered */
-	pdata->vbus_bound = true;
-	reg(&pdata->vbus_nb, sec_input_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
-	input_info(true, pdata->dev, "%s: vbus notifier registered (try %d)\n",
-			__func__, pdata->vbus_bind_tries + 1);
+	if (pdata && reg) {
+		reg(&pdata->vbus_nb, sec_input_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
+		input_info(true, pdata->dev, "%s: vbus notifier bound via push hook\n", __func__);
+	}
 }
+EXPORT_SYMBOL_GPL(sec_input_vbus_bind_ops);
 #endif
 
 void sec_input_register_vbus_notifier(struct device *dev)
@@ -1353,9 +1355,25 @@ void sec_input_register_vbus_notifier(struct device *dev)
 		return;
 	}
 	INIT_WORK(&pdata->vbus_notifier_work, sec_input_vbus_notification_work);
-	INIT_DELAYED_WORK(&pdata->vbus_bind_work, sec_input_vbus_bind_work);
-	schedule_delayed_work(&pdata->vbus_bind_work, msecs_to_jiffies(SEC_INPUT_VBUS_BIND_MS));
-	input_info(true, dev, "%s: scheduled late vbus notification bind\n", __func__);
+	{
+		int (*reg)(struct notifier_block *nb, notifier_fn_t notifier,
+			   vbus_notifier_device_t listener) = NULL;
+
+		mutex_lock(&sec_input_vbus_lock);
+		sec_input_vbus_pending = pdata;
+		if (sec_input_vbus_reg_fn && !pdata->shutdown_called) {
+			pdata->vbus_bound = true;
+			reg = sec_input_vbus_reg_fn;
+		}
+		mutex_unlock(&sec_input_vbus_lock);
+
+		if (reg) {
+			reg(&pdata->vbus_nb, sec_input_vbus_notification, VBUS_NOTIFY_DEV_CHARGER);
+			input_info(true, dev, "%s: vbus notifier registered\n", __func__);
+		} else {
+			input_info(true, dev, "%s: waiting for vbus_notifier.ko push hook\n", __func__);
+		}
+	}
 #endif
 
 }
@@ -1374,16 +1392,20 @@ void sec_input_unregister_vbus_notifier(struct device *dev)
 #if IS_ENABLED(CONFIG_USB_TYPEC_MANAGER_NOTIFIER)
 	manager_notifier_unregister(&pdata->ccic_nb);
 #endif
-	cancel_delayed_work_sync(&pdata->vbus_bind_work);
-	if (pdata->vbus_bound) {
-		int (*unreg)(struct notifier_block *nb) = symbol_get(a52sxq_vbus_notifier_unregister);
+	{
+		int (*unreg)(struct notifier_block *nb) = NULL;
 
-		if (unreg) {
-			unreg(&pdata->vbus_nb);
-			symbol_put(a52sxq_vbus_notifier_unregister);
-			symbol_put(a52sxq_vbus_notifier_register);
+		mutex_lock(&sec_input_vbus_lock);
+		if (sec_input_vbus_pending == pdata)
+			sec_input_vbus_pending = NULL;
+		if (pdata->vbus_bound) {
+			unreg = sec_input_vbus_unreg_fn;
+			pdata->vbus_bound = false;
 		}
-		pdata->vbus_bound = false;
+		mutex_unlock(&sec_input_vbus_lock);
+
+		if (unreg)
+			unreg(&pdata->vbus_nb);
 	}
 	cancel_work_sync(&pdata->vbus_notifier_work);
 	if (pdata->vbus_notifier_workqueue) {
