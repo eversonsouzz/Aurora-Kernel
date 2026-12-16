@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       build_name:
-        description: "Release tag suffix (e.g. aurora-v1.5)"
+        description: "Release tag suffix (e.g. aurora-v1.6)"
         required: false
-        default: "aurora-v1.5"
+        default: "aurora-v1.6"
         type: string
       force_rebuild:
         description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
@@ -47,7 +47,7 @@ jobs:
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          echo "BUILD_NAME=${BNAME:-aurora-v1.5}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BNAME:-aurora-v1.6}" >> "$GITHUB_ENV"
 
           hash_trees() {
             git rev-parse "$@" | sha256sum | cut -c1-16
@@ -470,15 +470,15 @@ jobs:
             echo "## Aurora Kernel — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
             echo ""
             if [ -n "$LINK" ]; then
-              echo "### [Download direto no Gofile (ZIP puro pronto pro TWRP)](${LINK})"
+              echo "### [Direct download on Gofile (ready-to-flash TWRP ZIP)](${LINK})"
             else
-              echo "⚠️ Upload no Gofile falhou nesta rodada — use o artefato do GitHub abaixo."
+              echo "⚠️ Gofile upload failed in this run — use the GitHub artifact or release below."
             fi
             echo ""
-            echo "| Campo | Valor |"
+            echo "| Field | Value |"
             echo "|---|---|"
-            echo "| Arquivo | \`${ZIP_NAME}\` |"
-            echo "| Tamanho | \`${ZIP_SIZE}\` |"
+            echo "| File | \`${ZIP_NAME}\` |"
+            echo "| Size | \`${ZIP_SIZE}\` |"
             echo "| Branch / Flavor | \`${GITHUB_REF_NAME}\` (\`${FLAVOR}\`) |"
             echo "| SHA256 | \`${SHA}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
