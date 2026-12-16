@@ -78,7 +78,56 @@ fi
 KREL=$(ls "$DIST/lib/modules" | head -n 1)
 [ -n "$KREL" ] || die "cannot determine kernel release under $DIST/lib/modules"
 KVER=${KREL%%-*}
-echo "== kernel release: $KREL (kver: $KVER)"
+GIT_REV=$(git -C "$TOP" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")
+REL_TAG="${NAME#aurora-}"
+UTS_REL="${KVER}-Aurora-android16-${REL_TAG}-${FLAVOR}-${GIT_REV}-a73xq"
+if [ "${#UTS_REL}" -gt 64 ]; then
+	UTS_REL="${KVER}-Aurora-${REL_TAG}-${FLAVOR}-${GIT_REV}-a73xq"
+fi
+UTS_VER="#1 SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
+echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL"
+
+# Stamp init_uts_ns.name.{release,version} in the staged Image so uname -r,
+# /proc/version, Settings -> About Phone, and KernelSU Manager display the exact
+# release, flavor, and git commit hash without invalidating the cached GKI Image.
+python3 -I - "$K/Image" "$KREL" "$UTS_REL" "$UTS_VER" "${REL_TAG%-ksu}" <<'PY'
+import re, sys
+
+img_path, krel, uts_rel, uts_ver, base_ver = sys.argv[1:6]
+rel_b = uts_rel.encode("ascii")
+ver_b = uts_ver.encode("ascii")
+if len(rel_b) > 64 or len(ver_b) > 64:
+    sys.exit(f"ERROR: UTS string exceeds 64-byte limit: rel={len(rel_b)} ver={len(ver_b)}")
+
+data = bytearray(open(img_path, "rb").read())
+pat = b"Linux" + b"\x00" * 60 + b"(none)" + b"\x00" * 59
+krel_b = krel.encode("ascii")
+patched = 0
+pos = 0
+while True:
+    i = data.find(pat, pos)
+    if i == -1:
+        break
+    rel_slot = data[i + 130 : i + 195].split(b"\x00", 1)[0]
+    mach_slot = data[i + 260 : i + 325].split(b"\x00", 1)[0]
+    if rel_slot == krel_b and mach_slot == b"aarch64":
+        data[i + 130 : i + 195] = rel_b + b"\x00" * (65 - len(rel_b))
+        data[i + 195 : i + 260] = ver_b + b"\x00" * (65 - len(ver_b))
+        patched += 1
+    pos = i + 1
+
+if patched == 0:
+    sys.exit(f"ERROR: failed to locate init_uts_ns ({krel}) in {img_path}")
+
+# Also refresh exact-length Aurora@Aurora-vX.Y host tags in cached Image banners
+host_new = f"Aurora@Aurora-{base_ver})".encode("ascii")
+for m in re.finditer(rb"Aurora@Aurora-v[0-9]+\.[0-9]+\)", data):
+    if m.end() - m.start() == len(host_new):
+        data[m.start() : m.end()] = host_new
+
+open(img_path, "wb").write(data)
+print(f"  stamped {patched} init_uts_ns block(s): {uts_rel} ({uts_ver})")
+PY
 
 # ---------------------------------------------------------------- 2. Merged A73 DTB
 echo "== building vendor_boot.dtb (yupik.dtb + full A73 6.12 hardware tree)"
