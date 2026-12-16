@@ -1,16 +1,16 @@
-name: Aurora Kernel (Linux 6.12 GKI Strict KMI) — Galaxy A73 5G (a73xq)
+name: Aurora Kernel (Linux 6.12) — Galaxy A73 5G (a73xq)
 
 on:
   push:
     branches:
-      - oneui-gki
-      - aosp-gki
+      - oneui
+      - aosp
   workflow_dispatch:
     inputs:
       build_name:
-        description: "Release tag suffix (e.g. aurora-v1.6)"
+        description: "Release tag suffix (e.g. aurora-v1.9)"
         required: false
-        default: "aurora-v1.6"
+        default: "aurora-v1.9"
         type: string
       force_rebuild:
         description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
@@ -41,13 +41,13 @@ jobs:
         id: keys
         run: |
           set -euo pipefail
-          if [ "${GITHUB_REF_NAME}" = "aosp" ] || [ "${GITHUB_REF_NAME}" = "aosp-gki" ]; then
+          if [ "${GITHUB_REF_NAME}" = "aosp" ]; then
             echo "FLAVOR=aosp" >> "$GITHUB_ENV"
           else
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          echo "BUILD_NAME=${BNAME:-aurora-v1.6}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BNAME:-aurora-v1.9}" >> "$GITHUB_ENV"
 
           hash_trees() {
             git rev-parse "$@" | sha256sum | cut -c1-16
@@ -467,9 +467,9 @@ jobs:
           echo "========================================================"
 
           {
-            echo "## Aurora Kernel [GKI Strict KMI] — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
+            echo "## Aurora Kernel — \`${FLAVOR}\` (\`${BUILD_NAME}\`)"
             echo ""
-            echo "> Branch dedicated exclusively to **100% GKI / AnyKernel3** compatibility (\`android16-6.12\` strict KMI — audited against \`gki/aarch64/abi.stg\`)."
+            echo "> Unified **100% strict \`android16-6.12\` GKI KMI** build (audited against \`gki/aarch64/abi.stg\` — compatible with Aurora \`boot.img\` and 3rd-party AnyKernel3 GKI images)."
             echo ""
             if [ -n "$LINK" ]; then
               echo "### [Direct download on Gofile (ready-to-flash TWRP ZIP)](${LINK})"
@@ -505,10 +505,14 @@ jobs:
             "Flash directly in **TWRP** (\`boot.img\`, \`vendor_boot.img\`, \`dtbo.img\`)." \
             "" \
             "### Available Builds" \
-            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) *(main)*" \
-            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) *(main)*" \
-            "- **\`Aurora-Kernel-${TAG}-aosp-gki-a73xq-twrp.zip\`** — AOSP / LineageOS — **Stable** strict \`android16-6.12\` GKI KMI" \
-            "- **\`Aurora-Kernel-${TAG}-oneui-gki-a73xq-twrp.zip\`** — Samsung One UI — **Experimental** strict \`android16-6.12\` GKI KMI (Aurora zip boots on One UI 8/9; 3rd-party AnyKernel3 boots on One UI 9, fails at boot animation on One UI 8)" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) — unified strict \`android16-6.12\` GKI KMI (Aurora zip works on One UI 8 & 9; 3rd-party AnyKernel3 GKI verified on One UI 9)" \
+            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) — unified strict \`android16-6.12\` GKI KMI (verified with Aurora \`boot.img\` and 3rd-party AnyKernel3 GKI)" \
+            "" \
+            "### Highlights" \
+            "- **Unified GKI-strict branches:** merged \`oneui-gki\` into \`oneui\` and \`aosp-gki\` into \`aosp\` — every vendor module passes strict \`android16-6.12\` \`abi.stg\` KMI audit with zero daily-use or KernelSU LKM differences." \
+            "- **Fast exFAT SD card browsing on 3rd-party GKI:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`), replacing the built-in unpatched GKI exFAT at \`first_stage_init\`." \
+            "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
+            "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
             "" \
             "> Each branch automatically updates its own ZIP in this release on push.")
 
@@ -540,7 +544,7 @@ jobs:
       - name: Upload Aurora Kernel artifacts (GitHub)
         uses: actions/upload-artifact@v4
         with:
-          name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-gki-a73xq
+          name: Aurora-Kernel-${{ env.BUILD_NAME }}-${{ env.FLAVOR }}-a73xq
           path: |
             out-aurora/Aurora-Kernel-*.zip
             out-aurora/SHA256SUMS

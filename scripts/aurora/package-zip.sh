@@ -25,7 +25,7 @@ PROCA_MAGIC=${PROCA_MAGIC:-1}
 SHM_BRIDGE_OFF=${SHM_BRIDGE_OFF:-1}
 ICE_RAW=${ICE_RAW:-1}
 GPU_BUSY_UP=${GPU_BUSY_UP:-75}
-NAME=${1:-aurora-v1.6}
+NAME=${1:-aurora-v1.9}
 OUT=${2:-$TOP/out-aurora}
 
 die() { printf "package-zip: %b\n" "$*" >&2; exit 1; }
@@ -517,11 +517,11 @@ fi
 [ -f "$BASE_DIR/vendor_boot-base.img" ] || die "missing $BASE_DIR/vendor_boot-base.img"
 
 if [ "$FLAVOR" = "aosp" ]; then
-	ZK="Aurora-Kernel-${VER_TAG}-aosp-gki-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP [GKI-Strict] ($KREL)"
+	ZK="Aurora-Kernel-${VER_TAG}-aosp-a73xq-twrp.zip"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP ($KREL)"
 else
-	ZK="Aurora-Kernel-${VER_TAG}-oneui-gki-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI [GKI-Strict] ($KREL)"
+	ZK="Aurora-Kernel-${VER_TAG}-oneui-a73xq-twrp.zip"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI ($KREL)"
 fi
 
 IMG_WORK=$ST/imgwork
