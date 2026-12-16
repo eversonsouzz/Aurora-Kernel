@@ -60,7 +60,7 @@ Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 a
 | **Audio** | Bolero + Q6/ADSP + Cirrus Logic CS35L41 stereo amps + `sec_audio_sysfs` | VoIP PCM queue bounds `2..10` (`VOIP_MIN_Q_LEN`..`VOIP_MAX_Q_LEN`) |
 | **Camera** | Spectra 6.12 + A73 108MP / OIS / 6-sensor config + `s2mpb03` + `i2c-gpio` | Full A73 `a73xq_camera_conf.h` camera stack |
 | **Video & Graphics** | Adreno 642L KGSL + Venus/iris2 V4L2 (`msm-vidc`) | Split `.mdt` Venus firmware loader |
-| **Connectivity & Storage** | WCN6750 (`qcacld-3.0`, `icnss2`, BT), DataIPA/RMNET, `dev_ril_bridge`, NXP PN547 NFC, `sdhci-msm` | Full Wi-Fi/BT/Modem/NFC/SD card support |
+| **Connectivity & Storage** | WCN6750 (`qcacld-3.0`, `icnss2`, BT), DataIPA/RMNET, `dev_ril_bridge`, NXP PN547 NFC, `sdhci-msm` | Full Wi-Fi/BT/Modem/NFC/SD card support; unlocked 5 GHz Wi-Fi + Mobile Hotspot concurrency (`skip_6g_and_indoor_freq` override + non-DBS passive dwell fix) and unsupported country-code fallback (`SY` → `AE`) |
 
 ## Kernel Configuration
 

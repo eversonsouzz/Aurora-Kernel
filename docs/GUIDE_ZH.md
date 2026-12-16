@@ -107,7 +107,7 @@ flowchart TD
 6. **`secure`** — `ioncompat` + `securemsm`。
 7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm`（4 款 A73 AMOLED 面板，导出 `ss_a52_drb_set_registrar()`）+ `qfprom-sys` + `msm_kgsl`（Adreno 642L，采用 KMI 纯净的 `kernfs_find_and_get` 访问 devfreq）。
 8. **`touch`** — `sec_core`（启用 `SEC_INPUT_VBUS=1` 与 `sec_input_vbus_bind_ops()`）+ Synaptics S3908（充电抗干扰模式）+ `sec_vibrator` + `dc_vibrator`。
-9. **`wifibt`** — `subsys_compat` + `btpower` + `bt_fm_slim` + WCN6750 `wlan-platform` + `wlan.ko`（为不受支持的国家码如 `SY` → `AE` 提供 5 GHz 监管回退）。
+9. **`wifibt`** — `subsys_compat` + `btpower` + `bt_fm_slim` + WCN6750 `wlan-platform` + `wlan.ko`（为不受支持的国家码如 `SY` → `AE` 提供 5 GHz 监管回退，并解锁 5 GHz Wi-Fi 与移动热点并发使用）。
 10. **`compat`** — `frpc-adsprpc` + `a52sxq_bwcompat` + `a52sxq_dsp_boot`（在内核空间原生应用 [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) 与 [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf)，零 SELinux 拒绝，并在 `first_stage_init` 期间将 `/chosen/bootargs` 中的 `androidboot.*` 镜像到 `/firmware/android`）。
 11. **`power`** — 完整 A73 电源栈（`A73=1`）：`sb-core`、`sec-battery`、`sec-direct-charger`、`s2mu106`（MFD、充电器、功率计、电量计、MUIC、USB-PD、LED）、`sm5451-charger`、`a52sxq_usb_glue`（桥接至 `dwc3-msm` 的 extcon 驱动）、`usb_notify_layer`（向 `sec_common_fn` 推送 VBUS 通知器回调）、`sec_thermistor`（Samsung sysfs + `ap-therm`/`pa-therm`/`wf-therm` 热区）、`s2mpb03`。
 12. **`audio`** — Bolero + Q6/ADSP + Cirrus Logic CS35L41（`snd-soc-wm-adsp`、`snd-soc-cirrus-amp`、`snd-soc-cs35l41-i2c`）+ `sec_audio_sysfs`。
@@ -182,6 +182,7 @@ flowchart TD
 - **`/chosen/bootargs` → `/firmware/android` 镜像（`a52sxq_dsp_boot.ko`）：** 当第三方 GKI 镜像在 `COMMAND_LINE_SIZE=2048` 处截断 `/proc/cmdline` 时，恢复 `ro.boot.em.model`、`ro.boot.rp`、`ro.boot.bootloader` 以及 WPSS Wi-Fi 固件选择。
 - **调制解调器 SSR QRTR ioctl（[`af_qrtr.c`](../techpack/qcom-soc/net/qrtr/af_qrtr.c)）：** 通过 KMI 导出的 `rproc_report_crash(rproc, RPROC_FATAL_ERROR)` 在 `qcom,yupik-modem-pas` 上实现 Samsung 的 `IPC_SUB_IOCTL_SUBSYS_GET_RESTART`（`0x8024c800`），修复 One UI 格式化数据 / CSC 预配置首次开机时出现 `RADIO_UNAVAILABLE`（IMEI/基带丢失）的问题。
 - **5 GHz Wi-Fi 国家码回退（`qcacld-3.0`）：** [`reg_utils.c`](../techpack/wlan/qca-wifi-host-cmn/umac/regulatory/core/src/reg_utils.c) 与 [`wlan_hdd_regulatory.c`](../techpack/wlan/qcacld-3.0/core/hdd/src/wlan_hdd_regulatory.c) 将不受支持的国家码（例如 `SY`）自动回退至 `AE`，保证 5 GHz Wi-Fi 正常可用。
+- **5 GHz Wi-Fi + 移动热点并发解锁（`qcacld-3.0`）：** [`wlan_scan_ucfg_api.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/dispatcher/src/wlan_scan_ucfg_api.c) 覆盖三星 vendor `WCNSS_qcom_cfg.ini` 中的 `skip_6g_and_indoor_freq_scan=1`（强制 `skip_6g_and_indoor_freq = false`），[`wlan_scan_manager.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/core/src/wlan_scan_manager.c) 在非 DBS 的 WCN6750 上保留并发被动扫描驻留时间（110 ms），确保开启移动热点（SoftAP）时 5 GHz 室内/DFS Wi-Fi 网络依然可见、可连并全速运行。
 - **Synaptics S3908 VBUS 充电抗干扰：** `support_vbus_notifier` + `SEC_INPUT_VBUS=1` 通过 `sec_input_vbus_bind_ops()` 联动 `DC_ENABLE_CHARGER_CONNECTED`，解决充电时断触/鬼触问题（`nlvl=255`）。
 - **`vendor/a73xq_gki.fragment` 中的 `CONFIG_THERMAL_STATISTICS=y`**（为 Thermal HAL / `dumpsys thermalservice` 提供统计数据）。
 - **标准热区（`ap-therm`、`pa-therm`、`wf-therm`）** 直接注册于 [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c) 内部（零 DTS pinctrl 冲突，且不改动 One UI 原有 sysfs）。
