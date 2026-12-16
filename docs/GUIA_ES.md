@@ -446,3 +446,14 @@ A partir de **Aurora Kernel v1.9**, tanto **`oneui`** como **`aosp`** cuentan co
 | **LTS no congelados / Otras versiones mayores** | **No soportado** | Compilaciones LTS no congeladas (ej., `6.12.117 LTS`) o versiones mayores diferentes (ej., `6.18-android17`) rompen `module_layout` / los CRCs de símbolos KMI durante `first_stage_init`. |
 
 Con este manual de ingeniería de principio a fin, ¡cualquier persona puede entender, depurar y evolucionar Linux 6.12 en Galaxy A73 5G de manera completamente independiente!
+
+---
+
+## 14. Créditos y Agradecimientos (Base `a52s` / `a52sxq` y SM7325)
+
+- [**@kusti420**](https://github.com/kusti420) — Base del bring-up de Linux 6.12 para SM7325 / Galaxy A52s 5G (`a52sxq`). **Todos los módulos, configuraciones, herramientas y mecanismos puente de firmware 5.4 con prefijo `a52*` / `a52sxq*`** usados en Aurora Kernel (`a52sxq_dsp_boot`, `a52sxq_bwcompat`, `a52sxq_vrr_state`, `a52sxq_usb_glue`, `a52_modem_guard`, `a52boot`, `a52sxq-walt.conf`, `a52sxq-conn-wifibt.dtsi`, `androidboot.a52sxq.k612vb` y las opciones de módulo `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct`) están acreditados y derivan del trabajo pionero de **@kusti420** en `a52sxq` sobre Linux 6.12.
+- [**@Simon1511**](https://github.com/Simon1511) — Kernel AOSP LineageOS `sm7325` / `a73xq` y adaptaciones de UDFPS/HBM.
+- [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Referencia Nova-Kernel SM7325.
+- [**@utkustnr**](https://github.com/utkustnr) — Referencia MCK.
+- [**@salvogiangri**](https://github.com/salvogiangri) — UN1CA.
+- [**@eversonsouzz**](https://github.com/eversonsouzz) — Port de Aurora Kernel para Galaxy A73 5G (`a73xq`), trabajo estricto de KMI GKI y mantenimiento.
