@@ -6,6 +6,7 @@ on:
       - oneui
       - aosp
       - gpu-oc-test
+      - gpu-oc-test-aosp
   workflow_dispatch:
     inputs:
       build_name:
@@ -42,14 +43,14 @@ jobs:
         id: keys
         run: |
           set -euo pipefail
-          if [ "${GITHUB_REF_NAME}" = "aosp" ]; then
+          if [ "${GITHUB_REF_NAME}" = "aosp" ] || [ "${GITHUB_REF_NAME}" = "gpu-oc-test-aosp" ]; then
             echo "FLAVOR=aosp" >> "$GITHUB_ENV"
           else
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          if [ "${GITHUB_REF_NAME}" = "gpu-oc-test" ] && [ -z "$BNAME" ]; then
-            BNAME="aurora-gpu-oc-test"
+          if [ "${GITHUB_REF_NAME}" = "gpu-oc-test" ] || [ "${GITHUB_REF_NAME}" = "gpu-oc-test-aosp" ]; then
+            [ -n "$BNAME" ] || BNAME="aurora-gpu-oc-ksu"
           fi
           echo "BUILD_NAME=${BNAME:-aurora-v1.9}" >> "$GITHUB_ENV"
 
@@ -440,6 +441,27 @@ jobs:
         if: ${{ !inputs.force_rebuild && steps.c_camera.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
         with: { path: out/modules/camera, key: "${{ steps.keys.outputs.camera }}" }
+
+      - name: Fetch official KernelSU LKM (test branches)
+        if: github.ref_name == 'gpu-oc-test' || github.ref_name == 'gpu-oc-test-aosp'
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ksu
+          KSU_TAG=$(curl -sSfL -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/tiann/KernelSU/releases/latest \
+            | python3 -c 'import sys,json; print(json.load(sys.stdin).get("tag_name",""))' 2>/dev/null || true)
+          KSU_TAG=${KSU_TAG:-v3.3.2}
+          echo "== Using official KernelSU LKM release: ${KSU_TAG}"
+          curl -sSfL --retry 3 --retry-delay 3 \
+            "https://github.com/tiann/KernelSU/releases/download/${KSU_TAG}/ksud-x86_64-unknown-linux-musl" \
+            -o /tmp/ksu/ksud
+          chmod +x /tmp/ksu/ksud
+          curl -sSfL --retry 3 --retry-delay 3 \
+            "https://github.com/tiann/KernelSU/releases/download/${KSU_TAG}/lkm-aarch64-android16-6.12_kernelsu.ko" \
+            -o /tmp/ksu/kernelsu.ko
+          ls -lh /tmp/ksu/
+          echo "KSU_KSUD=/tmp/ksu/ksud" >> "$GITHUB_ENV"
+          echo "KSU_KO=/tmp/ksu/kernelsu.ko" >> "$GITHUB_ENV"
 
       - name: Package Aurora Kernel TWRP ZIP
         run: ./build.sh zip
