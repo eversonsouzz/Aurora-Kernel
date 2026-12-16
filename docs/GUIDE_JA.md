@@ -451,7 +451,7 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 ## 14. クレジットと謝辞（`a52s` / `a52sxq` および SM7325 基盤）
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G（`a52sxq`）の Linux 6.12 ブリングアップ基盤。Aurora Kernel で使用されている**すべての `a52*` / `a52sxq*` モジュール、設定、ツール、および 5.4 ファームウェア向けブリッジ機構**（`a52sxq_dsp_boot`、`a52sxq_bwcompat`、`a52sxq_vrr_state`、`a52sxq_usb_glue`、`a52_modem_guard`、`a52boot`、`a52sxq-walt.conf`、`a52sxq-conn-wifibt.dtsi`、`androidboot.a52sxq.k612vb`、および `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct` モジュールオプション）は、**@kusti420** による先駆的な `a52sxq` Linux 6.12 の成果に由来し、同氏にクレジットされます。
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G（`a52sxq`）の Linux 6.12 ブリングアップ基盤およびすべての `a52*` / `a52sxq*` コンポーネント。
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP カーネルおよび UDFPS/HBM 対応。
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 リファレンス。
 - [**@utkustnr**](https://github.com/utkustnr) — MCK リファレンス。

@@ -451,7 +451,7 @@ With this end-to-end engineering handbook, anyone can understand, debug, and evo
 
 ## 14. Credits & Acknowledgments (`a52s` / `a52sxq` & SM7325 Foundation)
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 bring-up foundation. **All `a52*` / `a52sxq*` modules, configs, tooling, and 5.4-firmware bridge mechanisms** used in Aurora Kernel (`a52sxq_dsp_boot`, `a52sxq_bwcompat`, `a52sxq_vrr_state`, `a52sxq_usb_glue`, `a52_modem_guard`, `a52boot`, `a52sxq-walt.conf`, `a52sxq-conn-wifibt.dtsi`, `androidboot.a52sxq.k612vb`, and the `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct` module options) are credited to and derived from **@kusti420**'s pioneering `a52sxq` Linux 6.12 work.
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 bring-up foundation and all `a52*` / `a52sxq*` components.
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP kernel & UDFPS/HBM adaptations.
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 reference.
 - [**@utkustnr**](https://github.com/utkustnr) — MCK reference.
