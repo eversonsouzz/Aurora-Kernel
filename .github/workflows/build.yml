@@ -513,6 +513,7 @@ jobs:
             "- **Fast exFAT SD card browsing on 3rd-party GKI:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`), replacing the built-in unpatched GKI exFAT at \`first_stage_init\`." \
             "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
             "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
+            "- **Wi-Fi 5 GHz fix for unsupported countries (e.g. Syria \`SY\`):** automatically falls back unsupported alpha2 country codes missing from WCN6750 \`regdb.bin\` to \`AE\` (2.4 GHz ch 1–13 + 5 GHz UNII-1/2/2e/3 + 6 GHz active) instead of getting stuck in world domain \`00\` (\`no IR\`)." \
             "" \
             "> Each branch automatically updates its own ZIP in this release on push.")
 
