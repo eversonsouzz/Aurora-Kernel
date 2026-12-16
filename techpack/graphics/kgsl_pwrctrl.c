@@ -2411,11 +2411,26 @@ int kgsl_pwrctrl_init(struct kgsl_device *device)
 		goto err;
 	}
 
-	/* Initialize the thermal clock constraints */
-	pwr->thermal_pwrlevel = 0;
-	result = dev_pm_qos_add_request(&pdev->dev, &pwr->sysfs_thermal_req,
-			DEV_PM_QOS_MAX_FREQUENCY,
-			PM_QOS_MAX_FREQUENCY_DEFAULT_VALUE);
+	/* Initialize the thermal clock constraints (boot-safe 550 MHz cap if OC levels exist) */
+	{
+		s32 init_max_khz = PM_QOS_MAX_FREQUENCY_DEFAULT_VALUE;
+
+		pwr->thermal_pwrlevel = 0;
+		if (pwr->pwrlevels[0].gpu_freq > 550000000) {
+			for (i = 0; i < pwr->num_pwrlevels; i++) {
+				if (pwr->pwrlevels[i].gpu_freq <= 550000000) {
+					pwr->thermal_pwrlevel = i;
+					init_max_khz = pwr->pwrlevels[i].gpu_freq / 1000;
+					dev_info(device->dev,
+						"kgsl-oc: boot-safe cap at pwrlevel %d (%d kHz); write max_gpuclk to unlock OC\n",
+						i, init_max_khz);
+					break;
+				}
+			}
+		}
+		result = dev_pm_qos_add_request(&pdev->dev, &pwr->sysfs_thermal_req,
+				DEV_PM_QOS_MAX_FREQUENCY, init_max_khz);
+	}
 	if (result < 0)
 		dev_err(device->dev, "PM QoS sysfs thermal request failed:%d\n", result);
 

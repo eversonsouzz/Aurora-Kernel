@@ -5,6 +5,7 @@ on:
     branches:
       - oneui
       - aosp
+      - gpu-oc-test
   workflow_dispatch:
     inputs:
       build_name:
@@ -47,6 +48,9 @@ jobs:
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
+          if [ "${GITHUB_REF_NAME}" = "gpu-oc-test" ] && [ -z "$BNAME" ]; then
+            BNAME="aurora-gpu-oc-test"
+          fi
           echo "BUILD_NAME=${BNAME:-aurora-v1.9}" >> "$GITHUB_ENV"
 
           hash_trees() {
@@ -486,6 +490,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish TWRP ZIP to GitHub Release
+        if: github.ref_name == 'oneui' || github.ref_name == 'aosp'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -62,6 +62,16 @@ struct a6xx_gmu_device {
 	u32 stats_interval;
 	/** @stats_kobj: kernel object for GMU stats directory in sysfs */
 	struct kobject stats_kobj;
+	/* GPU OC diagnostic & PLL0 live-latch test state */
+	u32 oc_pll0_mhz;
+	u32 oc_pll0_base_div;
+	u32 oc_pll0_last_l;
+	u32 oc_pll0_last_alpha;
+	u32 oc_pll0_last_vco_khz;
+	u32 oc_gfx_lvl_count;
+	u16 oc_gfx_lvls[16];
+	bool oc_gmu_fallback;
+	int oc_gmu_err;
 };
 
 /* Helper function to get to a6xx gmu device from adreno device */
@@ -365,5 +375,7 @@ void a6xx_gmu_send_nmi(struct kgsl_device *device, bool force,
  * @adreno_dev: Pointer to the adreno device
  */
 int a6xx_gmu_add_to_minidump(struct adreno_device *adreno_dev);
+
+int a6xx_gmu_oc_pll0_apply(struct adreno_device *adreno_dev, u32 target_mhz);
 
 #endif
