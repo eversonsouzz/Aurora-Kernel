@@ -745,8 +745,10 @@ int a6xx_hfi_start(struct adreno_device *adreno_dev)
 	result = kgsl_pwrctrl_setup_default_votes(device);
 
 err:
-	if (result)
+	if (result) {
 		a6xx_hfi_stop(adreno_dev);
+		a6xx_gmu_oc_revert_stock_levels(adreno_dev, result);
+	}
 
 	return result;
 

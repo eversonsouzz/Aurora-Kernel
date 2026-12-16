@@ -545,6 +545,21 @@ trim4k() {
 	dd if="$src" of="$dst" bs=4096 count=$(( aligned / 4096 )) status=none
 }
 trim4k "$IMG_WORK/boot-full.img" "$ZIMG/images/boot.img"
+if [ -n "${KSU_KSUD:-}" ] && [ -x "${KSU_KSUD}" ]; then
+	echo "== patching boot.img with official KernelSU LKM (android16-6.12)"
+	KSU_STAGE="$ST/ksu-boot"
+	mkdir -p "$KSU_STAGE"
+	KSU_ARGS=(boot-patch --boot "$ZIMG/images/boot.img" --kmi android16-6.12 --arch aarch64 --out "$KSU_STAGE" --out-name boot.img)
+	[ -n "${KSU_KO:-}" ] && [ -f "${KSU_KO}" ] && KSU_ARGS+=(--module "$KSU_KO")
+	"$KSU_KSUD" "${KSU_ARGS[@]}"
+	[ -s "$KSU_STAGE/boot.img" ] || die "ksud boot-patch did not produce boot.img"
+	mv "$KSU_STAGE/boot.img" "$ZIMG/images/boot.img"
+	BOOT_SZ=$(stat -c %s "$ZIMG/images/boot.img")
+	[ "$BOOT_SZ" -le 100663296 ] || die "KSU-patched boot.img exceeds 96 MiB ($BOOT_SZ bytes)"
+	truncate -s $(( (BOOT_SZ + 4095) / 4096 * 4096 )) "$ZIMG/images/boot.img"
+	TITLE_INSTALL="${TITLE_INSTALL} + KernelSU LKM"
+	echo "== boot.img patched with official KernelSU LKM ($(stat -c %s "$ZIMG/images/boot.img") bytes)"
+fi
 trim4k "$IMG_WORK/vendor_boot-full.img" "$ZIMG/images/vendor_boot.img"
 DTBO_SZ=$(stat -c %s "$K/dtbo.raw")
 cp "$K/dtbo.raw" "$ZIMG/images/dtbo.img"

@@ -76,8 +76,36 @@ static int setup_gx_arc_votes(struct adreno_device *adreno_dev,
 	u32 gx_votes[MAX_GX_LEVELS];
 	int ret, i;
 
+	/* Record and log cmd-db gfx.lvl corners for OC diagnostics */
+	gmu->oc_gfx_lvl_count = min_t(u32, pri_rail->num, ARRAY_SIZE(gmu->oc_gfx_lvls));
+	for (i = 0; i < (int)gmu->oc_gfx_lvl_count; i++)
+		gmu->oc_gfx_lvls[i] = pri_rail->val[i];
+	dev_info(GMU_PDEV_DEV(device),
+		"kgsl-oc: speed_bin=%u gfx.lvl entries=%u max_vlvl=%u\n",
+		device->speed_bin, pri_rail->num,
+		pri_rail->num ? pri_rail->val[pri_rail->num - 1] : 0);
+	for (i = 0; i < (int)gmu->oc_gfx_lvl_count; i++)
+		dev_info(GMU_PDEV_DEV(device),
+			"kgsl-oc:   gfx.lvl[%d] = %u (0x%x)\n",
+			i, gmu->oc_gfx_lvls[i], gmu->oc_gfx_lvls[i]);
+
 	/* Add the zero powerlevel for the perf table */
 	table->gpu_level_num = device->pwrctrl.num_pwrlevels + 1;
+
+	/* Never fail probe with -ERANGE: trim excess top OC levels if needed */
+	if (table->gpu_level_num > pri_rail->num && pri_rail->num >= 2) {
+		u32 trim = table->gpu_level_num - pri_rail->num;
+
+		dev_warn(GMU_PDEV_DEV(device),
+			"kgsl-oc: trimming %u top pwrlevels (%u > gfx.lvl %u)\n",
+			trim, table->gpu_level_num, pri_rail->num);
+		memmove(&pwr->pwrlevels[0], &pwr->pwrlevels[trim],
+			sizeof(pwr->pwrlevels[0]) * (pwr->num_pwrlevels - trim));
+		pwr->num_pwrlevels -= trim;
+		pwr->default_pwrlevel = (pwr->default_pwrlevel >= trim) ?
+			(pwr->default_pwrlevel - trim) : 0;
+		table->gpu_level_num = pwr->num_pwrlevels + 1;
+	}
 
 	if (table->gpu_level_num > pri_rail->num ||
 		table->gpu_level_num > ARRAY_SIZE(vlvl_tbl)) {
@@ -97,8 +125,16 @@ static int setup_gx_arc_votes(struct adreno_device *adreno_dev,
 	/* GMU power levels are in ascending order */
 	for (index = 1, i = pwr->num_pwrlevels - 1; i >= 0; i--, index++) {
 		u32 cx_vlvl = pwr->pwrlevels[i].cx_level;
+		u16 max_vlvl = pri_rail->num ? pri_rail->val[pri_rail->num - 1] : 0;
 
 		vlvl_tbl[index] = pwr->pwrlevels[i].voltage_level;
+		if (max_vlvl && vlvl_tbl[index] > max_vlvl) {
+			dev_warn(GMU_PDEV_DEV(device),
+				"kgsl-oc: clamping pwrlevel[%d] (%u kHz) vlvl %u -> max gfx.lvl %u\n",
+				i, pwr->pwrlevels[i].gpu_freq / 1000,
+				vlvl_tbl[index], max_vlvl);
+			vlvl_tbl[index] = max_vlvl;
+		}
 		table->gx_votes[index].freq = pwr->pwrlevels[i].gpu_freq / 1000;
 
 		ret = adreno_rpmh_to_cx_hlvl(cx_rail, cx_vlvl,
@@ -113,8 +149,12 @@ static int setup_gx_arc_votes(struct adreno_device *adreno_dev,
 	ret = adreno_rpmh_setup_volt_dependency_tbl(gx_votes, pri_rail,
 			sec_rail, vlvl_tbl, table->gpu_level_num);
 	if (!ret) {
-		for (i = 0; i < table->gpu_level_num; i++)
+		for (i = 0; i < table->gpu_level_num; i++) {
 			table->gx_votes[i].vote = gx_votes[i];
+			dev_info(GMU_PDEV_DEV(device),
+				"kgsl-oc: gx_votes[%d] freq=%u kHz vlvl=%u vote=0x%08x\n",
+				i, table->gx_votes[i].freq, vlvl_tbl[i], gx_votes[i]);
+		}
 	}
 
 	return ret;
