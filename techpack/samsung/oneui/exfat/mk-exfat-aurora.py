@@ -226,6 +226,14 @@ def main():
         '\texfat_cache_shutdown();\n'
         '}\n',
     )
+    patch_once(
+        super_c,
+        'MODULE_ALIAS_FS("exfat");\n'
+        'MODULE_LICENSE("GPL");\n',
+        'MODULE_ALIAS_FS("exfat");\n'
+        'MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);\n'
+        'MODULE_LICENSE("GPL");\n',
+    )
 
     print(f"Prepared KMI-safe exfat_aurora sources in {dst_dir}")
 
