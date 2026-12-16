@@ -22,11 +22,11 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > What this branch does differently compared to the main branches (`oneui` / `aosp`):
 > - Removes all `symbol_get()` / `symbol_put()` / `__symbol_get()` calls (non-KMI symbols outside the official Android 16 6.12 symbol list) across `techpack/` modules, replacing them with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
 > - Mirrors `/chosen/bootargs` `androidboot.*` parameters into `/firmware/android` early in `a52sxq_dsp_boot.ko`, recovering properties truncated by third-party GKI images with `COMMAND_LINE_SIZE=2048` (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*` firmware selection).
+> - Ships **`exfat_aurora.ko`** (out-of-tree KMI-clean exFAT driver with directory readahead + `blk_start_plug`) which replaces the built-in unpatched GKI `exfat` at `first_stage_init`, keeping fast exFAT SD card folder listing on both One UI and AOSP even when using third-party AnyKernel3 GKI `Image` builds.
 > - Automatically runs the strict [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) audit in CI and `package-zip.sh` across **every packaged `.ko`** against [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (symbols + CRCs in exact `modules.load` order).
 >
-> **Limitations when using third-party GKI `Image` builds:**
+> **Limitation when using third-party GKI `Image` builds:**
 > - **Frozen `android16-6.12` KMI only:** **non-frozen LTS builds** (e.g., `6.12.117 LTS`) or **different major kernel versions** (e.g., `6.18-android17`) will fail during `first_stage_init` due to `module_layout` / symbol mismatches with the vendor modules.
-> - **Slower exFAT SD card folder listing:** because `CONFIG_EXFAT_FS=y` is built into the GKI `Image`, replacing Aurora's `Image` with a generic GKI drops the in-tree directory readahead + `blk_start_plug` fix in [`fs/exfat/dir.c`](fs/exfat/dir.c), making directory browsing on exFAT external SD cards slightly slower (much less noticeable on AOSP with `fuse-bpf` than on One UI). To keep all Aurora in-tree `Image` fixes intact, keep Aurora's own `boot.img` or use the main branches ([`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) / [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp)).
 
 ## Branches
 
