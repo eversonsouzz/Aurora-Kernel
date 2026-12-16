@@ -123,7 +123,7 @@ Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui
 
 ## Credits
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 bring-up foundation and all `a52*` / `a52sxq*` components (`a52sxq_dsp_boot`, `a52sxq_bwcompat`, `a52sxq_vrr_state`, `a52sxq_usb_glue`, `a52_modem_guard`, `a52boot`, `a52sxq-walt.conf`, `a52sxq-conn-wifibt.dtsi`, and `a52_*` 5.4-firmware bridge module options)
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 bring-up foundation & `a52*` / `a52sxq*` components
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP kernel & UDFPS/HBM adaptations
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 reference
 - [**@utkustnr**](https://github.com/utkustnr) — MCK reference
