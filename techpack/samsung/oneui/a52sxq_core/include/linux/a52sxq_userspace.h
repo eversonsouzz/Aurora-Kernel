@@ -42,19 +42,19 @@ int a52sxq_userspace_register_notifier(struct notifier_block *nb);
 int a52sxq_userspace_unregister_notifier(struct notifier_block *nb);
 
 #ifndef A52SXQ_CORE_ITSELF
-/* Soft binding for consumers. Safe in atomic context (symbol_get only disables preemption). */
+extern int a52sxq_userspace_get(void) __weak;
+/*
+ * Soft weak binding for consumers (KMI-safe, no __symbol_get). Address taken only in a
+ * non-const static data initializer (R_AARCH64_ABS64) and read via READ_ONCE to avoid GOT
+ * relocations on arm64. Resolves to NULL when a52sxq.ko is absent.
+ */
 static inline bool a52sxq_userspace_is_samsung(void)
 {
-	static int (*a52sxq_us_get)(void);
+	static int (*a52sxq_us_get)(void) = a52sxq_userspace_get;
 	int (*get)(void) = READ_ONCE(a52sxq_us_get);
 
-	if (unlikely(!get)) {
-		get = symbol_get(a52sxq_userspace_get);
-		if (!get)
-			return false;	/* a52sxq.ko not loaded (yet): AOSP variant, as before */
-		/* the module reference is kept for good: a52sxq.ko has no exit function */
-		WRITE_ONCE(a52sxq_us_get, get);
-	}
+	if (unlikely(!get))
+		return false;	/* a52sxq.ko not loaded: AOSP variant */
 	return get() == A52SXQ_US_SAMSUNG;
 }
 #endif

@@ -354,14 +354,14 @@ EXTRA_STAGES = [
     ("oot", "s2mu106_charger.ko"), ("oot", "s2mpb03.ko"), ("oot", "sm5451-charger.ko"),
     ("oot", "sec-direct-charger.ko"), ("oot", "usb_notifier.ko"), ("oot", "s2mu106-usbpd.ko"),
     ("oot", "sec_thermistor.ko"),
+    ("oot", "sec_vibrator.ko"), ("oot", "dc_vibrator.ko"),
     ("oot", "adsp_factory_dlkm.ko"),
     ("oot", "cpufreq_limit.ko"), ("oot", "sec_argos.ko"), ("oot", "input_booster.ko"),
     ("oot", "freecess.ko"), ("oot", "blk_sec_stats.ko"), ("oot", "ufs_sec_sysfs.ko"),
     ("oot", "a52sxq_sd_ioerror.ko"), ("oot", "a52sxq_mm_boost.ko"), ("oot", "a52sxq_lpm_nodes.ko"),
-    ("oot", "a52sxq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "sdfat.ko"),
+    ("oot", "a52sxq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "exfat_aurora.ko"), ("oot", "sdfat.ko"),
     ("oot", "hid-samsung.ko"), ("oot", "ntfs3.ko"),
     ("dist", "camcc-sc7280.ko"), ("oot", "camera.ko"),
-    ("oot", "sec_vibrator.ko"), ("oot", "dc_vibrator.ko"),
     ("oot", "fingerprint_sysfs.ko"), ("oot", "fingerprint.ko"),
     ("dist", "cqhci.ko"), ("dist", "sdhci-msm.ko"),
     ("dist", "smp2p.ko"), ("dist", "qcom_pil_info.ko"), ("dist", "qcom_sysmon.ko"),
@@ -476,6 +476,9 @@ with open(os.path.join(lm, "modules.blocklist"), "w") as f:
 print(f"  staged {len(order)} modules for flavor={flavor} ({sum(os.path.getsize(os.path.join(lm, m)) for m in order)/1e6:.2f} MB)")
 PY
 
+echo "== Auditing all staged modules against strict Android 16 (6.12) GKI KMI (abi.stg) =="
+python3 -I "$HERE/check-kmi-modules.py" "$TOP/gki/aarch64/abi.stg" "$LM" "$LM/modules.load"
+
 : > "$LM/modules.options"
 [ "$SHM_BRIDGE_OFF" = 1 ] && echo 'options qcom_scm a52_no_shm_bridge=1' >> "$LM/modules.options"
 if [ "$ICE_RAW" = 1 ]; then
@@ -506,11 +509,11 @@ fi
 [ -f "$BASE_DIR/vendor_boot-base.img" ] || die "missing $BASE_DIR/vendor_boot-base.img"
 
 if [ "$FLAVOR" = "aosp" ]; then
-	ZK="Aurora-Kernel-${VER_TAG}-aosp-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP ($KREL)"
+	ZK="Aurora-Kernel-${VER_TAG}-aosp-gki-a73xq-twrp.zip"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP [GKI-Strict] ($KREL)"
 else
-	ZK="Aurora-Kernel-${VER_TAG}-oneui-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI ($KREL)"
+	ZK="Aurora-Kernel-${VER_TAG}-oneui-gki-a73xq-twrp.zip"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI [GKI-Strict] ($KREL)"
 fi
 
 IMG_WORK=$ST/imgwork

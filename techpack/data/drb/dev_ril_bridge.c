@@ -262,6 +262,10 @@ static const struct file_operations misc_io_fops = {
 	.read = misc_read,
 };
 
+extern void ss_a52_drb_set_registrar(int (*reg)(struct notifier_block *nb)) __weak;
+static void (*p_ss_a52_drb_set_registrar)(int (*reg)(struct notifier_block *nb)) =
+	ss_a52_drb_set_registrar;
+
 static int __init dev_ril_bridge_init(void)
 {
 	int err = 0;
@@ -290,6 +294,13 @@ static int __init dev_ril_bridge_init(void)
 		goto out;
 	}
 
+	{
+		void (*bind)(int (*)(struct notifier_block *)) =
+			READ_ONCE(p_ss_a52_drb_set_registrar);
+		if (bind)
+			bind(register_dev_ril_bridge_event_notifier);
+	}
+
 	drb_info("---\n");
 
 	return 0;
@@ -303,7 +314,12 @@ out:
 
 static void __exit dev_ril_bridge_exit(void)
 {
+	void (*bind)(int (*)(struct notifier_block *)) =
+		READ_ONCE(p_ss_a52_drb_set_registrar);
+
 	drb_info("\n");
+	if (bind)
+		bind(NULL);
 	/* 6.12 port: built as a module here (5.4 had it built in), so undo init */
 	misc_deregister(&drb_dev->miscdev);
 	skb_queue_purge(&drb_dev->sk_rx_q);

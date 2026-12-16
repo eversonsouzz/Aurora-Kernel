@@ -1,0 +1,6 @@
+# exfat_aurora: out-of-tree exFAT module with directory readahead + blk_start_plug
+# for strict android16-6.12 GKI compatibility (survives 3rd-party AnyKernel3 GKI Images).
+ccflags-y += -DCONFIG_EXFAT_DEFAULT_IOCHARSET=\"utf8\"
+obj-m := exfat_aurora.o
+exfat_aurora-y := inode.o namei.o dir.o super.o fatent.o cache.o nls.o misc.o \
+	file.o balloc.o

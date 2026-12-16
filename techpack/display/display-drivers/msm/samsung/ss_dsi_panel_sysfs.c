@@ -4609,13 +4609,13 @@ static bool ss_mask_sysfs_trigger_armed;
 
 /*
  * a52sxq.ko (drivers612/samsung-oneui/a52sxq_core): tell the userspace-flavour switch what the
- * first mask_brightness write looked like. One UI's framework writes the level (331) once at boot
- * and never a 0; the IchthysOS HAL writes 0 first; LineageOS never writes. Only used by a52sxq.ko
- * while its setting is "auto" (no command line / sysfs setting); the first hint wins. Soft binding
- * (symbol_get): no dependency on a52sxq.ko, a no-op when it is not loaded.
+ * first mask_brightness write looked like. Soft weak binding (KMI-safe, no __symbol_get):
+ * resolves to NULL when a52sxq.ko is absent. Address taken only in static data initializer
+ * (R_AARCH64_ABS64) and read via READ_ONCE to avoid GOT relocations on arm64.
  * Values: enum a52sxq_userspace in <linux/a52sxq_userspace.h>, 1 = AOSP, 2 = Samsung.
  */
-extern void a52sxq_userspace_hint(int us, const char *why);
+extern void a52sxq_userspace_hint(int us, const char *why) __weak;
+static void (*p_a52sxq_userspace_hint)(int us, const char *why) = a52sxq_userspace_hint;
 static void ss_a52sxq_userspace_hint(int us, const char *why)
 {
 	static unsigned long hinted;
@@ -4623,11 +4623,10 @@ static void ss_a52sxq_userspace_hint(int us, const char *why)
 
 	if (test_and_set_bit(0, &hinted))
 		return;
-	hint = symbol_get(a52sxq_userspace_hint);
+	hint = READ_ONCE(p_a52sxq_userspace_hint);
 	if (!hint)
 		return;
 	hint(us, why);
-	symbol_put(a52sxq_userspace_hint);
 }
 
 /* SAMSUNG_FINGERPRINT */

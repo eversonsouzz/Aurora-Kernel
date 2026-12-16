@@ -65,6 +65,28 @@ static struct a52_vfops *a52_vfops_of(struct file *file)
 	return NULL;
 }
 
+static inline int a52_kmi_snd_power_wait(struct snd_card *card)
+{
+#ifdef CONFIG_PM
+	int ret;
+
+	snd_power_ref(card);
+	if (snd_power_get_state(card) == SNDRV_CTL_POWER_D0) {
+		snd_power_unref(card);
+		return 0;
+	}
+	wait_event_cmd(card->power_sleep,
+		       card->shutdown ||
+		       snd_power_get_state(card) == SNDRV_CTL_POWER_D0,
+		       snd_power_unref(card), snd_power_ref(card));
+	ret = card->shutdown ? -ENODEV : 0;
+	snd_power_unref(card);
+	return ret;
+#else
+	return 0;
+#endif
+}
+
 static long a52_pcm_vendor_call(struct file *file, unsigned int cmd, void __user *arg)
 {
 	struct snd_pcm_file *pcm_file = file->private_data;
@@ -75,7 +97,7 @@ static long a52_pcm_vendor_call(struct file *file, unsigned int cmd, void __user
 		return -ENXIO;
 	if (!substream->ops || !substream->ops->ioctl)
 		return -ENOTTY;
-	res = snd_power_wait(substream->pcm->card);
+	res = a52_kmi_snd_power_wait(substream->pcm->card);
 	if (res < 0)
 		return res;
 	return substream->ops->ioctl(substream, cmd, arg);

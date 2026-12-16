@@ -1713,48 +1713,64 @@ done:
  * (/sys/module/msm_drm/parameters/a52_dyn_mipi) makes the listener ignore every further band
  * report: the clock stays where it is (stop switch, no reboot needed).
  *
- * dev_ril_bridge.ko is loaded after msm_drm (modem stage), so the listener is registered with
- * symbol_get() from a delayed work: no entry in depends / modules.dep, no load-order change, and
- * a ramdisk without dev_ril_bridge.ko only logs one line after the last try.
+ * dev_ril_bridge.ko is loaded after msm_drm (modem stage). To remain 100% compatible with
+ * strict KMI GKI images (CONFIG_TRIM_UNUSED_KSYMS=y, where __symbol_get/__symbol_put are not
+ * in abi.stg), msm_drm exports ss_a52_drb_set_registrar() and dev_ril_bridge pushes its
+ * registrar callback when it initializes.
  */
 static int a52_dyn_mipi = 1;
 module_param(a52_dyn_mipi, int, 0644);
 MODULE_PARM_DESC(a52_dyn_mipi, "dynamic MIPI clock from RIL band info: 0 off, 1 armed by the first band report (default), 2 as 5.4");
 static bool a52_dyn_mipi_dt_ok;
 
-#define A52_DRB_BIND_MS		2000
-#define A52_DRB_BIND_TRIES	90
-
+static DEFINE_MUTEX(a52_drb_lock);
+static int (*a52_drb_reg_fn)(struct notifier_block *nb);
 static struct notifier_block *a52_drb_nb;
-static int a52_drb_tries;
-static void a52_drb_bind_work_fn(struct work_struct *work);
-static DECLARE_DELAYED_WORK(a52_drb_bind_work, a52_drb_bind_work_fn);
+static bool a52_drb_bound;
 
-static void a52_drb_bind_work_fn(struct work_struct *work)
+void ss_a52_drb_set_registrar(int (*reg)(struct notifier_block *nb))
 {
-	int (*reg)(struct notifier_block *nb);
+	struct notifier_block *nb = NULL;
 
-	reg = symbol_get(register_dev_ril_bridge_event_notifier);
-	if (!reg) {
-		if (++a52_drb_tries < A52_DRB_BIND_TRIES)
-			schedule_delayed_work(&a52_drb_bind_work, msecs_to_jiffies(A52_DRB_BIND_MS));
-		else
-			pr_info("a52sxq display: no dev_ril_bridge after %d tries: MIPI clock stays fixed\n",
-				a52_drb_tries);
-		return;
+	mutex_lock(&a52_drb_lock);
+	a52_drb_reg_fn = reg;
+	if (!a52_drb_bound && a52_drb_reg_fn && a52_drb_nb) {
+		a52_drb_bound = true;
+		nb = a52_drb_nb;
 	}
-	/* the reference on dev_ril_bridge.ko taken by symbol_get() is kept: the listener stays */
-	reg(a52_drb_nb);
-	pr_info("a52sxq display: RF band listener on dev_ril_bridge (try %d, a52_dyn_mipi=%d)\n",
-		a52_drb_tries + 1, a52_dyn_mipi);
+	mutex_unlock(&a52_drb_lock);
+
+	if (nb && reg) {
+		reg(nb);
+		pr_info("a52sxq display: RF band listener bound to dev_ril_bridge (a52_dyn_mipi=%d)\n",
+			a52_dyn_mipi);
+	}
 }
+EXPORT_SYMBOL_GPL(ss_a52_drb_set_registrar);
 
 static void ss_a52_drb_bind_start(struct samsung_display_driver_data *vdd)
 {
-	if (a52_drb_nb)		/* one panel, one listener */
+	int (*reg)(struct notifier_block *nb) = NULL;
+	struct notifier_block *nb = NULL;
+
+	mutex_lock(&a52_drb_lock);
+	if (a52_drb_nb) {	/* one panel, one listener */
+		mutex_unlock(&a52_drb_lock);
 		return;
+	}
 	a52_drb_nb = &vdd->dyn_mipi_clk.notifier;
-	schedule_delayed_work(&a52_drb_bind_work, msecs_to_jiffies(A52_DRB_BIND_MS));
+	if (!a52_drb_bound && a52_drb_reg_fn) {
+		a52_drb_bound = true;
+		reg = a52_drb_reg_fn;
+		nb = a52_drb_nb;
+	}
+	mutex_unlock(&a52_drb_lock);
+
+	if (reg && nb) {
+		reg(nb);
+		pr_info("a52sxq display: RF band listener bound to dev_ril_bridge (a52_dyn_mipi=%d)\n",
+			a52_dyn_mipi);
+	}
 }
 #endif
 

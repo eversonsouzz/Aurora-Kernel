@@ -298,7 +298,7 @@ step_compat() {
 	local rpc="$TP/secure/adsprpc"
 	local cm="$TP/samsung/compat"
 	"${MMAKE[@]}" M="$rpc" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" SOCINCLUDE="$SOC_INC" modules > "$OUT/adsprpc.build.log" 2>&1
-	"${MMAKE[@]}" M="$cm/bwcompat" modules
+	"${MMAKE[@]}" M="$cm/bwcompat" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" modules
 
 	local w="$OUT/tmp-dspboot"
 	rm -rf "$w" && mkdir -p "$w"
@@ -322,7 +322,7 @@ open(sys.argv[1], 'w').write('/* generated from busdcvs.conf + LPM + WALT + auro
 PYEOF
 	echo "ccflags-y += -DA52_TUNABLES -I$TOP" >> "$w/Kbuild"
 	python3 -I "$cm/dspboot/mk-walt-source.py" "$w/a52sxq_dsp_boot.c" "$cm/dspboot/a52sxq_walt_guard.inc"
-	"${MMAKE[@]}" M="$w" modules
+	"${MMAKE[@]}" M="$w" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" modules
 
 	local dst="$MODS/compat"
 	rm -rf "$dst" && mkdir -p "$dst"
@@ -339,8 +339,13 @@ step_power() {
 		"${MMAKE[@]}" M="$TP/samsung/sec_core" modules
 		sc_sym="$TP/samsung/sec_core/Module.symvers"
 	fi
+	local cf_sym=""
+	if [ -f "$MODS/touch/sec_common_fn.ko" ]; then
+		cf_sym="$OUT/sec_common_fn.symvers"
+		python3 "$TP/samsung/oneui/ko2symvers.py" "$cf_sym" "$MODS/touch/sec_common_fn.ko"
+	fi
 	local pw="$TP/samsung/power"
-	"${MMAKE[@]}" M="$pw" KBUILD_EXTRA_SYMBOLS="$sc_sym $SOC_SYM" A73=1 modules
+	"${MMAKE[@]}" M="$pw" KBUILD_EXTRA_SYMBOLS="$sc_sym $cf_sym $SOC_SYM" A73=1 modules
 	local dst="$MODS/power"
 	rm -rf "$dst" && mkdir -p "$dst"
 	for pair in \
@@ -452,7 +457,12 @@ step_modem() {
 		SOCINCLUDE="$SOC_INC" CONFIG_ARCH_LAHAINA=y CONFIG_ARCH_YUPIK=y \
 		modules > "$OUT/data.build.log" 2>&1
 	"${MMAKE[@]}" M="$dt/modem-guard" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" modules
-	"${MMAKE[@]}" M="$dt/drb" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" modules
+	local drm_sym=""
+	if [ -f "$MODS/display/msm_drm.ko" ]; then
+		drm_sym="$OUT/msm_drm.symvers"
+		python3 "$TP/samsung/oneui/ko2symvers.py" "$drm_sym" "$MODS/display/msm_drm.ko"
+	fi
+	"${MMAKE[@]}" M="$dt/drb" KBUILD_EXTRA_SYMBOLS="$SOC_SYM $drm_sym" modules
 	local dst="$MODS/modem"
 	rm -rf "$dst" && mkdir -p "$dst"
 	strip_ko "$dt/modem-guard/a52_modem_guard.ko" "$dst/a52_modem_guard.ko"
@@ -478,7 +488,9 @@ step_nfc() {
 step_sensors() {
 	echo "== [sensors] Building adsp_factory_dlkm.ko =="
 	local sn="$TP/samsung/sensors/src-a73"
-	"${MMAKE[@]}" M="$sn" KBUILD_EXTRA_SYMBOLS="$MODS/power/Module.symvers" modules
+	local vb_sym="$OUT/sec_vibrator.symvers"
+	python3 "$TP/samsung/oneui/ko2symvers.py" "$vb_sym" "$MODS/touch/sec_vibrator.ko"
+	"${MMAKE[@]}" M="$sn" KBUILD_EXTRA_SYMBOLS="$MODS/power/Module.symvers $vb_sym" modules
 	local dst="$MODS/sensors"
 	rm -rf "$dst" && mkdir -p "$dst"
 	strip_ko "$sn/adsp_factory_dlkm.ko" "$dst/adsp_factory_dlkm.ko"
@@ -519,6 +531,10 @@ step_oneui() {
 	cp "$TOP/fs/ntfs3/lib"/*.c "$TOP/fs/ntfs3/lib"/*.h "$nt/lib/"
 	cp "$ou/ntfs3/Kbuild.src" "$nt/Kbuild"
 	build_ou_dir "$nt" ""
+
+	local ex="$OUT/tmp-exfat"
+	python3 "$ou/exfat/mk-exfat-aurora.py" "$TOP/fs/exfat" "$ex" "$ou/exfat/Kbuild.src"
+	build_ou_dir "$ex" ""
 	ls -lh "$MODS/oneui"
 }
 
