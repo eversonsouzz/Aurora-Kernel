@@ -557,6 +557,11 @@ jobs:
             "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
             "- **Wi-Fi 5 GHz country fallback & Mobile Hotspot concurrency:** falls back unsupported WCN6750 country codes (e.g. \`SY\`) to \`AE\` and preserves 5 GHz indoor/DFS scanning while SoftAP is active." \
             "" \
+            "### Optional Fix — LineageOS 24 (Android 17)" \
+            "- **\`Remove-BPF-Kver-Override-TWRP.zip\`** — **Flash ONLY if the ROM does not boot** (fixes \`netd1shot-fail\` bootloop on LineageOS 24 / ROMs built for Linux 5.4 that set \`ro.bpf.kver_override=5.10.239\` in \`/product/etc/build.prop\`)." \
+            "  - **TWRP flash order (only if needed):** flash \`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\` (or \`-ksu-aosp-\`) → flash \`Remove-BPF-Kver-Override-TWRP.zip\` → reboot." \
+            "  - Survives Format Data (only needs to be re-flashed after a ROM update/reflash). Requires \`/product\` to be \`ext4\` RW." \
+            "" \
             "> Each branch (\`oneui\`, \`aosp\`, \`oneui-ksu\`, \`aosp-ksu\`) automatically updates its own ZIP in this release on push.")
 
           if ! gh release view "$TAG" >/dev/null 2>&1; then
@@ -579,6 +584,11 @@ jobs:
             sleep 5
           done
           [ "$UPLOADED" -eq 1 ] || exit 1
+
+          BPF_FIX="scripts/aurora/Remove-BPF-Kver-Override-TWRP.zip"
+          if [ -f "$BPF_FIX" ]; then
+            gh release upload "$TAG" "$BPF_FIX" --clobber || true
+          fi
 
           REL_URL="https://github.com/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
           echo "" >> "$GITHUB_STEP_SUMMARY"
