@@ -515,6 +515,7 @@ jobs:
               echo "- **Official KernelSU LKM (\`android16-6.12\`)** patched directly into \`boot.img\`."
               echo "- **Adreno 642L (bin 117) GPU OC/UV table:** \`560 MHz @ SVS_L1\` (max DDR bus) / \`500 MHz @ SVS\` (UV) / \`380 MHz @ LOW_SVS\` (UV) / \`315 MHz @ LOW_SVS\` / \`220 MHz @ LOW_SVS\` + enlarged 64K/1M GPU mempools."
               echo "- **SSRM / HyPer compatibility:** nearest-frequency matching on \`gpu_max_clock\` / \`max_gpuclk\` so legacy 550/450 MHz writes never fail with \`-ERANGE\`."
+              echo "- **Linux 6.12 Multi-zRAM + Writeback:** stages in-tree GKI \`zram.ko\` (\`CONFIG_ZRAM_MULTI_COMP=y\`, \`CONFIG_ZRAM_WRITEBACK=y\`, \`CONFIG_ZRAM_ANDROID_IOCTL=y\`) exposing \`recomp_algorithm\`, \`recompress\`, \`backing_dev\`, and \`writeback\`."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 

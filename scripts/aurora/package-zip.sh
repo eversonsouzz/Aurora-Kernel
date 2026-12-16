@@ -279,6 +279,17 @@ for extra in ("eud.ko", "phy-generic.ko", "qcom-reboot-reason.ko", "rtc-pm8xxx.k
     if extra not in seeds and extra not in BLOCK:
         seeds.append(extra)
 
+# Prefer the matched in-tree GKI 6.12 zsmalloc.ko + zram.ko pair
+# (CONFIG_ZRAM_MULTI_COMP + ZRAM_WRITEBACK + ZRAM_ANDROID_IOCTL) over the older
+# qcom-soc updates/ copies built without Multi-zRAM / Writeback.
+gki_zsmalloc = "kernel/mm/zsmalloc.ko"
+gki_zram = "kernel/drivers/block/zram/zram.ko"
+if (os.path.exists(os.path.join(modroot, gki_zsmalloc)) and
+        os.path.exists(os.path.join(modroot, gki_zram))):
+    relpath["zsmalloc.ko"] = gki_zsmalloc
+    relpath["zram.ko"] = gki_zram
+    print(f"  using GKI 6.12 zsmalloc.ko + zram.ko ({gki_zram}) with Multi-zRAM + Writeback")
+
 order = []
 seen = set()
 srcpath = {}
