@@ -24,7 +24,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > - **`aosp-gki` is stable** and verified on AOSP (e.g., `6.12.92-android16-Wild`), including `/chosen/bootargs` → `/firmware/android` mirroring to recover properties truncated at 2048 bytes (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*`).
 > - **`oneui-gki` remains experimental** — Aurora's own `oneui-gki` zip boots on both One UI 8 and One UI 9, and third-party AnyKernel3 GKI images (`6.12.92-android16-Wild`) boot on **One UI 9**, but flashing a **third-party AnyKernel3 GKI image on One UI 8** gets stuck/dies at the boot animation. For One UI 8 daily use, keep Aurora's own `boot.img` or use **`oneui`**.
 > - **Frozen KMI only:** only images preserving the frozen `android16-6.12` KMI will boot (non-frozen LTS builds or `6.18-android17` fail to load vendor modules).
-> - **exFAT SD card speed:** replacing Aurora's `Image` with a generic GKI drops the in-tree [`fs/exfat/dir.c`](fs/exfat/dir.c) readahead plug fix (`CONFIG_EXFAT_FS=y`), making directory listing on exFAT external SD cards slightly slower (much less noticeable on AOSP with `fuse-bpf` than on One UI).
+> - **exFAT SD card speed (fixed via `exfat_aurora.ko`):** both `oneui-gki` and `aosp-gki` now ship the out-of-tree KMI-clean `exfat_aurora.ko` module (with directory readahead + `blk_start_plug`), replacing the built-in GKI `exfat` at boot so external SD card folder browsing stays fast even with third-party AnyKernel3 GKI images.
 
 ## Guides & Documentation
 
