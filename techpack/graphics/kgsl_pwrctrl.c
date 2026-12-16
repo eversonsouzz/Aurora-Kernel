@@ -501,12 +501,29 @@ static ssize_t num_pwrlevels_show(struct device *dev,
 
 static int _get_nearest_pwrlevel(struct kgsl_pwrctrl *pwr, unsigned int clock)
 {
-	int i;
+	int i, best = -ERANGE;
+	unsigned int best_diff = UINT_MAX;
 
 	for (i = pwr->num_pwrlevels - 1; i >= 0; i--) {
-		if (abs(pwr->pwrlevels[i].gpu_freq - clock) < 5000000)
+		unsigned int diff = (pwr->pwrlevels[i].gpu_freq >= clock) ?
+			(pwr->pwrlevels[i].gpu_freq - clock) :
+			(clock - pwr->pwrlevels[i].gpu_freq);
+
+		if (diff < 5000000)
 			return i;
+		if (diff < best_diff) {
+			best_diff = diff;
+			best = i;
+		}
 	}
+
+	/*
+	 * Samsung SSRM / HyPer on stock/UN1CA One UI writes legacy stock
+	 * frequencies (550 / 450 MHz) to gpu_max_clock. Map to the closest
+	 * available pwrlevel instead of failing with -ERANGE.
+	 */
+	if (clock > 0 && best >= 0)
+		return best;
 
 	return -ERANGE;
 }

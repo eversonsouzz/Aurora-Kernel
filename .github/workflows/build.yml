@@ -5,8 +5,8 @@ on:
     branches:
       - oneui
       - aosp
-      - gpu-oc-test
-      - gpu-oc-test-aosp
+      - oneui-ksu
+      - aosp-ksu
   workflow_dispatch:
     inputs:
       build_name:
@@ -43,14 +43,14 @@ jobs:
         id: keys
         run: |
           set -euo pipefail
-          if [ "${GITHUB_REF_NAME}" = "aosp" ] || [ "${GITHUB_REF_NAME}" = "gpu-oc-test-aosp" ]; then
+          if [ "${GITHUB_REF_NAME}" = "aosp" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
             echo "FLAVOR=aosp" >> "$GITHUB_ENV"
           else
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          if [ "${GITHUB_REF_NAME}" = "gpu-oc-test" ] || [ "${GITHUB_REF_NAME}" = "gpu-oc-test-aosp" ]; then
-            [ -n "$BNAME" ] || BNAME="aurora-gpu-oc-ksu"
+          if [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
+            [ -n "$BNAME" ] || BNAME="aurora-v1.9-ksu"
           fi
           echo "BUILD_NAME=${BNAME:-aurora-v1.9}" >> "$GITHUB_ENV"
 
@@ -442,8 +442,8 @@ jobs:
         uses: actions/cache/save@v4
         with: { path: out/modules/camera, key: "${{ steps.keys.outputs.camera }}" }
 
-      - name: Fetch official KernelSU LKM (test branches)
-        if: github.ref_name == 'gpu-oc-test' || github.ref_name == 'gpu-oc-test-aosp'
+      - name: Fetch official KernelSU LKM (KSU branches)
+        if: github.ref_name == 'oneui-ksu' || github.ref_name == 'aosp-ksu'
         run: |
           set -euo pipefail
           mkdir -p /tmp/ksu
@@ -509,6 +509,13 @@ jobs:
             echo "| Size | \`${ZIP_SIZE}\` |"
             echo "| Branch / Flavor | \`${GITHUB_REF_NAME}\` (\`${FLAVOR}\`) |"
             echo "| SHA256 | \`${SHA}\` |"
+            if [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
+              echo ""
+              echo "### Included in this KSU build"
+              echo "- **Official KernelSU LKM (\`android16-6.12\`)** patched directly into \`boot.img\`."
+              echo "- **Adreno 642L (bin 117) GPU OC/UV table:** \`560 MHz @ SVS_L1\` (max DDR bus) / \`500 MHz @ SVS\` (UV) / \`380 MHz @ LOW_SVS\` (UV) / \`315 MHz @ LOW_SVS\` / \`220 MHz @ LOW_SVS\` + enlarged 64K/1M GPU mempools."
+              echo "- **SSRM / HyPer compatibility:** nearest-frequency matching on \`gpu_max_clock\` / \`max_gpuclk\` so legacy 550/450 MHz writes never fail with \`-ERANGE\`."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish TWRP ZIP to GitHub Release
