@@ -367,7 +367,7 @@ EXTRA_STAGES = [
     ("oot", "cpufreq_limit.ko"), ("oot", "sec_argos.ko"), ("oot", "input_booster.ko"),
     ("oot", "freecess.ko"), ("oot", "blk_sec_stats.ko"), ("oot", "ufs_sec_sysfs.ko"),
     ("oot", "a52sxq_sd_ioerror.ko"), ("oot", "a52sxq_mm_boost.ko"), ("oot", "a52sxq_lpm_nodes.ko"),
-    ("oot", "a52sxq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "sdfat.ko"),
+    ("oot", "a52sxq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "exfat_aurora.ko"), ("oot", "sdfat.ko"),
     ("oot", "hid-samsung.ko"), ("oot", "ntfs3.ko"),
     ("dist", "camcc-sc7280.ko"), ("oot", "camera.ko"),
     ("oot", "fingerprint_sysfs.ko"), ("oot", "fingerprint.ko"),

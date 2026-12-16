@@ -531,6 +531,10 @@ step_oneui() {
 	cp "$TOP/fs/ntfs3/lib"/*.c "$TOP/fs/ntfs3/lib"/*.h "$nt/lib/"
 	cp "$ou/ntfs3/Kbuild.src" "$nt/Kbuild"
 	build_ou_dir "$nt" ""
+
+	local ex="$OUT/tmp-exfat"
+	python3 "$ou/exfat/mk-exfat-aurora.py" "$TOP/fs/exfat" "$ex" "$ou/exfat/Kbuild.src"
+	build_ou_dir "$ex" ""
 	ls -lh "$MODS/oneui"
 }
 
