@@ -377,5 +377,6 @@ void a6xx_gmu_send_nmi(struct kgsl_device *device, bool force,
 int a6xx_gmu_add_to_minidump(struct adreno_device *adreno_dev);
 
 int a6xx_gmu_oc_pll0_apply(struct adreno_device *adreno_dev, u32 target_mhz);
+void a6xx_gmu_oc_revert_stock_levels(struct adreno_device *adreno_dev, int err);
 
 #endif

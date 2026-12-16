@@ -270,6 +270,61 @@ static ssize_t oc_pll0_store(struct device *dev,
 
 static DEVICE_ATTR_RW(oc_pll0);
 
+void a6xx_gmu_oc_revert_stock_levels(struct adreno_device *adreno_dev, int err)
+{
+	struct kgsl_device *device = KGSL_DEVICE(adreno_dev);
+	struct a6xx_gmu_device *gmu = to_a6xx_gmu(adreno_dev);
+	struct kgsl_pwrctrl *pwr = &device->pwrctrl;
+	struct hfi_acd_table_cmd *cmd = &gmu->hfi.acd_table;
+	u32 drop = 0;
+	int i, cmd_idx = 0;
+
+	if (gmu->oc_gmu_fallback)
+		return;
+
+	while (drop < pwr->num_pwrlevels &&
+	       pwr->pwrlevels[drop].gpu_freq > 550000000)
+		drop++;
+
+	if (!drop || (pwr->num_pwrlevels - drop) < 2)
+		return;
+
+	gmu->oc_gmu_fallback = true;
+	gmu->oc_gmu_err = err;
+
+	dev_warn(GMU_PDEV_DEV(device),
+		"kgsl-oc: GMU/HFI failed (ret=%d); reverting %u OC pwrlevel(s) to stock <=550 MHz for next start\n",
+		err, drop);
+
+	memmove(&pwr->pwrlevels[0], &pwr->pwrlevels[drop],
+		sizeof(pwr->pwrlevels[0]) * (pwr->num_pwrlevels - drop));
+	pwr->num_pwrlevels -= drop;
+	pwr->default_pwrlevel = (pwr->default_pwrlevel >= drop) ?
+		(pwr->default_pwrlevel - drop) : 0;
+	pwr->active_pwrlevel = pwr->default_pwrlevel;
+	pwr->thermal_pwrlevel = 0;
+	WRITE_ONCE(pwr->pmqos_max_pwrlevel, 0);
+
+	/* Rebuild RPMh DCVS + BW tables for the reverted stock levels */
+	a6xx_build_rpmh_tables(adreno_dev);
+
+	/* Rebuild ACD table to match the reverted stock levels */
+	if (ADRENO_FEATURE(adreno_dev, ADRENO_ACD)) {
+		struct kgsl_pwrlevel *pwrlevel =
+			&pwr->pwrlevels[pwr->num_pwrlevels - 1];
+
+		cmd->enable_by_level = 0;
+		for (i = 0; i < (int)pwr->num_pwrlevels; i++) {
+			if (pwrlevel->acd_level) {
+				cmd->enable_by_level |= (1U << (i + 1));
+				cmd->data[cmd_idx++] = pwrlevel->acd_level;
+			}
+			pwrlevel--;
+		}
+		cmd->num_levels = cmd_idx;
+	}
+}
+
 static struct gmu_vma_entry a6xx_gmu_vma_legacy[] = {
 	[GMU_ITCM] = {
 			.start = 0x00000,

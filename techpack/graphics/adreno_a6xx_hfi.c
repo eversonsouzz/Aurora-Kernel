@@ -703,29 +703,6 @@ int a6xx_hfi_start(struct adreno_device *adreno_dev)
 	else
 		result = a6xx_hfi_send_generic_req(adreno_dev,
 			&gmu->hfi.dcvs_table, sizeof(gmu->hfi.dcvs_table));
-	if (result) {
-		int j;
-		bool had_oc = false;
-
-		for (j = 1; j < (int)gmu->hfi.dcvs_table.gpu_level_num; j++) {
-			if (gmu->hfi.dcvs_table.gx_votes[j].freq > 550000) {
-				had_oc = true;
-				gmu->hfi.dcvs_table.gx_votes[j].freq = 550000;
-			}
-		}
-		if (had_oc) {
-			gmu->oc_gmu_fallback = true;
-			gmu->oc_gmu_err = result;
-			dev_warn(GMU_PDEV_DEV(device),
-				"kgsl-oc: GMU rejected OC perf_table (ret=%d); falling back to <=550 MHz with NOM/NOM_L1 votes preserved\n",
-				result);
-			if (GMU_VER_MAJOR(device->gmu_core.ver.hfi) < 2)
-				result = a6xx_hfi_send_dcvstbl_v1(adreno_dev);
-			else
-				result = a6xx_hfi_send_generic_req(adreno_dev,
-					&gmu->hfi.dcvs_table, sizeof(gmu->hfi.dcvs_table));
-		}
-	}
 	if (result)
 		goto err;
 
@@ -768,8 +745,10 @@ int a6xx_hfi_start(struct adreno_device *adreno_dev)
 	result = kgsl_pwrctrl_setup_default_votes(device);
 
 err:
-	if (result)
+	if (result) {
 		a6xx_hfi_stop(adreno_dev);
+		a6xx_gmu_oc_revert_stock_levels(adreno_dev, result);
+	}
 
 	return result;
 
