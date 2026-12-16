@@ -2411,14 +2411,14 @@ int kgsl_pwrctrl_init(struct kgsl_device *device)
 		goto err;
 	}
 
-	/* Initialize the thermal clock constraints (boot-safe 550 MHz cap if OC levels exist) */
+	/* Initialize the thermal clock constraints (boot-safe cap only if >563 MHz OC levels exist) */
 	{
 		s32 init_max_khz = PM_QOS_MAX_FREQUENCY_DEFAULT_VALUE;
 
 		pwr->thermal_pwrlevel = 0;
-		if (pwr->pwrlevels[0].gpu_freq > 550000000) {
+		if (pwr->pwrlevels[0].gpu_freq > 563000000) {
 			for (i = 0; i < pwr->num_pwrlevels; i++) {
-				if (pwr->pwrlevels[i].gpu_freq <= 550000000) {
+				if (pwr->pwrlevels[i].gpu_freq <= 563000000) {
 					pwr->thermal_pwrlevel = i;
 					init_max_khz = pwr->pwrlevels[i].gpu_freq / 1000;
 					dev_info(device->dev,
