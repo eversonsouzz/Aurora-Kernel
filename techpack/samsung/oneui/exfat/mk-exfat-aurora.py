@@ -46,9 +46,30 @@ def main():
         'exfat_cachep = kmem_cache_create("exfat_aurora_cache",',
     )
 
-    # 3. file.c: drop non-KMI mnt_idmapping exports (from_vfsuid/from_vfsgid/
-    #    vfsgid_in_group_p); exfat_aurora omits FS_ALLOW_IDMAP so idmap is always
-    #    &nop_mnt_idmap (same as Android vold mounts).
+    # 3. fatent.c: sync_blockdev_range() is a 1-line wrapper around
+    #    filemap_write_and_wait_range() which IS in android16-6.12 KMI.
+    patch_once(
+        os.path.join(dst_dir, "fatent.c"),
+        "\t\treturn sync_blockdev_range(sb->s_bdev,\n"
+        "\t\t\t\tEXFAT_BLK_TO_B(blknr, sb),\n"
+        "\t\t\t\tEXFAT_BLK_TO_B(last_blknr, sb) - 1);\n",
+        "\t\treturn filemap_write_and_wait_range(sb->s_bdev->bd_mapping,\n"
+        "\t\t\t\tEXFAT_BLK_TO_B(blknr, sb),\n"
+        "\t\t\t\tEXFAT_BLK_TO_B(last_blknr, sb) - 1);\n",
+    )
+
+    # 4. misc.c: write_dirty_buffer() is not in GKI abi.stg; sync_dirty_buffer() IS.
+    patch_once(
+        os.path.join(dst_dir, "misc.c"),
+        "\t\tif (sync)\n"
+        "\t\t\twrite_dirty_buffer(bhs[i], REQ_SYNC);\n",
+        "\t\tif (sync)\n"
+        "\t\t\tsync_dirty_buffer(bhs[i]);\n",
+    )
+
+    # 5. file.c: drop non-KMI exports (mnt_idmapping, security_inode_setattr,
+    #    filemap_page_mkwrite). exfat_aurora omits FS_ALLOW_IDMAP so idmap is
+    #    always &nop_mnt_idmap (same as Android vold mounts).
     file_c = os.path.join(dst_dir, "file.c")
     patch_once(
         file_c,
@@ -67,6 +88,36 @@ def main():
         "\t      (!vfsuid_eq_kuid(attr->ia_vfsuid, sbi->options.fs_uid))) ||\n"
         "\t    ((attr->ia_valid & ATTR_GID) &&\n"
         "\t      (!vfsgid_eq_kgid(attr->ia_vfsgid, sbi->options.fs_gid))) ||\n",
+    )
+    patch_once(
+        file_c,
+        "\terr = security_inode_setattr(file_mnt_idmap(file),\n"
+        "\t\t\t\t     file->f_path.dentry, &ia);\n"
+        "\tif (err)\n"
+        "\t\tgoto out_unlock_inode;\n",
+        "\t(void)ia;\n",
+    )
+    patch_once(
+        file_c,
+        "\treturn filemap_page_mkwrite(vmf);\n",
+        "\t{\n"
+        "\t\tstruct address_space *mapping = vmf->vma->vm_file->f_mapping;\n"
+        "\t\tstruct folio *folio = page_folio(vmf->page);\n"
+        "\t\tvm_fault_t ret = VM_FAULT_LOCKED;\n"
+        "\n"
+        "\t\tsb_start_pagefault(mapping->host->i_sb);\n"
+        "\t\tfile_update_time(vmf->vma->vm_file);\n"
+        "\t\tfolio_lock(folio);\n"
+        "\t\tif (folio->mapping != mapping) {\n"
+        "\t\t\tfolio_unlock(folio);\n"
+        "\t\t\tret = VM_FAULT_NOPAGE;\n"
+        "\t\t} else {\n"
+        "\t\t\tfolio_mark_dirty(folio);\n"
+        "\t\t\tfolio_wait_writeback(folio);\n"
+        "\t\t}\n"
+        "\t\tsb_end_pagefault(mapping->host->i_sb);\n"
+        "\t\treturn ret;\n"
+        "\t}\n",
     )
 
     # 4. super.c:
