@@ -15,6 +15,8 @@
 #include <linux/uidgid.h>
 #include <linux/of.h>
 #include <linux/of_device.h>
+#include <linux/ioctl.h>
+#include <linux/remoteproc.h>
 #include <linux/pm_wakeup.h>
 #include <linux/completion.h>
 #include <linux/ipc_logging.h>
@@ -2229,6 +2231,68 @@ static int qrtr_getname(struct socket *sock, struct sockaddr *saddr,
 	return sizeof(qaddr);
 }
 
+/*
+ * Samsung RIL (libsec-ril.so) force modem SSR ioctl, ported from 5.4
+ * msm_subsystem_restart / qrtr. Triggered on One UI when CP requests a
+ * silent reset (e.g. IMEI_PRE_CONFIG / CSC preconfig on first boot after
+ * Format Data) or RIL-initiated modem recovery.
+ */
+#define IPC_SUB_IOCTL_MAGIC		(0xC8)
+#define IPC_SUB_IOCTL_SUBSYS_GET_RESTART \
+	_IOR(IPC_SUB_IOCTL_MAGIC, 0, struct msm_ipc_subsys_request)
+
+struct msm_ipc_subsys_request {
+	char name[16];
+	char reason[16];
+	int request_id;
+};
+
+static int qrtr_subsys_force_stop(const struct msm_ipc_subsys_request *req)
+{
+	struct device_node *np;
+	struct rproc *rproc;
+	char name[sizeof(req->name) + 1];
+	char reason[sizeof(req->reason) + 1];
+
+	memcpy(name, req->name, sizeof(req->name));
+	name[sizeof(req->name)] = '\0';
+	memcpy(reason, req->reason, sizeof(req->reason));
+	reason[sizeof(req->reason)] = '\0';
+
+	/* Match 5.4 subsys_force_stop(): only "modem" is supported */
+	if (strncmp(name, "modem", 5)) {
+		pr_err("qrtr: unsupported subsys reset request: %s\n", name);
+		return -ENODEV;
+	}
+
+	np = of_find_compatible_node(NULL, NULL, "qcom,yupik-modem-pas");
+	if (!np)
+		return -ENODEV;
+
+	rproc = rproc_get_by_phandle(np->phandle);
+	of_node_put(np);
+	if (!rproc)
+		return -ENODEV;
+
+	if (rproc->state != RPROC_RUNNING && rproc->state != RPROC_ATTACHED) {
+		pr_warn("qrtr: subsys %s reset ignored (state=%d)\n",
+			name, rproc->state);
+		rproc_put(rproc);
+		return -EBUSY;
+	}
+
+	pr_info("qrtr: forcing modem SSR (request_id=%d, reason=%s)\n",
+		req->request_id, reason[0] ? reason : "none");
+
+	/* Keep recovery enabled so rproc_report_crash performs SSR, not panic */
+	if (rproc->recovery_disabled)
+		rproc->recovery_disabled = false;
+
+	rproc_report_crash(rproc, RPROC_FATAL_ERROR);
+	rproc_put(rproc);
+	return 0;
+}
+
 static int qrtr_ioctl(struct socket *sock, unsigned int cmd, unsigned long arg)
 {
 	void __user *argp = (void __user *)arg;
@@ -2279,6 +2343,17 @@ static int qrtr_ioctl(struct socket *sock, unsigned int cmd, unsigned long arg)
 	case SIOCSIFNETMASK:
 		rc = -EINVAL;
 		break;
+	case IPC_SUB_IOCTL_SUBSYS_GET_RESTART: {
+		struct msm_ipc_subsys_request subsys_req;
+
+		if (copy_from_user(&subsys_req, argp, sizeof(subsys_req))) {
+			rc = -EFAULT;
+			break;
+		}
+
+		release_sock(sk);
+		return qrtr_subsys_force_stop(&subsys_req);
+	}
 	default:
 		rc = -ENOIOCTLCMD;
 		break;
