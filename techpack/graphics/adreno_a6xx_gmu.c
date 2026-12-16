@@ -126,42 +126,56 @@ int a6xx_gmu_oc_pll0_apply(struct adreno_device *adreno_dev, u32 target_mhz)
 	rem = (u32)(target_vco_khz - (u64)new_l * 19200ULL);
 	new_alpha = (u32)div_u64((u64)rem << 16, 19200);
 
-	/* Glitch-free Lucid PLL live latch (matches clk-alpha-pll.c) */
-	gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_L_VAL,
-		(l_reg & ~0xFFFFU) | (new_l & 0xFFFFU));
-	gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_ALPHA_VAL,
-		new_alpha & 0xFFFFU);
+	/* Smooth slew (step L by +-1 per latch) using glitch-free Lucid PLL live latch */
+	{
+		u32 step_l = l_reg & 0xFFFFU;
+		u32 step_alpha;
 
-	gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_MODE,
-		mode | A6XX_LUCID_PLL_UPDATE);
-	udelay(1);
+		do {
+			if (step_l < new_l)
+				step_l++;
+			else if (step_l > new_l)
+				step_l--;
+			step_alpha = (step_l == new_l) ? new_alpha : 0;
 
-	gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
-	if (!(rb_mode & A6XX_LUCID_PLL_UPDATE_BYPASS)) {
-		for (tries = 0; tries < 500; tries++) {
-			gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
-			if (!(rb_mode & A6XX_LUCID_PLL_UPDATE))
-				break;
+			gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_L_VAL,
+				(l_reg & ~0xFFFFU) | (step_l & 0xFFFFU));
+			gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_ALPHA_VAL,
+				step_alpha & 0xFFFFU);
+
+			gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &mode);
+			gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_MODE,
+				mode | A6XX_LUCID_PLL_UPDATE);
 			udelay(1);
-		}
-	} else {
-		for (tries = 0; tries < 500; tries++) {
-			gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
-			if (rb_mode & A6XX_LUCID_PLL_ACK_LATCH)
-				break;
-			udelay(1);
-		}
-		gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_MODE,
-			rb_mode & ~A6XX_LUCID_PLL_UPDATE);
-	}
 
-	for (tries = 0; tries < 500; tries++) {
-		gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
-		if (rb_mode & A6XX_LUCID_PLL_LOCK_DET)
-			break;
-		udelay(1);
+			gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
+			if (!(rb_mode & A6XX_LUCID_PLL_UPDATE_BYPASS)) {
+				for (tries = 0; tries < 500; tries++) {
+					gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
+					if (!(rb_mode & A6XX_LUCID_PLL_UPDATE))
+						break;
+					udelay(1);
+				}
+			} else {
+				for (tries = 0; tries < 500; tries++) {
+					gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
+					if (rb_mode & A6XX_LUCID_PLL_ACK_LATCH)
+						break;
+					udelay(1);
+				}
+				gmu_core_regwrite(device, A6XX_GPU_CC_PLL0_MODE,
+					rb_mode & ~A6XX_LUCID_PLL_UPDATE);
+			}
+
+			for (tries = 0; tries < 500; tries++) {
+				gmu_core_regread(device, A6XX_GPU_CC_PLL0_MODE, &rb_mode);
+				if (rb_mode & A6XX_LUCID_PLL_LOCK_DET)
+					break;
+				udelay(1);
+			}
+			udelay(50);
+		} while (step_l != new_l);
 	}
-	udelay(100);
 
 	gmu_core_regread(device, A6XX_GPU_CC_PLL0_L_VAL, &rb_l);
 	gmu_core_regread(device, A6XX_GPU_CC_PLL0_ALPHA_VAL, &rb_alpha);
@@ -171,7 +185,7 @@ int a6xx_gmu_oc_pll0_apply(struct adreno_device *adreno_dev, u32 target_mhz)
 	gmu->oc_pll0_last_alpha = rb_alpha & 0xFFFFU;
 	gmu->oc_pll0_last_vco_khz = rb_vco_khz;
 
-	dev_info_ratelimited(GMU_PDEV_DEV(device),
+	dev_warn_ratelimited(GMU_PDEV_DEV(device),
 		"kgsl-oc: PLL0 target=%u MHz (div=%u) req(L=0x%x A=0x%x) readback(L=0x%x A=0x%x vco=%u kHz eff=%u MHz mode=0x%08x)\n",
 		target_mhz, div, new_l, new_alpha,
 		rb_l & 0xFFFFU, rb_alpha & 0xFFFFU,
