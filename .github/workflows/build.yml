@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       build_name:
-        description: "Release tag suffix (e.g. aurora-v1.9)"
+        description: "Release tag suffix (e.g. aurora-v2.0)"
         required: false
-        default: "aurora-v1.9"
+        default: "aurora-v2.0"
         type: string
       force_rebuild:
         description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
@@ -47,7 +47,7 @@ jobs:
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          echo "BUILD_NAME=${BNAME:-aurora-v1.9}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BNAME:-aurora-v2.0}" >> "$GITHUB_ENV"
 
           hash_trees() {
             git rev-parse "$@" | sha256sum | cut -c1-16
@@ -494,6 +494,7 @@ jobs:
           ZIP_NAME=$(basename "$ZIP")
 
           TAG="${BUILD_NAME#aurora-}"
+          TAG="${TAG%-ksu}"
           case "$TAG" in
             v*) ;;
             *) TAG="v${TAG}" ;;
@@ -505,18 +506,23 @@ jobs:
             "Flash directly in **TWRP** (\`boot.img\`, \`vendor_boot.img\`, \`dtbo.img\`)." \
             "" \
             "### Available Builds" \
-            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) — unified strict \`android16-6.12\` GKI KMI (Aurora zip works on One UI 8 & 9; 3rd-party AnyKernel3 GKI verified on One UI 9)" \
-            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) — unified strict \`android16-6.12\` GKI KMI (verified with Aurora \`boot.img\` and 3rd-party AnyKernel3 GKI)" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) — strict \`android16-6.12\` GKI KMI, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback (works on One UI 8 & 9; 3rd-party AnyKernel3 GKI verified on One UI 9)" \
+            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) — strict \`android16-6.12\` GKI KMI, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback" \
+            "- **\`Aurora-Kernel-${TAG}-ksu-oneui-a73xq-twrp.zip\`** — Samsung One UI + **Official KernelSU LKM (\`android16-6.12\`)** + **Adreno 642L GPU OC/UV** (\`560 / 500 UV / 380 UV / 315 / 220 MHz\`, max DDR bus, enlarged 64K/1M mempools, SSRM/HyPer compat) + Linux 6.12 Multi-zRAM + Writeback" \
+            "- **\`Aurora-Kernel-${TAG}-ksu-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS + **Official KernelSU LKM (\`android16-6.12\`)** + **Adreno 642L GPU OC/UV** (\`560 / 500 UV / 380 UV / 315 / 220 MHz\`, max DDR bus, enlarged 64K/1M mempools) + Linux 6.12 Multi-zRAM + Writeback" \
             "" \
-            "### Highlights" \
-            "- **Unified GKI-strict branches:** merged \`oneui-gki\` into \`oneui\` and \`aosp-gki\` into \`aosp\` — every vendor module passes strict \`android16-6.12\` \`abi.stg\` KMI audit with zero daily-use or KernelSU LKM differences." \
-            "- **Fast exFAT SD card browsing on 3rd-party GKI:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`), replacing the built-in unpatched GKI exFAT at \`first_stage_init\`." \
+            "### What's New in ${TAG}" \
+            "- **Linux 6.12 Multi-zRAM + Writeback + Android IOCTL (all builds):** stages the matched in-tree GKI 6.12 \`zsmalloc.ko\` + \`zram.ko\` (\`CONFIG_ZRAM_MULTI_COMP=y\`, \`CONFIG_ZRAM_WRITEBACK=y\`, \`CONFIG_ZRAM_ANDROID_IOCTL=y\`) instead of the older \`qcom-soc\` copy, unlocking \`recomp_algorithm\` / \`recompress\` (\`lz4\` + \`zstd\`) and real \`backing_dev\` / \`writeback\` (verified active with One UI RAM Plus)." \
+            "- **New \`oneui-ksu\` & \`aosp-ksu\` variants:** pre-patched with **official KernelSU LKM (\`android16-6.12\`)** in \`boot.img\`, tuned **Adreno 642L (bin 117) GPU OC/UV** (\`560 MHz @ SVS_L1\` with max DDR bus, \`500 MHz @ SVS\` UV, \`380 MHz @ LOW_SVS\` UV, \`315 MHz\`, \`220 MHz\` idle floor + enlarged 64K/1M GPU mempools), and **SSRM / HyPer nearest-frequency compatibility** on \`gpu_max_clock\` so stock One UI / UN1CA legacy \`550\`/\`450 MHz\` writes never fail with \`-ERANGE\`." \
+            "" \
+            "### Core Highlights" \
+            "- **Unified GKI-strict KMI:** every vendor module passes strict \`android16-6.12\` \`abi.stg\` KMI audit — compatible with Aurora's own \`boot.img\` and 3rd-party AnyKernel3 GKI images." \
+            "- **Fast exFAT SD card browsing:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`), replacing the unpatched built-in GKI exFAT at \`first_stage_init\`." \
             "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
             "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
-            "- **Wi-Fi 5 GHz fix for unsupported countries (e.g. Syria \`SY\`):** automatically falls back unsupported alpha2 country codes missing from WCN6750 \`regdb.bin\` to \`AE\` (2.4 GHz ch 1–13 + 5 GHz UNII-1/2/2e/3 + 6 GHz active) instead of getting stuck in world domain \`00\` (\`no IR\`)." \
-            "- **Wi-Fi 5 GHz + Mobile Hotspot concurrency fix:** ignores \`skip_6g_and_indoor_freq_scan=1\` from vendor \`WCNSS_qcom_cfg.ini\` and keeps concurrent passive dwell time on non-DBS WCN6750 so 5 GHz indoor/DFS networks remain visible and connectable while SoftAP is active." \
+            "- **Wi-Fi 5 GHz country fallback & Mobile Hotspot concurrency:** falls back unsupported WCN6750 country codes (e.g. \`SY\`) to \`AE\` and preserves 5 GHz indoor/DFS scanning while SoftAP is active." \
             "" \
-            "> Each branch automatically updates its own ZIP in this release on push.")
+            "> Each branch (\`oneui\`, \`aosp\`, \`oneui-ksu\`, \`aosp-ksu\`) automatically updates its own ZIP in this release on push.")
 
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \

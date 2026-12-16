@@ -23,6 +23,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > - Zero `symbol_get()` / `symbol_put()` / `__symbol_get()` calls across `techpack/` modules — replaced with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
 > - Mirrors `/chosen/bootargs` `androidboot.*` parameters into `/firmware/android` early in `a52sxq_dsp_boot.ko`, recovering properties truncated by third-party GKI images with `COMMAND_LINE_SIZE=2048` (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*` firmware selection).
 > - Ships **`exfat_aurora.ko`** (out-of-tree KMI-clean exFAT driver with directory readahead + `blk_start_plug`) which replaces the built-in unpatched GKI `exfat` at `first_stage_init`, keeping fast exFAT SD card folder listing on both One UI and AOSP even when using third-party AnyKernel3 GKI `Image` builds.
+> - Stages the matched in-tree GKI 6.12 **`zsmalloc.ko` + `zram.ko`** (`CONFIG_ZRAM_MULTI_COMP=y`, `CONFIG_ZRAM_WRITEBACK=y`, `CONFIG_ZRAM_ANDROID_IOCTL=y`), enabling Linux 6.12 Multi-zRAM (`recomp_algorithm` / `recompress` with `lz4` + `zstd`) and real `backing_dev` / `writeback` (RAM Plus / `mmd`) across all branches.
 > - Automatically runs the strict [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) audit in CI and `package-zip.sh` across **every packaged `.ko`** against [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (symbols + CRCs in exact `modules.load` order).
 >
 > **Limitation when using third-party GKI `Image` builds:**
@@ -32,8 +33,10 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 
 | Branch | Target ROM | Packaging | GKI / AnyKernel3 (`abi.stg`) | Status |
 | --- | --- | --- | --- | --- |
-| [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + full One UI compat modules | **100% strict `android16-6.12` KMI audited** | **Stable** on One UI 8 & 9 (3rd-party AnyKernel3 verified on One UI 9) |
-| [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD | **100% strict `android16-6.12` KMI audited** | **Stable** — verified on AOSP (Android 16/17) & 3rd-party AnyKernel3 |
+| [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + One UI compat + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** on One UI 8 & 9 (3rd-party AnyKernel3 verified on One UI 9) |
+| [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — verified on AOSP (Android 16/17) & 3rd-party AnyKernel3 |
+| [**`oneui-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-ksu) | Samsung One UI (UN1CA / stock-based) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`560/500/380/315/220 MHz`, max DDR, SSRM compat) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — One UI + pre-patched KSU LKM + GPU OC/UV |
+| [**`aosp-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-ksu) | AOSP / LineageOS (`sm7325`) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`560/500/380/315/220 MHz`, max DDR) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — AOSP + pre-patched KSU LKM + GPU OC/UV |
 
 ## Guides & Documentation
 
@@ -119,7 +122,7 @@ FLAVOR=aosp ./build.sh all
 
 ## CI & Artifacts
 
-Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) or [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) (or manual `workflow_dispatch`) runs [`.github/workflows/build.yml`](.github/workflows/build.yml) with per-stage git-tree caching and automatically publishes the flashable TWRP zip to [**GitHub Releases**](https://github.com/eversonsouzz/Aurora-Kernel/releases/latest), **GitHub Actions Artifacts**, and **Gofile** (direct link in the run summary).
+Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui), [`aosp`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp), [`oneui-ksu`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-ksu), or [`aosp-ksu`](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-ksu) (or manual `workflow_dispatch`) runs [`.github/workflows/build.yml`](.github/workflows/build.yml) with per-stage git-tree caching and automatically publishes the flashable TWRP zip to [**GitHub Releases**](https://github.com/eversonsouzz/Aurora-Kernel/releases/latest), **GitHub Actions Artifacts**, and **Gofile** (direct link in the run summary).
 
 ## Credits
 
