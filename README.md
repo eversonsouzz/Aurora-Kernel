@@ -40,9 +40,13 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 architecture, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
 
 - **English:** [`docs/GUIDE_EN.md`](docs/GUIDE_EN.md)
-- **Português:** [`docs/GUIA_PT.md`](docs/GUIA_PT.md)
+- **Português-BR:** [`docs/GUIA_PT_BR.md`](docs/GUIA_PT_BR.md)
 - **Español:** [`docs/GUIA_ES.md`](docs/GUIA_ES.md)
+- **Deutsch (German):** [`docs/GUIDE_DE.md`](docs/GUIDE_DE.md)
+- **Հայերեն (Armenian):** [`docs/GUIDE_HY.md`](docs/GUIDE_HY.md)
 - **العربية (Arabic):** [`docs/GUIDE_AR.md`](docs/GUIDE_AR.md)
+- **中文 (Chinese):** [`docs/GUIDE_ZH.md`](docs/GUIDE_ZH.md)
+- **日本語 (Japanese):** [`docs/GUIDE_JA.md`](docs/GUIDE_JA.md)
 
 ## Hardware Support
 
@@ -92,7 +96,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 │   ├── secure/                  # securemsm + ioncompat + frpc-adsprpc
 │   └── samsung/                 # A73 Samsung drivers (S2MU106, SM5451, Synaptics S3908,
 │                                #   Goodix GW9558X, NXP PN547, vibrator, sensors, compat, oneui)
-├── docs/                        # Complete bring-up & build guides (EN, PT, ES, AR)
+├── docs/                        # Complete bring-up & build guides (EN, PT-BR, ES, DE, HY, AR, ZH, JA)
 ├── scripts/aurora/              # Packaging, aosp-fstab.qcom, DTB/thermal fixups, a52boot, ABL libufdt checker
 ├── build.sh                     # Unified single-command build script
 └── .github/workflows/build.yml  # Self-contained GitHub Actions CI with per-stage caching
@@ -100,7 +104,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 
 ## Building
 
-Requires AOSP Clang (`clang-r547379`), Rust `1.82.0` (`aarch64-unknown-linux-musl` + `rust-src`), `bindgen` (`0.69.5`), `pahole >= 1.28`, and standard kernel host tools (`dtc`, `fdtoverlay`, `lz4`, `cpio`, `python3`).
+Requires AOSP Clang (`clang-r536225`), Rust `1.82.0` (`aarch64-unknown-linux-musl` + `rust-src`), `bindgen` (`0.69.5`), `pahole >= 1.28`, and standard kernel host tools (`dtc`, `fdtoverlay`, `lz4`, `cpio`, `python3`).
 
 ```bash
 # Full build + flashable TWRP zip (One UI):
