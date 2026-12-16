@@ -514,6 +514,7 @@ jobs:
             "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
             "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
             "- **Wi-Fi 5 GHz fix for unsupported countries (e.g. Syria \`SY\`):** automatically falls back unsupported alpha2 country codes missing from WCN6750 \`regdb.bin\` to \`AE\` (2.4 GHz ch 1–13 + 5 GHz UNII-1/2/2e/3 + 6 GHz active) instead of getting stuck in world domain \`00\` (\`no IR\`)." \
+            "- **Wi-Fi 5 GHz + Mobile Hotspot concurrency fix:** ignores \`skip_6g_and_indoor_freq_scan=1\` from vendor \`WCNSS_qcom_cfg.ini\` and keeps concurrent passive dwell time on non-DBS WCN6750 so 5 GHz indoor/DFS networks remain visible and connectable while SoftAP is active." \
             "" \
             "> Each branch automatically updates its own ZIP in this release on push.")
 
