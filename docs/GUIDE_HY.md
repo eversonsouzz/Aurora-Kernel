@@ -446,3 +446,14 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 | **Չսառեցված LTS / Այլ հիմնական տարբերակներ** | **Չաջակցվող** | Չսառեցված LTS կառուցումները (օրինակ՝ `6.12.117 LTS`) կամ այլ հիմնական տարբերակները (օրինակ՝ `6.18-android17`) կոտրում են `module_layout` / KMI սիմվոլների CRC-ները `first_stage_init`-ի ընթացքում։ |
 
 Այս ամբողջական ինժեներական ձեռնարկով յուրաքանչյուրը կարող է ամբողջովին ինքնուրույն հասկանալ, վրիպազերծել և զարգացնել Linux 6.12-ը Galaxy A73 5G-ի վրա։
+
+---
+
+## 14. Հեղինակներ և շնորհակալություններ (`a52s` / `a52sxq` և SM7325 հիմք)
+
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 բերման (bring-up) հիմքը։ Aurora Kernel-ում օգտագործվող **բոլոր `a52*` / `a52sxq*` մոդուլները, կոնֆիգուրացիաները, գործիքները և 5.4 ներկառուցված ծրագրաշարի կամուրջների մեխանիզմները** (`a52sxq_dsp_boot`, `a52sxq_bwcompat`, `a52sxq_vrr_state`, `a52sxq_usb_glue`, `a52_modem_guard`, `a52boot`, `a52sxq-walt.conf`, `a52sxq-conn-wifibt.dtsi`, `androidboot.a52sxq.k612vb`, ինչպես նաև `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct` մոդուլային պարամետրերը) վերագրվում և բխում են **@kusti420**-ի առաջնային `a52sxq` Linux 6.12 աշխատանքից։
+- [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP միջուկ և UDFPS/HBM ադապտացիաներ։
+- [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 տեղեկատու հիմք։
+- [**@utkustnr**](https://github.com/utkustnr) — MCK տեղեկատու հիմք։
+- [**@salvogiangri**](https://github.com/salvogiangri) — UN1CA։
+- [**@eversonsouzz**](https://github.com/eversonsouzz) — Aurora Kernel-ի Galaxy A73 5G (`a73xq`) պորտավորում, խիստ GKI KMI ինժեներիա և սպասարկում։

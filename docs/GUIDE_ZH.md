@@ -446,3 +446,14 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 | **非冻结 LTS / 其他大版本** | **不支持** | 非冻结 LTS 构建（如 `6.12.117 LTS`）或不同主版本（如 `6.18-android17`）会在 `first_stage_init` 期间破坏 `module_layout` / KMI 符号 CRC。 |
 
 有了这份端到端的工程手册，任何人都可以完全独立地理解、调试并持续演进 Galaxy A73 5G 上的 Linux 6.12！
+
+---
+
+## 14. 致谢与鸣谢（`a52s` / `a52sxq` 与 SM7325 基础）
+
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G（`a52sxq`）Linux 6.12 移植基础。Aurora Kernel 中**所有带 `a52*` / `a52sxq*` 前缀的模块、配置、工具以及 5.4 固件桥接机制**（`a52sxq_dsp_boot`、`a52sxq_bwcompat`、`a52sxq_vrr_state`、`a52sxq_usb_glue`、`a52_modem_guard`、`a52boot`、`a52sxq-walt.conf`、`a52sxq-conn-wifibt.dtsi`、`androidboot.a52sxq.k612vb`，以及 `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct` 模块参数）均归功并源自 **@kusti420** 在 `a52sxq` Linux 6.12 上的开创性工作。
+- [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP 内核及 UDFPS/HBM 适配。
+- [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 参考实现。
+- [**@utkustnr**](https://github.com/utkustnr) — MCK 参考实现。
+- [**@salvogiangri**](https://github.com/salvogiangri) — UN1CA。
+- [**@eversonsouzz**](https://github.com/eversonsouzz) — Aurora Kernel Galaxy A73 5G（`a73xq`）移植、严格 GKI KMI 工程适配与维护。

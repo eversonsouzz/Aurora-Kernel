@@ -446,3 +446,14 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 | **إصدارات LTS غير المجمّدة / الإصدارات الرئيسية الأخرى** | **غير مدعوم** | تؤدي إصدارات LTS غير المجمّدة (مثل `6.12.117 LTS`) أو الإصدارات الرئيسية المختلفة (مثل `6.18-android17`) إلى كسر `module_layout` / قيم CRC لرموز KMI أثناء `first_stage_init`. |
 
 بهذا الدليل الهندسي المتكامل من البداية إلى النهاية، يمكن لأي شخص فهم وتشخيص وتطوير نواة Linux 6.12 على Galaxy A73 5G باستقلالية تامة!
+
+---
+
+## 14. الشكر والتقدير (أساس `a52s` / `a52sxq` و SM7325)
+
+- [**@kusti420**](https://github.com/kusti420) — الأساس الأولي لجلب نواة Linux 6.12 لمنصة SM7325 / هاتف Galaxy A52s 5G (`a52sxq`). **جميع الوحدات والإعدادات والأدوات وآليات الجسر البرمجي لبرامج 5.4 الثابتة التي تحمل البادئة `a52*` / `a52sxq*`** في Aurora Kernel (`a52sxq_dsp_boot`، و `a52sxq_bwcompat`، و `a52sxq_vrr_state`، و `a52sxq_usb_glue`، و `a52_modem_guard`، و `a52boot`، و `a52sxq-walt.conf`، و `a52sxq-conn-wifibt.dtsi`، و `androidboot.a52sxq.k612vb`، وخيارات الوحدات `a52_no_shm_bridge` / `a52_no_hwkm` / `a52_raw_keys` / `a52_busy_up_pct`) يعود الفضل فيها وهي مستندة إلى العمل الرائد من **@kusti420** لجهاز `a52sxq` على Linux 6.12.
+- [**@Simon1511**](https://github.com/Simon1511) — نواة AOSP LineageOS لـ `sm7325` / `a73xq` وتعديلات UDFPS/HBM.
+- [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — مرجع Nova-Kernel لمنصة SM7325.
+- [**@utkustnr**](https://github.com/utkustnr) — مرجع MCK.
+- [**@salvogiangri**](https://github.com/salvogiangri) — UN1CA.
+- [**@eversonsouzz**](https://github.com/eversonsouzz) — نقل Aurora Kernel لهاتف Galaxy A73 5G (`a73xq`)، وهندسة GKI KMI الصارمة، والصيانة.
