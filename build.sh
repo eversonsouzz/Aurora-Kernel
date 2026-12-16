@@ -48,11 +48,11 @@ RUSTBIN=${RUSTBIN:-$HOME/.rustup/toolchains/1.82.0-x86_64-unknown-linux-gnu/bin}
 BINDGEN=${BINDGEN:-${ANDROID_TREE:-$HOME/android}/prebuilts/clang-tools/linux-x86/bin/bindgen}
 export LIBCLANG_PATH="${LIBCLANG_PATH:-$(dirname "$CLANG")/lib}"
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Aurora}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v1.9}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Aurora-v2.0}"
 export KBUILD_GENDWARFKSYMS_STABLE=1
 J=${J:-$(nproc)}
 FLAVOR=${FLAVOR:-aosp}
-BUILD_NAME=${BUILD_NAME:-aurora-v1.9}
+BUILD_NAME=${BUILD_NAME:-aurora-v2.0}
 
 RUSTARGS=(RUSTC="$RUSTBIN/rustc" HOSTRUSTC="$RUSTBIN/rustc" BINDGEN="$BINDGEN")
 KMAKE=(make -C "$TOP" ARCH=arm64 LLVM="$CLANG/" KBUILD_GENDWARFKSYMS_STABLE=1 "${RUSTARGS[@]}")
