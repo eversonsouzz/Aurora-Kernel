@@ -1,14 +1,14 @@
 # Aurora Kernel — Linux 6.12 for Samsung Galaxy A73 5G (`a73xq` / SM-A736B)
 
 [![Build](https://github.com/eversonsouzz/Aurora-Kernel/actions/workflows/build.yml/badge.svg)](https://github.com/eversonsouzz/Aurora-Kernel/actions/workflows/build.yml)
-[![Linux](https://img.shields.io/badge/Linux-6.12.81%20GKI-informational.svg)](Makefile)
+[![Linux](https://img.shields.io/badge/Linux-6.12.97%20GKI-informational.svg)](Makefile)
 [![SoC](https://img.shields.io/badge/SoC-SM7325%20%2F%20QCM6490-orange.svg)](arch/arm64/boot/dts/vendor)
 [![Device](https://img.shields.io/badge/Device-Galaxy%20A73%205G%20(a73xq)-blueviolet.svg)](arch/arm64/boot/dts/samsung/a73xq)
 [![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue.svg)](COPYING)
 
 [Branches](#branches) · [Guides](#guides--documentation) · [Hardware Support](#hardware-support) · [Kernel Configuration](#kernel-configuration) · [Repository Layout](#repository-layout) · [Building](#building) · [CI & Artifacts](#ci--artifacts) · [Credits](#credits)
 
-Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO QCM6490/SM7325 `yupik`)** kernel source tree for the Samsung Galaxy A73 5G (`SM-A736B` / `a73xq`), organized in the standard Android/Qualcomm `techpack/` layout so ROM and kernel developers can navigate, patch, and build directly with a single script.
+Clean, self-contained **Linux 6.12.97 (ACK `android16-6.12-2026-12_r7` GKI KMI 7 + Qualcomm CLO QCM6490/SM7325 `yupik`)** kernel source tree for the Samsung Galaxy A73 5G (`SM-A736B` / `a73xq`), organized in the standard Android/Qualcomm `techpack/` layout so ROM and kernel developers can navigate, patch, and build directly with a single script.
 
 > [!NOTE]
 > **Unified Strict GKI Compatibility (`android16-6.12` / AnyKernel3 / KernelSU-Next / WildKernels)**
@@ -16,8 +16,8 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > Both [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) and [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) keep Aurora Kernel's vendor modules (`vendor_boot.img`) **100% compatible with `android16-6.12` GKI images built with strict KMI enforcement** (`CONFIG_TRIM_UNUSED_KSYMS=y` + `abi_symbollist.raw`), while behaving identically in daily use (including KernelSU LKM `boot.img` patching) when using Aurora's own `boot.img`. You can also flash official or third-party `Image` / `AnyKernel3.zip` builds (Google GKI, WildKernels, KernelSU-Next, SUSFS, etc.) on top of `boot.img` without `Unknown symbol` errors.
 >
 > **3rd-Party AnyKernel3 GKI Status:**
-> - **`aosp` — Stable:** tested and verified working on AOSP / LineageOS (`sm7325`) with third-party `android16-6.12` GKI images (e.g., `6.12.92-android16-Wild` via AnyKernel3).
-> - **`oneui` — One UI 8 & 9:** Aurora's own `oneui` build works on **One UI 8 and One UI 9**, and third-party AnyKernel3 `android16-6.12` GKI images (e.g., `6.12.92-android16-Wild`) are verified working on **One UI 9** (flashing a third-party AnyKernel3 GKI image on One UI 8 gets stuck at the boot animation — on One UI 8, keep Aurora's own `boot.img`).
+> - **`aosp` — Stable:** tested and verified working on AOSP / LineageOS (`sm7325`) with third-party `android16-6.12` GKI images (matching `android16-6.12` KMI 7 `2026-12+` AnyKernel3 images).
+> - **`oneui` — One UI 8 & 9:** Aurora's own `oneui` build works on **One UI 8 and One UI 9**, and third-party AnyKernel3 `android16-6.12` GKI images (matching `android16-6.12` KMI 7 `2026-12+` images) are verified working on **One UI 9** (flashing a third-party AnyKernel3 GKI image on One UI 8 gets stuck at the boot animation — on One UI 8, keep Aurora's own `boot.img`).
 >
 > Key strict-KMI highlights built into both branches:
 > - Zero `symbol_get()` / `symbol_put()` / `__symbol_get()` calls across `techpack/` modules — replaced with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
@@ -27,7 +27,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 > - Automatically runs the strict [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) audit in CI and `package-zip.sh` across **every packaged `.ko`** against [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (symbols + CRCs in exact `modules.load` order).
 >
 > **Limitation when using third-party GKI `Image` builds:**
-> - **Frozen `android16-6.12` KMI only:** **non-frozen LTS builds** (e.g., `6.12.117 LTS`) or **different major kernel versions** (e.g., `6.18-android17`) will fail during `first_stage_init` due to `module_layout` / symbol mismatches with the vendor modules.
+> - **Frozen `android16-6.12` KMI 7 (`2026-12+`) only:** older KMI 6 images (e.g. `6.12.81`/`6.12.92`), **non-frozen LTS builds** (e.g., `6.12.117 LTS`) or **different major kernel versions** (e.g., `6.18-android17`) will fail during `first_stage_init` due to `module_layout` / symbol mismatches with the vendor modules.
 
 ## Branches
 
@@ -40,7 +40,7 @@ Clean, self-contained **Linux 6.12.81 (ACK `android16-6.12` GKI + Qualcomm CLO Q
 
 ## Guides & Documentation
 
-Complete step-by-step guides covering the Linux 6.12 bring-up roadmap, GKI 2.0 architecture, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
+Complete step-by-step guides covering the Linux 6.12.97 bring-up roadmap, GKI 2.0 architecture, how Samsung One UI 8/9 & optical fingerprint biometrics work stably on Linux 6.12, `build.sh` stages, A73 DTS inventory, One UI vs AOSP differences, manual builds, and on-device debugging:
 
 - **English:** [`docs/GUIDE_EN.md`](docs/GUIDE_EN.md)
 - **Português-BR:** [`docs/GUIA_PT_BR.md`](docs/GUIA_PT_BR.md)
@@ -85,7 +85,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 │   │   ├── vendor/              # Qualcomm SM7325 / yupik (QCM6490) base devicetree
 │   │   └── samsung/a73xq/       # All Galaxy A73 5G DTS/DTSI overlays
 │   └── configs/vendor/          # a73xq_gki.fragment + lahaina_perf.fragment
-├── drivers/, kernel/, mm/, net/, fs/, include/, ...   # Linux 6.12.81 ACK (pre-patched)
+├── drivers/, kernel/, mm/, net/, fs/, include/, ...   # Linux 6.12.97 ACK (android16-6.12-2026-12_r7, pre-patched)
 ├── techpack/
 │   ├── qcom-soc/                # SM7325 SoC drivers (pre-patched)
 │   ├── display/                 # MSM DRM + Samsung 4 A73 AMOLED panels + lcd + notifier
