@@ -515,6 +515,7 @@ jobs:
             "" \
             "### What's New in ${TAG}" \
             "- **Upstreamed to Linux 6.12.97 (\`android16-6.12-2026-12_r7\`, KMI 7):** 6 months of Google ACK & Linux 6.12 LTS security and stability updates across F2FS, memory management, binder, scheduler, networking, and DAMON, with all 284 vendor modules audited 100% clean against the 10,753-symbol KMI 7 \`abi.stg\`." \
+            "- **Built-in Automatic Multi-zRAM (\`lz4\` + \`zstd\`) on One UI & AOSP:** \`zram.ko\` now automatically enables \`zstd\` as the secondary Multi-zRAM compressor (\`recomp_algorithm\` \`#1: [zstd]\`) when \`disksize\` is initialized and runs a power-efficient freezable 9-minute background \`huge\`/\`idle\` recompression worker out-of-the-box — no root or userspace module required." \
             "- **Clean stock-like kernel version (\`uname -r\`):** \`6.12.97-android16-Aurora-${TAG}-g<commit>-4k\`." \
             "- **Updated multilingual engineering docs (\`docs/\`):** added Section 14 across all 8 guides detailing how Samsung One UI 8/9, Knox/system services, and optical fingerprint biometrics run stably on Linux 6.12 GKI." \
             "" \
