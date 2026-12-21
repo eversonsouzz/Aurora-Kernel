@@ -1,6 +1,6 @@
 # Ամբողջական ուղեցույց. Ինչպես գործարկել, հասկանալ և կառուցել Linux 6.12-ը Galaxy A73 5G-ի վրա (`a73xq` — Aurora Kernel)
 
-Այս փաստաթուղթը պարունակում է **յուրաքանչյուր տեխնիկական մանրամասնություն** այն մասին, թե ինչպես է **Aurora Kernel v1.9 (Linux 6.12.81)** միջուկը գործարկվել, ամրապնդվել խիստ GKI KMI համատեղելիության համար և կառուցվել **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** սարքի համար՝ թե՛ **One UI (One UI 8 և 9)**, թե՛ **AOSP / LineageOS** համակարգերի համար (ստուգված **Axion Android 16** և **LineageOS 24 / Android 17** համակարգերի վրա)։
+Այս փաստաթուղթը պարունակում է **յուրաքանչյուր տեխնիկական մանրամասնություն** այն մասին, թե ինչպես է **Aurora Kernel v2.1 (Linux 6.12.97)** միջուկը գործարկվել, ամրապնդվել խիստ GKI KMI համատեղելիության համար և կառուցվել **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** սարքի համար՝ թե՛ **One UI (One UI 8 և 9)**, թե՛ **AOSP / LineageOS** համակարգերի համար (ստուգված **Axion Android 16** և **LineageOS 24 / Android 17** համակարգերի վրա)։
 
 Այն գրված է այնպես, որ **յուրաքանչյուրը** կարողանա սովորել, վերարտադրել, փոփոխել և վրիպազերծել ամեն ինչ **քայլ առ քայլ և ինքնուրույն**։
 
@@ -13,7 +13,7 @@ Galaxy A73 5G-ն օգտագործում է **Qualcomm Snapdragon 778G (`SM7325` 
 - Qualcomm-ը արտադրում է արդյունաբերական/IoT **QCM6490 (`yupik-iot` / `katmai`)** չիպը, որը գործնականում կիսում է **նույն սիլիկոնը**, ինչ Snapdragon 778G-ն (`SM7325`)։
 - Քանի որ QCM6490-ն ունի երկարաժամկետ IoT աջակցություն, Qualcomm-ը (**CodeLinaro / CLO**) պաշտոնապես պահպանել է դրա SoC դրայվերները մինչև **Linux 6.12**։
 - Aurora Kernel-ը միավորում է **3 հիմնասյուն**.
-  1. **GKI միջուկ (Core).** Google Android Common Kernel (**ACK `android16-6.12-2026-06_r3`**, Linux `6.12.81`)՝ համապատասխանեցված խիստ `android16-6.12` KMI-ին (`gki/aarch64/abi.stg`)։
+  1. **GKI միջուկ (Core).** Google Android Common Kernel (**ACK `android16-6.12-2026-12_r7`**, Linux `6.12.97`, KMI 7)՝ համապատասխանեցված խիստ `android16-6.12` KMI-ին (`gki/aarch64/abi.stg`)։
   2. **SoC դրայվերներ (`SM7325` / `QCM6490`).** `techpack/qcom-soc/` + Qualcomm `techpack/` ծառեր (Adreno 642L GPU, MSM DRM Display, Spectra տեսախցիկ, Bolero/Q6 աուդիո, Venus վիդեո, WCN6750 Wi-Fi/BT, DataIPA/RMNET մոդեմ, SecureMSM)։
   3. **Galaxy A73 5G սարքի (Board) դրայվերներ (`techpack/samsung/` + DTS).** S2MU106 + SM5451 (լիցքավորիչ/մարտկոցի չափիչ/MUIC/USB-PD/LED-ներ), Synaptics S3908 սենսորային էկրան (VBUS լիցքավորիչի աղմուկի ճնշման ռեժիմով), A73-ի բոլոր 4 AMOLED վահանակները, Goodix GW9558X օպտիկական մատնահետքի սենսոր, Cirrus Logic CS35L41 ստերեո ուժեղացուցիչներ, NXP PN547 NFC, թրթռիչ (vibrator), ADSP սենսորներ և `exfat_aurora.ko`։
 
@@ -154,7 +154,7 @@ flowchart TD
 4. **Վենդորային cmdline (`vendor-cmdline.txt`) և մաքրված բազային Ramdisk.**
    - Բազային `vendor_boot-base.img`-ից **հեռացված են 94 հնացած 5.4.302 մոդուլներ** (չափը 8.00 ՄԲ-ից նվազեցնելով մինչև 1004 ԿԲ՝ միաժամանակ պահպանելով `header_version=3`, `first_stage_ramdisk/fstab.qcom` և Synaptics S3908 սենսորային էկրանի բոլոր 4 firmware-ները)։
    - Սահմանում է `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a52sxq.k612vb=1` (պահանջվում է One UI `netbpfload.rc`-ի կողմից, որպեսզի 5.4-ի `netbpfload_a52b`-ի փոխարեն գործարկվի Tethering APEX-ի `netbpfload`-ը՝ կանխելով `netd1shot-fail`-ը), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`։
-   - **`aosp`**-ի վրա նաև փոխանցում է **`androidboot.verifiedbootstate=orange`**, որպեսզի `init`-ը ճանաչի ապակողպված սարքը (վերասահմանելով Samsung ABL-ի դատարկ `androidboot.verifiedbootstate=`-ը) և բեռնի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.81`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24 / Android 17-ում։
+   - **`aosp`**-ի վրա նաև փոխանցում է **`androidboot.verifiedbootstate=orange`**, որպեսզի `init`-ը ճանաչի ապակողպված սարքը (վերասահմանելով Samsung ABL-ի դատարկ `androidboot.verifiedbootstate=`-ը) և բեռնի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.97`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24 / Android 17-ում։
 5. **Առաջին փուլի մոդուլների ramdisk (`first-stage.py` + `a52boot`) + խիստ KMI աուդիտ (`check-kmi-modules.py`).**
    - Հաշվարկում է ճշգրիտ `depmod`/`modules.load` հերթականությունը առաջին և երկրորդ փուլի մոդուլների համար (`exfat_aurora.ko`-ն բեռնելով `sdfat.ko`-ից առաջ, իսկ `sec_vibrator.ko` + `dc_vibrator.ko`-ն՝ `adsp_factory_dlkm.ko`-ից առաջ)։
    - Գործարկում է [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py)-ը **յուրաքանչյուր փաթեթավորված `.ko`**-ի վրա՝ [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg)-ի նկատմամբ (սիմվոլներ + CRC-ներ՝ ճշգրիտ `modules.load` հերթականությամբ)՝ անմիջապես ձախողելով կառուցումը, եթե որևէ ոչ-KMI սիմվոլ ներթափանցի։
@@ -174,7 +174,7 @@ flowchart TD
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | Զրոյացնում է `vdd->finger_mask`-ը և `finger_mask_bl_level`-ը `ss_panel_off_post()`-ում, որպեսզի HBM-ը երբեք չմնա կպած էկրանն անջատելիս։ |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | Հեռացնում է `support_dex_mode;`-ը, որպեսզի AOSP-ում չգրանցվի `sec_touchpad` (`INPUT_PROP_POINTER`)՝ վերացնելով բեռնումից հետո կողպէկրանի մկնիկի ցուցիչը (պահվում է `oneui`-ում՝ DeX-ի համար)։ |
 | [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Միացնում են 80 մվ WALT `input_boost` (`1152000` silver / `1228800` gold) և չեզոք `policy4`/`policy7` `walt/boost = 0` AOSP-ի վրա (One UI-ն փոխարենը օգտագործում է Samsung-ի Touch Booster-ը)։ |
-| [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Փաթեթավորում են [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom)-ը և սահմանում `androidboot.verifiedbootstate=orange`, որպեսզի բեռնվի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.81`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24-ում։ |
+| [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Փաթեթավորում են [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom)-ը և սահմանում `androidboot.verifiedbootstate=orange`, որպեսզի բեռնվի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.97`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24-ում։ |
 
 ### Ընդհանուր բարելավումներ՝ ներդրված երկու ճյուղերում էլ (`oneui` և `aosp`)
 - **Միասնական խիստ `android16-6.12` GKI KMI.** բոլոր վենդորային մոդուլներն անցնում են `check-kmi-modules.py` ստուգումը `gki/aarch64/abi.stg`-ի նկատմամբ՝ թույլ տալով անմիջապես օգտագործել երրորդ կողմի `AnyKernel3` GKI պատկերներ (Google GKI, WildKernels, KernelSU-Next, SUSFS) — ամբողջական մանրամասների համար տե՛ս Բաժին 13։
@@ -188,7 +188,7 @@ flowchart TD
 - **Ստանդարտ ջերմային գոտիներ (`ap-therm`, `pa-therm`, `wf-therm`)**՝ գրանցված անմիջապես [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c)-ի ներսում (զրո DTS pinctrl կոնֆլիկտ, One UI sysfs-ը՝ անձեռնմխելի)։
 - **VoIP `VOIP_MAX_Q_LEN`** [`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c)-ում (`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`, `.periods_min = 2`, յուրաքանչյուր զանգի համար դինամիկ հիշողության հատկացում)։
 - **USB/MTP/ADB (`a52sxq_usb_glue`).** `dwc3-msm`-ը դինամիկ կերպով ստեղծում է `/sys/class/udc/a600000.dwc3`-ը մալուխը միացնելիս (`EXTCON_USB=true`). մալուխն անջատված վիճակում դատարկ `/sys/class/udc`-ն ակնկալվող վարքագիծ է։
-- **KernelSU (LKM).** աշխատում է մաքուր և միանգամից, քանի որ `Image`-ը չփոփոխված GKI 6.12.81 է։
+- **KernelSU (LKM).** աշխատում է մաքուր և միանգամից, քանի որ `Image`-ը չփոփոխված GKI 6.12.97 է։
 
 ---
 
@@ -441,7 +441,7 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 ### 3-րդ կողմի AnyKernel3 GKI համատեղելիության մատրիցա
 | Թիրախ | Կարգավիճակ | Նշումներ |
 | --- | --- | --- |
-| **`aosp` (Android 16 / 17)** | **Կայուն** | Ստուգված է 3-րդ կողմի `android16-6.12` GKI պատկերներով (օրինակ՝ `6.12.92-android16-Wild`՝ AnyKernel3-ի միջոցով)։ |
+| **`aosp` (Android 16 / 17)** | **Կայուն** | Ստուգված է 3-րդ կողմի `android16-6.12` GKI պատկերներով (օրինակ՝ `android16-6.12 KMI 7`՝ AnyKernel3-ի միջոցով)։ |
 | **`oneui` (One UI 9)** | **Ստուգված** | Աշխատում է թե՛ Aurora-ի `boot.img`-ով, թե՛ 3-րդ կողմի `android16-6.12` AnyKernel3 GKI պատկերներով։ |
 | **`oneui` (One UI 8)** | **Պահեք Aurora `boot.img`-ը** | Aurora-ի սեփական `oneui` կառուցումն աշխատում է մաքուր One UI 8-ի վրա, մինչդեռ 3-րդ կողմի AnyKernel3 GKI պատկերները կանգ են առնում բեռնման անիմացիայի վրա One UI 8-ում։ |
 | **Չսառեցված LTS / Այլ հիմնական տարբերակներ** | **Չաջակցվող** | Չսառեցված LTS կառուցումները (օրինակ՝ `6.12.117 LTS`) կամ այլ հիմնական տարբերակները (օրինակ՝ `6.18-android17`) կոտրում են `module_layout` / KMI սիմվոլների CRC-ները `first_stage_init`-ի ընթացքում։ |
@@ -450,7 +450,31 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 ---
 
-## 14. Հեղինակներ և շնորհակալություններ (`a52s` / `a52sxq` և SM7325 հիմք)
+## 14. Ինչպես են Samsung One UI-ն (8 և 9) և կենսաչափությունը կայուն աշխատում Linux 6.12 GKI-ի վրա
+
+Միջուկի մշակողների շրջանում հաճախ տրվող հարց է. *«Ինչպե՞ս են Samsung One UI-ն, Knox/համակարգային ծառայությունները և մատնահետքի օպտիկական սենսորը կայուն աշխատում Linux 6.12-ի վրա, երբ սարքը գործարանից թողարկվել է Linux 5.4-ով և փակ vendor blob-ներով»:*
+
+### 1. Բաց GPL Samsung դրայվերներ ընդդեմ փակ Userspace HAL-երի
+- **Samsung-ի միջուկի դրայվերները փակ չեն.** GPLv2 արտոնագրով Samsung-ը հրապարակում է բոլոր միջուկային դրայվերների C կոդը (`opensource.samsung.com`): Aurora-ում նախապես կոմպիլացված `.ko` ֆայլեր չկան. բոլոր դրայվերները (`freecess`, `sec_argos`, `input_booster`, `sdp_dek`, `sec-battery`, `s2mu106`, `sm5451`, `synaptics_ts`, `fingerprint`, `sec_panel_notifier_v2`, `sec_audio_sysfs`, `ufs_sec_sysfs`, `blk_sec_stats`) տեղափոխվել են C-ով 5.4-ից դեպի Linux 6.12 API-ներ և հավաքվել `vendor_boot.img`-ում:
+- **Ինչու են փակ HAL-երը շարունակում աշխատել.** `/vendor/lib64/*` HAL-երն աշխատում են **userspace**-ում, firmware-ները՝ համապրոցեսորների վրա, իսկ Trusted App-երը՝ **TrustZone**-ում: Դրանք միջուկի հետ շփվում են բացառապես **`/sys`, `/dev` և `ioctl` ABI-ներով**, որոնք Aurora-ն պահպանում է 5.4-ի հետ լիովին նույնական:
+
+### 2. One UI համատեղելիության մոդուլներ (`techpack/samsung/oneui/`)
+Բեռնվում են `first_stage_init`-ի ընթացքում (`aosp`-ում `ONEUI_ONLY` մոդուլները բաց են թողնվում).
+- **`freecess.ko`** (One UI գործընթացների սառեցում), **`sdp_dek.ko`** (Knox SDP `vold`-ի համար), **`sec_argos.ko`**, **`input_booster.ko`**, **`cpufreq_limit.ko`** (+ SSRM/HyPer `gpu_max_clock` մոտակա հաճախականության համապատասխանեցում), **`a52sxq_vrr_state.ko`** (120 Հց VRR), **`sec-battery.ko`** (`s2mu106` + `sm5451`), **`ufs_sec_sysfs.ko`**, **`blk_sec_stats.ko`**, **`exfat_aurora.ko` / `sdfat.ko`** և **`hid-samsung.ko`**:
+
+### 3. Օպտիկական մատնահետք և 5.4 TrustZone կամուրջ
+Չորս շերտ աշխատում է միաժամանակ՝ առանց գործարանային TZ firmware-ը փոփոխելու.
+1. **TZ / TEE կամուրջ (`techpack/secure/`).** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`** (ION → 6.12 DMA-BUF կամուրջ) + `qcom_scm a52_no_shm_bridge=1`:
+2. **Սենսոր և Samsung Sysfs.** `fingerprint.ko` (Goodix GW9558X) + `fingerprint_sysfs.ko` (`/sys/class/fingerprint/*`):
+3. **Էկրանի HBM (`techpack/display/`).** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` բոլոր 4 AMOLED վահանակների համար:
+4. **UFS Inline գաղտնագրում (`ICE_RAW=1`).** `qcom_ice a52_no_hwkm=1` և `ufshcd_crypto_qti a52_raw_keys=1` FBE `/data`-ի համար:
+
+### 4. Samsung բեռնիչի, RIL-ի և հիշողության առանձնահատկություններ
+- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` → `/firmware/android` հայելավորում (`a52sxq_dsp_boot.ko`), **PROCA magic (`0xecefecef`)**, QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`** (առաջին միացման IMEI ուղղում) և **Linux 6.12 Multi-zRAM + Writeback** (`zsmalloc.ko` + `zram.ko`):
+
+---
+
+## 15. Հեղինակներ և շնորհակալություններ (`a52s` / `a52sxq` և SM7325 հիմք)
 
 - [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 բերման (bring-up) հիմքը և բոլոր `a52*` / `a52sxq*` բաղադրիչները։
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP միջուկ և UDFPS/HBM ադապտացիաներ։

@@ -7,13 +7,12 @@ on:
       - aosp
       - oneui-ksu
       - aosp-ksu
-      - oneui-ksu-kmi7
   workflow_dispatch:
     inputs:
       build_name:
-        description: "Release tag suffix (e.g. aurora-v2.0)"
+        description: "Release tag suffix (e.g. aurora-v2.1)"
         required: false
-        default: "aurora-v2.0"
+        default: "aurora-v2.1"
         type: string
       force_rebuild:
         description: "Ignore cached GKI/SDK and module caches and rebuild from scratch"
@@ -50,12 +49,10 @@ jobs:
             echo "FLAVOR=oneui" >> "$GITHUB_ENV"
           fi
           BNAME="${{ inputs.build_name }}"
-          if [ "${GITHUB_REF_NAME}" = "oneui-ksu-kmi7" ]; then
-            [ -n "$BNAME" ] || BNAME="aurora-v2.0-kmi7-ksu"
-          elif [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
-            [ -n "$BNAME" ] || BNAME="aurora-v2.0-ksu"
+          if [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
+            [ -n "$BNAME" ] || BNAME="aurora-v2.1-ksu"
           fi
-          echo "BUILD_NAME=${BNAME:-aurora-v2.0}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BNAME:-aurora-v2.1}" >> "$GITHUB_ENV"
 
           hash_trees() {
             git rev-parse "$@" | sha256sum | cut -c1-16
@@ -448,7 +445,7 @@ jobs:
         with: { path: out/modules/camera, key: "${{ steps.keys.outputs.camera }}" }
 
       - name: Fetch official KernelSU LKM (KSU branches)
-        if: github.ref_name == 'oneui-ksu' || github.ref_name == 'aosp-ksu' || github.ref_name == 'oneui-ksu-kmi7'
+        if: github.ref_name == 'oneui-ksu' || github.ref_name == 'aosp-ksu'
         run: |
           set -euo pipefail
           mkdir -p /tmp/ksu
@@ -514,7 +511,7 @@ jobs:
             echo "| Size | \`${ZIP_SIZE}\` |"
             echo "| Branch / Flavor | \`${GITHUB_REF_NAME}\` (\`${FLAVOR}\`) |"
             echo "| SHA256 | \`${SHA}\` |"
-            if [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ] || [ "${GITHUB_REF_NAME}" = "oneui-ksu-kmi7" ]; then
+            if [ "${GITHUB_REF_NAME}" = "oneui-ksu" ] || [ "${GITHUB_REF_NAME}" = "aosp-ksu" ]; then
               echo ""
               echo "### Included in this KSU build"
               echo "- **Official KernelSU LKM (\`android16-6.12\`)** patched directly into \`boot.img\`."
@@ -541,26 +538,28 @@ jobs:
           esac
 
           NOTES=$(printf '%s\n' \
-            "## Aurora Kernel ${TAG} — Linux 6.12 for Samsung Galaxy A73 5G (\`a73xq\` / SM-A736B)" \
+            "## Aurora Kernel ${TAG} — Linux 6.12.97 for Samsung Galaxy A73 5G (\`a73xq\` / SM-A736B)" \
             "" \
             "Flash directly in **TWRP** (\`boot.img\`, \`vendor_boot.img\`, \`dtbo.img\`)." \
             "" \
             "### Available Builds" \
-            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) — strict \`android16-6.12\` GKI KMI, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback (works on One UI 8 & 9; 3rd-party AnyKernel3 GKI verified on One UI 9)" \
-            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) — strict \`android16-6.12\` GKI KMI, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback" \
+            "- **\`Aurora-Kernel-${TAG}-oneui-a73xq-twrp.zip\`** — Samsung One UI (UN1CA / stock-based) — strict \`android16-6.12\` GKI KMI 7, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback (works on One UI 8 & 9; 3rd-party AnyKernel3 GKI KMI 7 supported on One UI 9)" \
+            "- **\`Aurora-Kernel-${TAG}-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS (\`sm7325\`) — strict \`android16-6.12\` GKI KMI 7, stock GPU clocks, Linux 6.12 Multi-zRAM + Writeback" \
             "- **\`Aurora-Kernel-${TAG}-ksu-oneui-a73xq-twrp.zip\`** — Samsung One UI + **Official KernelSU LKM (\`android16-6.12\`)** + **Adreno 642L GPU OC/UV** (\`560 / 500 UV / 380 UV / 315 / 220 MHz\`, max DDR bus, enlarged 64K/1M mempools, SSRM/HyPer compat) + Linux 6.12 Multi-zRAM + Writeback" \
             "- **\`Aurora-Kernel-${TAG}-ksu-aosp-a73xq-twrp.zip\`** — AOSP / LineageOS + **Official KernelSU LKM (\`android16-6.12\`)** + **Adreno 642L GPU OC/UV** (\`560 / 500 UV / 380 UV / 315 / 220 MHz\`, max DDR bus, enlarged 64K/1M mempools) + Linux 6.12 Multi-zRAM + Writeback" \
             "" \
             "### What's New in ${TAG}" \
-            "- **Linux 6.12 Multi-zRAM + Writeback + Android IOCTL (all builds):** stages the matched in-tree GKI 6.12 \`zsmalloc.ko\` + \`zram.ko\` (\`CONFIG_ZRAM_MULTI_COMP=y\`, \`CONFIG_ZRAM_WRITEBACK=y\`, \`CONFIG_ZRAM_ANDROID_IOCTL=y\`) instead of the older \`qcom-soc\` copy, unlocking \`recomp_algorithm\` / \`recompress\` (\`lz4\` + \`zstd\`) and real \`backing_dev\` / \`writeback\` (verified active with One UI RAM Plus)." \
-            "- **New \`oneui-ksu\` & \`aosp-ksu\` variants:** pre-patched with **official KernelSU LKM (\`android16-6.12\`)** in \`boot.img\`, tuned **Adreno 642L (bin 117) GPU OC/UV** (\`560 MHz @ SVS_L1\` with max DDR bus, \`500 MHz @ SVS\` UV, \`380 MHz @ LOW_SVS\` UV, \`315 MHz\`, \`220 MHz\` idle floor + enlarged 64K/1M GPU mempools), and **SSRM / HyPer nearest-frequency compatibility** on \`gpu_max_clock\` so stock One UI / UN1CA legacy \`550\`/\`450 MHz\` writes never fail with \`-ERANGE\`." \
+            "- **Upstreamed to Linux 6.12.97 (\`android16-6.12-2026-12_r7\`, KMI 7):** 6 months of Google ACK & Linux 6.12 LTS security and stability updates across F2FS, memory management, binder, scheduler, networking, and DAMON, with all 284 vendor modules audited 100% clean against the 10,753-symbol KMI 7 \`abi.stg\`." \
+            "- **Clean stock-like kernel version (\`uname -r\`):** \`6.12.97-android16-Aurora-${TAG}-g<commit>-4k\`." \
+            "- **Updated multilingual engineering docs (\`docs/\`):** added Section 14 across all 8 guides detailing how Samsung One UI 8/9, Knox/system services, and optical fingerprint biometrics run stably on Linux 6.12 GKI." \
             "" \
             "### Core Highlights" \
-            "- **Unified GKI-strict KMI:** every vendor module passes strict \`android16-6.12\` \`abi.stg\` KMI audit — compatible with Aurora's own \`boot.img\` and 3rd-party AnyKernel3 GKI images." \
-            "- **Fast exFAT SD card browsing:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`), replacing the unpatched built-in GKI exFAT at \`first_stage_init\`." \
+            "- **Linux 6.12 Multi-zRAM + Writeback + Android IOCTL:** stages the matched in-tree GKI 6.12 \`zsmalloc.ko\` + \`zram.ko\` (\`CONFIG_ZRAM_MULTI_COMP=y\`, \`CONFIG_ZRAM_WRITEBACK=y\`, \`CONFIG_ZRAM_ANDROID_IOCTL=y\`)." \
+            "- **\`oneui-ksu\` & \`aosp-ksu\` variants:** pre-patched with **official KernelSU LKM (\`android16-6.12\`)** in \`boot.img\`, tuned **Adreno 642L (bin 117) GPU OC/UV** (\`560/500/380/315/220 MHz\` + max DDR bus + enlarged 64K/1M mempools), and **SSRM / HyPer nearest-frequency compatibility** on \`gpu_max_clock\`." \
+            "- **Unified GKI-strict KMI 7:** compatible with Aurora's own \`boot.img\` and matching \`android16-6.12\` KMI 7 (\`2026-12+\`) 3rd-party AnyKernel3 GKI images." \
+            "- **Fast exFAT SD card browsing:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`)." \
             "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
-            "- **One UI first-boot IMEI fix:** ported Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` modem SSR ioctl into \`af_qrtr.c\`." \
-            "- **Wi-Fi 5 GHz country fallback & Mobile Hotspot concurrency:** falls back unsupported WCN6750 country codes (e.g. \`SY\`) to \`AE\` and preserves 5 GHz indoor/DFS scanning while SoftAP is active." \
+            "- **One UI first-boot IMEI fix & Wi-Fi 5 GHz + Hotspot concurrency:** Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` ioctl + WCN6750 \`AE\` regdomain fallback & 5 GHz SoftAP concurrency." \
             "" \
             "### Optional Fix — LineageOS 24 (Android 17)" \
             "- **\`Remove-BPF-Kver-Override-TWRP.zip\`** — **Flash ONLY if the ROM does not boot** (fixes \`netd1shot-fail\` bootloop on LineageOS 24 / ROMs built for Linux 5.4 that set \`ro.bpf.kver_override=5.10.239\` in \`/product/etc/build.prop\`)." \
@@ -572,7 +571,7 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \
               --target oneui \
-              --title "Aurora Kernel ${TAG} (Linux 6.12 — Galaxy A73 5G)" \
+              --title "Aurora Kernel ${TAG} (Linux 6.12.97 — Galaxy A73 5G)" \
               --notes "$NOTES" \
               --latest || true
           fi
