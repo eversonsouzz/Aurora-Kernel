@@ -1,6 +1,6 @@
 # Guía Definitiva: Cómo Traer, Entender y Compilar Linux 6.12 en Galaxy A73 5G (`a73xq` — Aurora Kernel)
 
-Este documento reúne **todos los detalles técnicos** de cómo **Aurora Kernel v1.9 (Linux 6.12.81)** fue portado, endurecido para compatibilidad estricta con GKI KMI y compilado para el **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** — tanto para **One UI (One UI 8 y 9)** como para **AOSP / LineageOS** (verificado en **Axion Android 16** y **LineageOS 24 / Android 17**).
+Este documento reúne **todos los detalles técnicos** de cómo **Aurora Kernel v2.1 (Linux 6.12.97)** fue portado, endurecido para compatibilidad estricta con GKI KMI y compilado para el **Samsung Galaxy A73 5G (`SM-A736B` / `a73xq` / Snapdragon 778G)** — tanto para **One UI (One UI 8 y 9)** como para **AOSP / LineageOS** (verificado en **Axion Android 16** y **LineageOS 24 / Android 17**).
 
 Está escrito para que **cualquier persona** pueda aprender, reproducir, modificar y depurar todo **paso a paso y de forma independiente**.
 
@@ -13,7 +13,7 @@ El Galaxy A73 5G usa el SoC **Qualcomm Snapdragon 778G (`SM7325` / nombre en cla
 - Qualcomm fabrica el chip industrial/IoT **QCM6490 (`yupik-iot` / `katmai`)**, que comparte prácticamente el **mismo silicio** que el Snapdragon 778G (`SM7325`).
 - Al contar con soporte IoT a largo plazo, Qualcomm (**CodeLinaro / CLO**) mantuvo sus drivers oficiales de SoC hasta **Linux 6.12**.
 - Aurora Kernel combina **3 pilares**:
-  1. **Núcleo GKI:** Google Android Common Kernel (**ACK `android16-6.12-2026-06_r3`**, Linux `6.12.81`), alineado con el KMI estricto de `android16-6.12` (`gki/aarch64/abi.stg`).
+  1. **Núcleo GKI:** Google Android Common Kernel (**ACK `android16-6.12-2026-12_r7`**, Linux `6.12.97`, KMI 7), alineado con el KMI estricto de `android16-6.12` (`gki/aarch64/abi.stg`).
   2. **Drivers del SoC (`SM7325` / `QCM6490`):** `techpack/qcom-soc/` + árboles `techpack/` de Qualcomm (GPU Adreno 642L, Display MSM DRM, Cámara Spectra, Audio Bolero/Q6, Video Venus, Wi-Fi/BT WCN6750, Módem DataIPA/RMNET y SecureMSM).
   3. **Drivers de placa del Galaxy A73 5G (`techpack/samsung/` + DTS):** S2MU106 + SM5451 (cargador/fuelgauge/MUIC/USB-PD/LEDs), pantalla táctil Synaptics S3908 (con modo de rechazo de ruido de cargador VBUS), los 4 paneles AMOLED del A73, huella óptica Goodix GW9558X, amplificadores estéreo Cirrus Logic CS35L41, NFC NXP PN547, vibrador, sensores ADSP y `exfat_aurora.ko`.
 
@@ -154,7 +154,7 @@ flowchart TD
 4. **Cmdline de vendor (`vendor-cmdline.txt`) y Ramdisk Base Limpio:**
    - El `vendor_boot-base.img` base tiene **94 módulos heredados muertos de 5.4.302 eliminados** (reduciéndose de 8,00 MB a 1004 KB mientras preserva `header_version=3`, `first_stage_ramdisk/fstab.qcom` y los 4 firmwares táctiles de Synaptics S3908).
    - Configura `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a52sxq.k612vb=1` (requerido por `netbpfload.rc` de One UI para que se ejecute el `netbpfload` de Tethering APEX en lugar del `netbpfload_a52b` de 5.4, evitando `netd1shot-fail`), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`.
-   - En **`aosp`**, también pasa **`androidboot.verifiedbootstate=orange`** para que `init` reconozca el dispositivo desbloqueado (sobrescribiendo el `androidboot.verifiedbootstate=` vacío del ABL de Samsung) y cargue `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.81`), corrigiendo `netd1shot-fail` en LineageOS 24 / Android 17.
+   - En **`aosp`**, también pasa **`androidboot.verifiedbootstate=orange`** para que `init` reconozca el dispositivo desbloqueado (sobrescribiendo el `androidboot.verifiedbootstate=` vacío del ABL de Samsung) y cargue `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.97`), corrigiendo `netd1shot-fail` en LineageOS 24 / Android 17.
 5. **Ramdisk de módulos de primera etapa (`first-stage.py` + `a52boot`) + Auditoría KMI Estricta (`check-kmi-modules.py`):**
    - Resuelve el orden exacto de `depmod`/`modules.load` para módulos de primera y segunda etapa (cargando `exfat_aurora.ko` antes de `sdfat.ko`, y `sec_vibrator.ko` + `dc_vibrator.ko` antes de `adsp_factory_dlkm.ko`).
    - Ejecuta [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py) sobre **cada `.ko` empaquetado** frente a [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg) (símbolos + CRCs en el orden exacto de `modules.load`) — haciendo fallar la compilación inmediatamente si se cuela cualquier símbolo fuera del KMI.
@@ -174,7 +174,7 @@ flowchart TD
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | Restablece `vdd->finger_mask` y `finger_mask_bl_level` en `ss_panel_off_post()` para que HBM nunca se quede atascado al apagar la pantalla. |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | Elimina `support_dex_mode;` para no registrar `sec_touchpad` (`INPUT_PROP_POINTER`) en AOSP, quitando el puntero de ratón en la pantalla de bloqueo tras el arranque (se mantiene en `oneui` para DeX). |
 | [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Activa un `input_boost` WALT de 80 ms (`1152000` silver / `1228800` gold) y `walt/boost = 0` neutro en `policy4`/`policy7` en AOSP (One UI utiliza el Touch Booster de Samsung en su lugar). |
-| [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Empaqueta [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) y define `androidboot.verifiedbootstate=orange` para que cargue `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.81`), corrigiendo `netd1shot-fail` en LineageOS 24. |
+| [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Empaqueta [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) y define `androidboot.verifiedbootstate=orange` para que cargue `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.97`), corrigiendo `netd1shot-fail` en LineageOS 24. |
 
 ### Mejoras compartidas integradas en ambas ramas (`oneui` y `aosp`)
 - **GKI KMI `android16-6.12` estricto unificado:** todos los módulos de vendor superan `check-kmi-modules.py` frente a `gki/aarch64/abi.stg`, permitiendo usar directamente imágenes GKI `AnyKernel3` de terceros (Google GKI, WildKernels, KernelSU-Next, SUSFS) — consulta la Sección 13 para todos los detalles.
@@ -188,7 +188,7 @@ flowchart TD
 - **Zonas térmicas estándar (`ap-therm`, `pa-therm`, `wf-therm`)** registradas directamente dentro de [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c) (cero conflictos de pinctrl en DTS, sysfs de One UI intacto).
 - **VoIP `VOIP_MAX_Q_LEN`** en [`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c) (`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`, `.periods_min = 2`, asignación dinámica por llamada).
 - **USB/MTP/ADB (`a52sxq_usb_glue`):** `dwc3-msm` crea `/sys/class/udc/a600000.dwc3` dinámicamente al conectar el cable (`EXTCON_USB=true`); ver `/sys/class/udc` vacío cuando está desconectado es el comportamiento esperado.
-- **KernelSU (LKM):** funciona limpiamente de fábrica porque `Image` es GKI 6.12.81 sin modificaciones.
+- **KernelSU (LKM):** funciona limpiamente de fábrica porque `Image` es GKI 6.12.97 sin modificaciones.
 
 ---
 
@@ -441,7 +441,7 @@ A partir de **Aurora Kernel v1.9**, tanto **`oneui`** como **`aosp`** cuentan co
 ### Matriz de Compatibilidad con GKI AnyKernel3 de Terceros
 | Objetivo | Estado | Notas |
 | --- | --- | --- |
-| **`aosp` (Android 16 / 17)** | **Estable** | Verificado con imágenes GKI `android16-6.12` de terceros (ej., `6.12.92-android16-Wild` mediante AnyKernel3). |
+| **`aosp` (Android 16 / 17)** | **Estable** | Verificado con imágenes GKI `android16-6.12` de terceros (ej., `android16-6.12 KMI 7` mediante AnyKernel3). |
 | **`oneui` (One UI 9)** | **Verificado** | Funciona tanto con el `boot.img` de Aurora como con imágenes GKI AnyKernel3 `android16-6.12` de terceros. |
 | **`oneui` (One UI 8)** | **Mantener `boot.img` de Aurora** | La compilación `oneui` propia de Aurora funciona limpiamente en One UI 8, mientras que las imágenes GKI AnyKernel3 de terceros se quedan congeladas en la animación de arranque en One UI 8. |
 | **LTS no congelados / Otras versiones mayores** | **No soportado** | Compilaciones LTS no congeladas (ej., `6.12.117 LTS`) o versiones mayores diferentes (ej., `6.18-android17`) rompen `module_layout` / los CRCs de símbolos KMI durante `first_stage_init`. |
@@ -450,7 +450,31 @@ Con este manual de ingeniería de principio a fin, ¡cualquier persona puede ent
 
 ---
 
-## 14. Créditos y Agradecimientos (Base `a52s` / `a52sxq` y SM7325)
+## 14. Cómo Funcionan Samsung One UI (8 y 9) y la Biometría de Forma Estable en Linux 6.12 GKI
+
+Una pregunta frecuente entre desarrolladores de kernel es: *"¿Cómo funcionan de forma estable Samsung One UI, los servicios de sistema/Knox y el lector óptico de huellas en Linux 6.12 si el teléfono salió de fábrica con Linux 5.4 y blobs propietarios?"*
+
+### 1. Drivers GPL Abiertos de Samsung vs. Blobs Cerrados de Userspace
+- **Los drivers de kernel de Samsung no son cerrados:** bajo GPLv2, Samsung publica el código fuente completo en C de sus drivers de kernel (`opensource.samsung.com`). Aurora no utiliza ningún binario `.ko` precompilado: todos los drivers (`freecess`, `sec_argos`, `input_booster`, `sdp_dek`, `sec-battery`, `s2mu106`, `sm5451`, `synaptics_ts`, `fingerprint`, `sec_panel_notifier_v2`, `sec_audio_sysfs`, `ufs_sec_sysfs`, `blk_sec_stats`) se portaron en C de Linux 5.4 a las APIs de Linux 6.12 (`proc_ops`, `class_create`, nuevos timers/folios, hooks limpios de KMI sin `symbol_get()`) y se compilan *out-of-tree* en `vendor_boot.img`.
+- **Por qué los HALs propietarios siguen funcionando:** los blobs de `/vendor/lib64/*` corren en **userspace**, los firmwares (`a660_gmu.bin`, módem, ADSP, WCN6750, Venus) corren en **coprocesadores** y las Trusted Apps (Keymaster, Gatekeeper, biometría) corren en **TrustZone**. Se comunican con el kernel únicamente mediante **`/sys`, `/dev` e `ioctl`**. Al mantener exactamente las mismas rutas sysfs, nodos e ioctls de 5.4, One UI 8 y 9 funcionan sin fallos.
+
+### 2. Módulos de Compatibilidad de One UI (`techpack/samsung/oneui/`)
+Cargados en orden determinista durante `first_stage_init` (y omitidos automáticamente los `ONEUI_ONLY` en builds `aosp`):
+- **`freecess.ko`** (congelador de procesos de One UI), **`sdp_dek.ko`** (Knox SDP para `vold`), **`sec_argos.ko`**, **`input_booster.ko`**, **`cpufreq_limit.ko`** (junto con ajuste de frecuencia cercana en `gpu_max_clock` para evitar `-ERANGE` en SSRM/HyPer), **`a52sxq_vrr_state.ko`** (120 Hz VRR), **`sec-battery.ko`** (`s2mu106` + `sm5451`), **`ufs_sec_sysfs.ko`**, **`blk_sec_stats.ko`**, **`exfat_aurora.ko` / `sdfat.ko`** y **`hid-samsung.ko`**.
+
+### 3. Biometría Óptica y Puente con TrustZone 5.4
+Cuatro capas trabajan en conjunto sin tocar el firmware de fábrica de la TZ:
+1. **Puente TZ / TEE (`techpack/secure/`):** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`** (traduce asignaciones ION heredadas a heaps DMA-BUF de 6.12) + `qcom_scm a52_no_shm_bridge=1` (y bloqueo de `tz_log_dlkm` / `smmu_proxy_dlkm`).
+2. **Sensor + Sysfs Samsung:** `fingerprint.ko` (Goodix GW9558X) + `fingerprint_sysfs.ko` (`/sys/class/fingerprint/*`).
+3. **Pantalla HBM (`techpack/display/`):** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` sincronizan el modo HBM óptico en los 4 paneles AMOLED del A73.
+4. **Cifrado UFS Inline (`ICE_RAW=1`):** `qcom_ice a52_no_hwkm=1` y `ufshcd_crypto_qti a52_raw_keys=1` mantienen el cifrado FBE `/data` con la TZ 5.4.
+
+### 4. Quirks de Arranque Samsung, RIL y Memoria
+- **`COMMAND_LINE_SIZE=4096`** + espejo de `/chosen/bootargs` a `/firmware/android` (`a52sxq_dsp_boot.ko`), **magic PROCA (`0xecefecef` en `Image+0x28`)**, ioctl QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`** (IMEI en primer arranque de One UI) y **Linux 6.12 Multi-zRAM + Writeback** (`zsmalloc.ko` + `zram.ko` nativos de GKI 6.12).
+
+---
+
+## 15. Créditos y Agradecimientos (Base `a52s` / `a52sxq` y SM7325)
 
 - [**@kusti420**](https://github.com/kusti420) — Base del bring-up Linux 6.12 para SM7325 / Galaxy A52s 5G (`a52sxq`) y todos los componentes `a52*` / `a52sxq*`.
 - [**@Simon1511**](https://github.com/Simon1511) — Kernel AOSP LineageOS `sm7325` / `a73xq` y adaptaciones de UDFPS/HBM.

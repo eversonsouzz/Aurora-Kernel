@@ -1,6 +1,6 @@
 # 权威指南：如何在 Galaxy A73 5G（`a73xq` — Aurora Kernel）上适配、理解并构建 Linux 6.12
 
-本文档包含 **Aurora Kernel v1.9（Linux 6.12.81）** 在 **Samsung Galaxy A73 5G（`SM-A736B` / `a73xq` / Snapdragon 778G）** 上完成适配（bring-up）、严格 GKI KMI 兼容性加固以及完整构建的**全部技术细节**——同时支持 **One UI（One UI 8 与 9）** 与 **AOSP / LineageOS**（已在 **Axion Android 16** 与 **LineageOS 24 / Android 17** 上实测验证）。
+本文档包含 **Aurora Kernel v2.1（Linux 6.12.97）** 在 **Samsung Galaxy A73 5G（`SM-A736B` / `a73xq` / Snapdragon 778G）** 上完成适配（bring-up）、严格 GKI KMI 兼容性加固以及完整构建的**全部技术细节**——同时支持 **One UI（One UI 8 与 9）** 与 **AOSP / LineageOS**（已在 **Axion Android 16** 与 **LineageOS 24 / Android 17** 上实测验证）。
 
 本文档旨在让**任何人**都能**循序渐进、独立自主地**学习、复现、修改并调试整个流程中的每一个环节。
 
@@ -13,7 +13,7 @@ Galaxy A73 5G 搭载 **Qualcomm Snapdragon 778G（`SM7325` / 代号 `yupik`）**
 - Qualcomm 推出了面向工业/物联网领域的 **QCM6490（`yupik-iot` / `katmai`）**，其底层芯片与 Snapdragon 778G（`SM7325`）基本**完全相同**。
 - 由于 QCM6490 拥有长期 IoT 支持周期，Qualcomm（**CodeLinaro / CLO**）官方将其 SoC 驱动一路维护到了 **Linux 6.12**。
 - Aurora Kernel 结合了**三大支柱**：
-  1. **GKI 核心：** Google Android Common Kernel（**ACK `android16-6.12-2026-06_r3`**，Linux `6.12.81`），严格对齐 `android16-6.12` KMI（`gki/aarch64/abi.stg`）。
+  1. **GKI 核心：** Google Android Common Kernel（**ACK `android16-6.12-2026-12_r7`**，Linux `6.12.81`），严格对齐 `android16-6.12` KMI（`gki/aarch64/abi.stg`）。
   2. **SoC 驱动（`SM7325` / `QCM6490`）：** `techpack/qcom-soc/` + Qualcomm `techpack/` 代码树（Adreno 642L GPU、MSM DRM 显示、Spectra 相机、Bolero/Q6 音频、Venus 视频、WCN6750 Wi-Fi/蓝牙、DataIPA/RMNET 调制解调器、SecureMSM）。
   3. **Galaxy A73 5G 板级驱动（`techpack/samsung/` + DTS）：** S2MU106 + SM5451（充电/电量计/MUIC/USB-PD/LED）、Synaptics S3908 触控屏（支持 VBUS 充电抗干扰模式）、全部 4 款 A73 AMOLED 面板、Goodix GW9558X 光学屏下指纹、Cirrus Logic CS35L41 立体声功放、NXP PN547 NFC、线性/直流振动马达、ADSP 传感器以及 `exfat_aurora.ko`。
 
@@ -154,7 +154,7 @@ flowchart TD
 4. **Vendor 命令行（`vendor-cmdline.txt`）与精简基础 Ramdisk：**
    - 基础 `vendor_boot-base.img` 已**剔除 94 个废弃的 5.4.302 旧模块**（体积从 8.00 MB 缩减至 1004 KB，同时完整保留 `header_version=3`、`first_stage_ramdisk/fstab.qcom` 以及全部 4 套 Synaptics S3908 触控固件）。
    - 设置 `androidboot.usbcontroller=a600000.dwc3`、`firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`、`androidboot.aurora.flavor=oneui|aosp`、`androidboot.a52sxq.k612vb=1`（One UI `netbpfload.rc` 必需项，用于启用 Tethering APEX 的 `netbpfload` 而非 5.4 时代的 `netbpfload_a52b`，防止 `netd1shot-fail`）、`clk_ignore_unused pd_ignore_unused regulator_ignore_unused`。
-   - 在 **`aosp`** 分支上还会额外传递 **`androidboot.verifiedbootstate=orange`**，让 `init` 正确识别已解锁设备（覆盖 Samsung ABL 传出的空 `androidboot.verifiedbootstate=`），从而加载 `/debug_ramdisk/adb_debug.prop`（`ro.bpf.kver_override=6.12.81`），修复 LineageOS 24 / Android 17 上的 `netd1shot-fail`。
+   - 在 **`aosp`** 分支上还会额外传递 **`androidboot.verifiedbootstate=orange`**，让 `init` 正确识别已解锁设备（覆盖 Samsung ABL 传出的空 `androidboot.verifiedbootstate=`），从而加载 `/debug_ramdisk/adb_debug.prop`（`ro.bpf.kver_override=6.12.97`），修复 LineageOS 24 / Android 17 上的 `netd1shot-fail`。
 5. **第一阶段模块 Ramdisk（`first-stage.py` + `a52boot`）+ 严格 KMI 审计（`check-kmi-modules.py`）：**
    - 解析第一阶段与第二阶段模块精确的 `depmod`/`modules.load` 加载顺序（确保 `exfat_aurora.ko` 先于 `sdfat.ko` 加载，且 `sec_vibrator.ko` + `dc_vibrator.ko` 先于 `adsp_factory_dlkm.ko` 加载）。
    - 调用 [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py) 按精确的 `modules.load` 顺序，对照 [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg) 审计**每一个打包的 `.ko`**（符号名 + CRC）——只要混入任何一个非 KMI 符号即刻中止构建。
@@ -174,7 +174,7 @@ flowchart TD
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | 在 `ss_panel_off_post()` 中重置 `vdd->finger_mask` 与 `finger_mask_bl_level`，防止熄屏时 HBM 卡死。 |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | 移除 `support_dex_mode;`，避免在 AOSP 上注册 `sec_touchpad`（`INPUT_PROP_POINTER`），消除开机后锁屏出现鼠标指针的问题（`oneui` 上为 DeX 保留）。 |
 | [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf)、[`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | 在 AOSP 上启用 80 ms WALT `input_boost`（小核 `1152000` / 大核 `1228800`）并将 `policy4`/`policy7` 的 `walt/boost` 设为中性的 `0`（One UI 使用 Samsung 自带的 Touch Booster）。 |
-| [`package-zip.sh`](../scripts/aurora/package-zip.sh)、`vendor_boot-base.img` | 打包 [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) 并设置 `androidboot.verifiedbootstate=orange`，使 `/debug_ramdisk/adb_debug.prop` 生效（`ro.bpf.kver_override=6.12.81`），修复 LineageOS 24 上的 `netd1shot-fail`。 |
+| [`package-zip.sh`](../scripts/aurora/package-zip.sh)、`vendor_boot-base.img` | 打包 [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) 并设置 `androidboot.verifiedbootstate=orange`，使 `/debug_ramdisk/adb_debug.prop` 生效（`ro.bpf.kver_override=6.12.97`），修复 LineageOS 24 上的 `netd1shot-fail`。 |
 
 ### 双分支（`oneui` 与 `aosp`）共享的内置改进
 - **统一的严格 `android16-6.12` GKI KMI：** 所有厂商模块均通过针对 `gki/aarch64/abi.stg` 的 `check-kmi-modules.py` 审计，可直接替换刷入第三方 `AnyKernel3` GKI 镜像（Google GKI、WildKernels、KernelSU-Next、SUSFS）——详见第 13 节。
@@ -188,7 +188,7 @@ flowchart TD
 - **标准热区（`ap-therm`、`pa-therm`、`wf-therm`）** 直接注册于 [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c) 内部（零 DTS pinctrl 冲突，且不改动 One UI 原有 sysfs）。
 - **[`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c) 中的 VoIP `VOIP_MAX_Q_LEN`**（`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`、`.periods_min = 2`，按通话动态分配）。
 - **USB/MTP/ADB（`a52sxq_usb_glue`）：** `dwc3-msm` 在插入数据线时（`EXTCON_USB=true`）动态创建 `/sys/class/udc/a600000.dwc3`；未插线时 `/sys/class/udc` 为空属于预期行为。
-- **KernelSU（LKM）：** 由于 `Image` 是未修改的 GKI 6.12.81，可干净开箱即用。
+- **KernelSU（LKM）：** 由于 `Image` 是未修改的 GKI 6.12.97，可干净开箱即用。
 
 ---
 
@@ -441,7 +441,7 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 ### 第三方 AnyKernel3 GKI 兼容性矩阵
 | 目标环境 | 状态 | 说明 |
 | --- | --- | --- |
-| **`aosp`（Android 16 / 17）** | **稳定** | 已验证兼容第三方 `android16-6.12` GKI 镜像（例如通过 AnyKernel3 刷入 `6.12.92-android16-Wild`）。 |
+| **`aosp`（Android 16 / 17）** | **稳定** | 已验证兼容第三方 `android16-6.12` GKI 镜像（例如通过 AnyKernel3 刷入 `android16-6.12 KMI 7`）。 |
 | **`oneui`（One UI 9）** | **已验证** | 同时支持 Aurora 自带 `boot.img` 与第三方 `android16-6.12` AnyKernel3 GKI 镜像。 |
 | **`oneui`（One UI 8）** | **请保留 Aurora `boot.img`** | Aurora 自身的 `oneui` 构建在 One UI 8 上运行良好，而第三方 AnyKernel3 GKI 镜像在 One UI 8 上会卡在开机动画。 |
 | **非冻结 LTS / 其他大版本** | **不支持** | 非冻结 LTS 构建（如 `6.12.117 LTS`）或不同主版本（如 `6.18-android17`）会在 `first_stage_init` 期间破坏 `module_layout` / KMI 符号 CRC。 |
@@ -450,7 +450,31 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 ---
 
-## 14. 致谢与鸣谢（`a52s` / `a52sxq` 与 SM7325 基础）
+## 14. Samsung One UI（8 与 9）及屏下指纹如何在 Linux 6.12 GKI 上稳定运行
+
+许多内核开发者常问：*“手机出厂是 Linux 5.4 且带有闭源 vendor blobs，为什么 Samsung One UI、Knox/系统服务以及光学屏下指纹能在 Linux 6.12 上稳定工作？”*
+
+### 1. 开源 GPL 三星内核驱动 vs. 闭源用户态 Blobs
+- **三星内核驱动并非闭源：** 根据 GPLv2，三星在 `opensource.samsung.com` 公布了完整的内核 C 源码。Aurora 不使用任何预编译 `.ko` 二进制，所有三星驱动（`freecess`、`sec_argos`、`input_booster`、`sdp_dek`、`sec-battery`、`s2mu106`、`sm5451`、`synaptics_ts`、`fingerprint`、`sec_panel_notifier_v2`、`sec_audio_sysfs`、`ufs_sec_sysfs`、`blk_sec_stats`）均由 C 源码从 5.4 移植适配至 Linux 6.12 API（无 `symbol_get()`，符合严格 KMI）并以树外模块打包进 `vendor_boot.img`。
+- **闭源 HAL 为何继续正常运作：** `/vendor/lib64/*` HAL 运行在**用户态**，固件运行在**协处理器**，Keymaster/Gatekeeper/生物识别 TA 运行在 **TrustZone** 中；它们只通过 **`/sys`、`/dev` 与 `ioctl` ABI** 与内核通信。只要内核保持与 5.4 完全一致的节点与 ioctl，One UI 8 与 9 即可原生稳定运行。
+
+### 2. One UI 框架兼容模块（`techpack/samsung/oneui/`）
+在 `first_stage_init` 按确定性依赖顺序加载（`aosp` 构建会自动跳过 `ONEUI_ONLY` 模块）：
+- **`freecess.ko`**（One UI 后台冻结器）、**`sdp_dek.ko`**（`vold` 所需的 Knox SDP 接口）、**`sec_argos.ko`**、**`input_booster.ko`**、**`cpufreq_limit.ko`**（配合 `gpu_max_clock` 最近频率匹配，避免 SSRM/HyPer 报错 `-ERANGE`）、**`a52sxq_vrr_state.ko`**（120 Hz VRR）、**`sec-battery.ko`**（`s2mu106` + `sm5451`）、**`ufs_sec_sysfs.ko`**、**`blk_sec_stats.ko`**、**`exfat_aurora.ko` / `sdfat.ko`** 与 **`hid-samsung.ko`**。
+
+### 3. 光学屏下指纹与 5.4 TrustZone 桥接
+无需修改原厂 TZ 固件，四层协同工作：
+1. **旧版 TZ / TEE 桥接（`techpack/secure/`）：** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`**（将 5.4 TA/HAL 期望的旧版 ION 内存桥接至 Linux 6.12 DMA-BUF heaps）+ `qcom_scm a52_no_shm_bridge=1`。
+2. **传感器与三星 Sysfs：** `fingerprint.ko`（汇顶 GW9558X）+ `fingerprint_sysfs.ko`（`/sys/class/fingerprint/*`）。
+3. **屏幕 HBM 同步（`techpack/display/`）：** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` 在全部 4 款 AMOLED 面板上同步光学指纹高亮度模式。
+4. **UFS 内联加密（`ICE_RAW=1`）：** `qcom_ice a52_no_hwkm=1` 与 `ufshcd_crypto_qti a52_raw_keys=1` 保持 `/data` FBE 解密正常。
+
+### 4. 三星引导、基带与内存适配细节
+- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` 镜像至 `/firmware/android`（`a52sxq_dsp_boot.ko`）、**PROCA 头部魔数（`0xecefecef`）**、QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`**（One UI 首次开机 IMEI 修复）以及原生 **Linux 6.12 Multi-zRAM + Writeback**（GKI 6.12 `zsmalloc.ko` + `zram.ko`）。
+
+---
+
+## 15. 致谢与鸣谢（`a52s` / `a52sxq` 与 SM7325 基础）
 
 - [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G（`a52sxq`）Linux 6.12 移植基础及所有 `a52*` / `a52sxq*` 组件。
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP 内核及 UDFPS/HBM 适配。
