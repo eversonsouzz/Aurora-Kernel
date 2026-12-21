@@ -1,0 +1,21 @@
+# Aurora out-of-tree GKI 6.12 zram.ko with automatic Multi-zRAM (lz4 + zstd)
+# secondary compressor activation and 9-minute freezable background recompression.
+ccflags-y += \
+	-UCONFIG_ZRAM_DEF_COMP -DCONFIG_ZRAM_DEF_COMP=\"lz4\" \
+	-UCONFIG_ZRAM_BACKEND_LZO -DCONFIG_ZRAM_BACKEND_LZO=1 \
+	-UCONFIG_ZRAM_BACKEND_LZ4 -DCONFIG_ZRAM_BACKEND_LZ4=1 \
+	-UCONFIG_ZRAM_BACKEND_ZSTD -DCONFIG_ZRAM_BACKEND_ZSTD=1 \
+	-UCONFIG_ZRAM_MULTI_COMP -DCONFIG_ZRAM_MULTI_COMP=1 \
+	-UCONFIG_ZRAM_WRITEBACK -DCONFIG_ZRAM_WRITEBACK=1 \
+	-UCONFIG_ZRAM_ANDROID_IOCTL -DCONFIG_ZRAM_ANDROID_IOCTL=1 \
+	-UCONFIG_ZRAM_BACKEND_LZ4HC \
+	-UCONFIG_ZRAM_BACKEND_DEFLATE \
+	-UCONFIG_ZRAM_BACKEND_842 \
+	-UCONFIG_ZRAM_MEMORY_TRACKING \
+	-UCONFIG_ZRAM_TRACK_ENTRY_ACTIME
+
+obj-m := zram.o
+zram-y := zcomp.o zram_drv.o \
+	backend_lzorle.o backend_lzo.o \
+	backend_lz4.o backend_zstd.o \
+	zram_ioctl.o

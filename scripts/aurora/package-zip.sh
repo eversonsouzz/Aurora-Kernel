@@ -358,6 +358,14 @@ def visit_dist(m):
 for s in seeds:
     visit_dist(s)
 
+oot_zram = os.path.join(mods, "oneui", "zram.ko")
+if os.path.isfile(oot_zram) and os.path.getsize(oot_zram) > 0:
+    vm = subprocess.run(["modinfo", "-F", "vermagic", oot_zram], stdout=subprocess.PIPE, text=True, check=True).stdout.strip()
+    if not vm.startswith(krel + " "):
+        sys.exit(f"ERROR: oot zram.ko vermagic mismatch: got {vm!r}, expected prefix '{krel} '")
+    srcpath["zram.ko"] = oot_zram
+    print(f"  using Aurora Auto-Multi-zRAM zram.ko ({oot_zram})")
+
 SUBDIRS = ["secure", "display", "touch", "wifibt", "compat", "power", "audio",
            "video", "fingerprint", "modem", "nfc", "sensors", "oneui", "camera"]
 

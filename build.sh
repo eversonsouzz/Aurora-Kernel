@@ -535,6 +535,14 @@ step_oneui() {
 	local ex="$OUT/tmp-exfat"
 	python3 "$ou/exfat/mk-exfat-aurora.py" "$TOP/fs/exfat" "$ex" "$ou/exfat/Kbuild.src"
 	build_ou_dir "$ex" ""
+
+	local zs_ko
+	zs_ko=$(ls -1 "$DIST/lib/modules"/*/kernel/mm/zsmalloc.ko 2>/dev/null | head -n 1)
+	[ -n "$zs_ko" ] || zs_ko=$(ls -1 "$DIST/lib/modules"/*/updates/mm/zsmalloc.ko | head -n 1)
+	python3 "$ou/ko2symvers.py" "$OUT/zsmalloc.symvers" "$zs_ko"
+	local zr="$OUT/tmp-zram"
+	python3 "$ou/zram/mk-zram-aurora.py" "$TOP/drivers/block/zram" "$zr" "$ou/zram/Kbuild.src"
+	build_ou_dir "$zr" "$OUT/zsmalloc.symvers"
 	ls -lh "$MODS/oneui"
 }
 
