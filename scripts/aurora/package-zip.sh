@@ -81,16 +81,19 @@ KVER=${KREL%%-*}
 GIT_REV=$(git -C "$TOP" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")
 REL_TAG="${NAME#aurora-}"
 REL_TAG="${REL_TAG%-ksu}"
+BASE_VER="${REL_TAG%-kmi*}"
+KMI_GEN=$(sed -n 's/^KMI_GENERATION=//p' "$TOP/build.config.constants" 2>/dev/null | head -n 1)
+KMI_GEN=${KMI_GEN:-7}
 # Look like a stock GKI phone kernel (6.12.x-android16-N-<name>-g<hash>-4k): no
 # flavor/ROM name in Settings -> About phone -> Kernel version.
-UTS_REL="${KVER}-android16-9-Aurora-${REL_TAG}-g${GIT_REV}-4k"
+UTS_REL="${KVER}-android16-${KMI_GEN}-Aurora-${BASE_VER}-g${GIT_REV}-4k"
 UTS_VER="#1 SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
 echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL"
 
 # Stamp init_uts_ns.name.{release,version} in the staged Image so uname -r,
 # /proc/version, Settings -> About Phone, and KernelSU Manager display the exact
 # release, flavor, and git commit hash without invalidating the cached GKI Image.
-python3 -I - "$K/Image" "$KREL" "$UTS_REL" "$UTS_VER" "${REL_TAG%-ksu}" <<'PY'
+python3 -I - "$K/Image" "$KREL" "$UTS_REL" "$UTS_VER" "$BASE_VER" <<'PY'
 import re, sys
 
 img_path, krel, uts_rel, uts_ver, base_ver = sys.argv[1:6]
