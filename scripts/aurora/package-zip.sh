@@ -80,10 +80,10 @@ KREL=$(ls "$DIST/lib/modules" | head -n 1)
 KVER=${KREL%%-*}
 GIT_REV=$(git -C "$TOP" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")
 REL_TAG="${NAME#aurora-}"
-UTS_REL="${KVER}-Aurora-android16-${REL_TAG}-${FLAVOR}-${GIT_REV}-a73xq"
-if [ "${#UTS_REL}" -gt 64 ]; then
-	UTS_REL="${KVER}-Aurora-${REL_TAG}-${FLAVOR}-${GIT_REV}-a73xq"
-fi
+REL_TAG="${REL_TAG%-ksu}"
+# Look like a stock GKI phone kernel (6.12.x-android16-N-<name>-g<hash>-4k): no
+# flavor/ROM name in Settings -> About phone -> Kernel version.
+UTS_REL="${KVER}-android16-9-Aurora-${REL_TAG}-g${GIT_REV}-4k"
 UTS_VER="#1 SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
 echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL"
 
