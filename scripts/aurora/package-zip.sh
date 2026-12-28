@@ -82,7 +82,12 @@ GIT_REV=$(git -C "$TOP" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")
 REL_TAG="${NAME#aurora-}"
 REL_TAG="${REL_TAG%-ksu}"
 BASE_VER="${REL_TAG%-kmi*}"
-KMI_GEN=$(sed -n 's/^KMI_GENERATION=\([0-9][0-9]*\).*/\1/p' "$TOP/build.config.constants" "$TOP/bazel/constants.scl" 2>/dev/null | head -n 1)
+KMI_GEN=""
+for cf in "$TOP/build.config.constants" "$TOP/bazel/constants.scl"; do
+	[ -f "$cf" ] || continue
+	KMI_GEN=$(sed -n 's/^KMI_GENERATION=\([0-9][0-9]*\).*/\1/p' "$cf" | head -n 1)
+	[ -n "$KMI_GEN" ] && break
+done
 KMI_GEN=${KMI_GEN:-7}
 BUILD_NUM=${BUILD_NUM:-${GITHUB_RUN_NUMBER:-1}}
 # Stock GKI style with KMI generation and dynamic CI build number
