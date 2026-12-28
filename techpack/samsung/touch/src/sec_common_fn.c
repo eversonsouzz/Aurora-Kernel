@@ -606,6 +606,10 @@ void sec_input_gesture_report(struct device *dev, int id, int x, int y)
 		input_sync(pdata->input_dev);
 		snprintf(buff, sizeof(buff), "SINGLE TAP");
 	} else if (id == SPONGE_EVENT_TYPE_AOD_DOUBLETAB) {
+		input_report_key(pdata->input_dev, KEY_WAKEUP, 1);
+		input_sync(pdata->input_dev);
+		input_report_key(pdata->input_dev, KEY_WAKEUP, 0);
+		input_sync(pdata->input_dev);
 		snprintf(buff, sizeof(buff), "AOD");
 		pdata->hw_param.all_aod_tap_count++;
 	} else if (id == SPONGE_EVENT_TYPE_FOD_PRESS) {
