@@ -598,19 +598,22 @@ static int cs35l41_otp_unpack(void *data)
 		cs35l41_dbg(cs35l41->dev, "i: %d reg: %d, shift: %d size: %d\n",
 			i, otp_map[i].reg, otp_map[i].shift, otp_map[i].size);
 		if (bit_offset + otp_map[i].size - 1 >= 32) {
-			otp_val = (otp_mem[array_offset] &
-					GENMASK(31, bit_offset)) >>
-					bit_offset;
-			otp_val |= (otp_mem[++array_offset] &
-					GENMASK(bit_offset +
-						otp_map[i].size - 33, 0)) <<
-					(32 - bit_offset);
+			if (otp_map[i].reg != 0) {
+				otp_val = (otp_mem[array_offset] &
+						GENMASK(31, bit_offset)) >>
+						bit_offset;
+				otp_val |= (otp_mem[array_offset + 1] &
+						GENMASK(bit_offset +
+							otp_map[i].size - 33, 0)) <<
+						(32 - bit_offset);
+			}
+			array_offset++;
 			bit_offset += otp_map[i].size - 32;
 		} else {
-
-			otp_val = (otp_mem[array_offset] &
-				GENMASK(bit_offset + otp_map[i].size - 1,
-					bit_offset)) >>	bit_offset;
+			if (otp_map[i].reg != 0)
+				otp_val = (otp_mem[array_offset] &
+					GENMASK(bit_offset + otp_map[i].size - 1,
+						bit_offset)) >> bit_offset;
 			bit_offset += otp_map[i].size;
 		}
 		bit_sum += otp_map[i].size;

@@ -1021,12 +1021,28 @@ static void msm_gpio_update_dual_edge_pos(struct msm_pinctrl *pctrl,
 		val, val2);
 }
 
+static bool msm_gpio_is_dirconn(struct msm_pinctrl *pctrl, unsigned long gpio)
+{
+	struct msm_dir_conn *dc;
+	int i;
+
+	for (i = pctrl->n_dir_conns; i > 0; i--) {
+		dc = &pctrl->soc->dir_conn[i];
+
+		if (dc->gpio == gpio)
+			return true;
+	}
+
+	return false;
+}
+
 static void msm_gpio_irq_mask(struct irq_data *d)
 {
 	struct gpio_chip *gc = irq_data_get_irq_chip_data(d);
 	struct msm_pinctrl *pctrl = gpiochip_get_data(gc);
 	const struct msm_pingroup *g;
 	unsigned long flags;
+	bool is_dirconn;
 	u32 val;
 
 	if (d->parent_data)
@@ -1036,6 +1052,7 @@ static void msm_gpio_irq_mask(struct irq_data *d)
 		return;
 
 	g = &pctrl->soc->groups[d->hwirq];
+	is_dirconn = msm_gpio_is_dirconn(pctrl, d->hwirq);
 
 	raw_spin_lock_irqsave(&pctrl->lock, flags);
 
@@ -1060,11 +1077,14 @@ static void msm_gpio_irq_mask(struct irq_data *d)
 	 * set the bit on unmask so the interrupt can't latch into the hardware
 	 * while it's masked.
 	 */
-	if (irqd_get_trigger_type(d) & IRQ_TYPE_LEVEL_MASK)
+	if (!is_dirconn && irqd_get_trigger_type(d) & IRQ_TYPE_LEVEL_MASK)
 		val &= ~BIT(g->intr_raw_status_bit);
 
 	val &= ~BIT(g->intr_enable_bit);
 	msm_writel_intr_cfg(val, pctrl, g);
+
+	if (is_dirconn)
+		msm_ack_intr_status(pctrl, g);
 
 	clear_bit(d->hwirq, pctrl->enabled_irqs);
 
@@ -1077,6 +1097,7 @@ static void msm_gpio_irq_unmask(struct irq_data *d)
 	struct msm_pinctrl *pctrl = gpiochip_get_data(gc);
 	const struct msm_pingroup *g;
 	unsigned long flags;
+	bool is_dirconn;
 	u32 val;
 
 	if (d->parent_data)
@@ -1086,15 +1107,30 @@ static void msm_gpio_irq_unmask(struct irq_data *d)
 		return;
 
 	g = &pctrl->soc->groups[d->hwirq];
+	is_dirconn = msm_gpio_is_dirconn(pctrl, d->hwirq);
 
 	raw_spin_lock_irqsave(&pctrl->lock, flags);
 
 	val = msm_readl_intr_cfg(pctrl, g);
+	/*
+	 * RAW_STATUS_EN must be enabled for both normal and
+	 * direct-connect GPIOs so the hardware can latch the IRQ.
+	 */
 	val |= BIT(g->intr_raw_status_bit);
-	val |= BIT(g->intr_enable_bit);
+
+	if (is_dirconn)
+		val &= ~BIT(g->intr_enable_bit);
+	else
+		val |= BIT(g->intr_enable_bit);
+
 	msm_writel_intr_cfg(val, pctrl, g);
 
-	set_bit(d->hwirq, pctrl->enabled_irqs);
+	if (is_dirconn) {
+		clear_bit(d->hwirq, pctrl->enabled_irqs);
+		msm_ack_intr_status(pctrl, g);
+	} else {
+		set_bit(d->hwirq, pctrl->enabled_irqs);
+	}
 
 	raw_spin_unlock_irqrestore(&pctrl->lock, flags);
 }
