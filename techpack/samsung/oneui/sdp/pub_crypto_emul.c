@@ -124,7 +124,7 @@ static int __do_dek_crypt(pub_crypto_request_t *req, char *ret) {
 	memcpy(nlmsg_data(nlh), nl_msg, nl_msg_size);
 
 	/*
-	 * a52sxq 6.12: no crypto daemon registered. The 5.4 code unicasts to portid 0, i.e. to this
+	 * a73xq 6.12: no crypto daemon registered. The 5.4 code unicasts to portid 0, i.e. to this
 	 * kernel socket itself, and then sits out the 3 s request timeout; fail at once instead
 	 * (same -1 to the caller).
 	 */
@@ -215,7 +215,7 @@ static int pub_crypto_recv_msg(struct sk_buff *skb, struct nlmsghdr *nlh)
 	u32 err = 0;
 	struct audit_status	*status_get = NULL;
 
-	/* a52sxq 6.12: the 5.4 code reads the payload without looking at its length */
+	/* a73xq 6.12: the 5.4 code reads the payload without looking at its length */
 	if (!nlmsg_ok(nlh, skb->len))
 		return 0;
 	data = NLMSG_DATA(nlh);

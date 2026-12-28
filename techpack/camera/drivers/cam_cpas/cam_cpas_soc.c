@@ -450,7 +450,7 @@ static int cam_cpas_parse_node_tree(struct cam_cpas *cpas_core,
 		}
 	}
 	/*
-	 * a52sxq: link parents only after every level is parsed. The 6.12
+	 * a73xq: link parents only after every level is parsed. The 6.12
 	 * board tree (fdtoverlay-merged) lists level0..level3, while 5.4
 	 * listed level3..level0, so the parent's tree_node[] was still NULL
 	 * and every AXI vote was dropped.

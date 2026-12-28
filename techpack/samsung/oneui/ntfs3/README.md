@@ -29,7 +29,7 @@ mount's uid=/fmask=; files from Windows/mkntfs follow the mount options (`-rwxrw
 creator is the FUSE daemon (MediaProvider); check on a phone that a file written there is readable after a reinsert
 and on another device.
 
-## vold side (strings of the port's vold, MonsterROM/out/target/a52sxq/work_dir/system/system/bin/vold)
+## vold side (strings of the port's vold, MonsterROM/out/target/a73xq/work_dir/system/system/bin/vold)
 `system/vold/fs/Ntfs.cpp`: "detected NTFS file system", reads `/proc/filesystems`, " using ntfs3" with
 `uid=%d,gid=%d,fmask=%o,dmask=%o,iocharset=utf8`, otherwise " using ntfs3g" -> `/system/bin/ntfs-3g`
 ("NTFS mount OK using mount.ntfs tool"); check = `/system/bin/ntfsfix`, format = `/system/bin/mkntfs`.

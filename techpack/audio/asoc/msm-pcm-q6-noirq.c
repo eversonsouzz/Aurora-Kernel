@@ -504,7 +504,7 @@ static int msm_pcm_mmap_fd(struct snd_pcm_substream *substream,
 		return -EINVAL;
 	}
 	/*
-	 * a52sxq: add write permission before the fd is visible to user space,
+	 * a73xq: add write permission before the fd is visible to user space,
 	 * and give the fd its own reference. The donor did fget() after
 	 * dma_buf_fd() and never dropped it, so the buffer was never freed.
 	 */

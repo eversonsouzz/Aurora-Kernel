@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * /sys/class/sec for the Samsung board drivers of the Galaxy A52s 5G on kernel 6.12.
+ * /sys/class/sec for the Samsung board drivers of the Galaxy A73 5G on kernel 6.12.
  *
  * Same three functions and the same sec_device_create() macro as the phone's 5.4 kernel
  * (include/linux/samsung/sec_class.h, drivers/samsung/sec_class.c), so Samsung drivers that

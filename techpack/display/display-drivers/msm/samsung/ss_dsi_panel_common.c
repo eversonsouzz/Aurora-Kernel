@@ -1699,77 +1699,77 @@ done:
 
 #if IS_ENABLED(CONFIG_DEV_RIL_BRIDGE)
 /*
- * a52sxq 6.12: dynamic MIPI clock (5.4: CONFIG_DEV_RIL_BRIDGE=y, everything built in).
+ * a73xq 6.12: dynamic MIPI clock (5.4: CONFIG_DEV_RIL_BRIDGE=y, everything built in).
  * libsec-ril writes the serving RAT/band/ARFCN to /dev/drb (dev_ril_bridge.ko); the panel then
  * moves the DSI clock (samsung,dynamic_mipi_clk_timing_table: 1108 / 1124 / 1125 MHz) and
  * re-sends FFC. Only One UI has that RIL; on LineageOS / IchthysOS nothing ever writes /dev/drb.
  *
- * msm_drm a52_dyn_mipi=
+ * msm_drm a73_dyn_mipi=
  *   0  off: as every build before this change (flag not parsed, no listener)
  *   1  auto (default): tables parsed, listener bound; is_support stays false, so no FFC at panel
  *      on and no clock restore, until the first band report that is found in the table
  *   2  as 5.4: is_support from boot (FFC for clock index 0 at every panel on)
  * 1 and 2 are read once, when the panel DT is parsed. Writing 0 later
- * (/sys/module/msm_drm/parameters/a52_dyn_mipi) makes the listener ignore every further band
+ * (/sys/module/msm_drm/parameters/a73_dyn_mipi) makes the listener ignore every further band
  * report: the clock stays where it is (stop switch, no reboot needed).
  *
  * dev_ril_bridge.ko is loaded after msm_drm (modem stage). To remain 100% compatible with
  * strict KMI GKI images (CONFIG_TRIM_UNUSED_KSYMS=y, where __symbol_get/__symbol_put are not
- * in abi.stg), msm_drm exports ss_a52_drb_set_registrar() and dev_ril_bridge pushes its
+ * in abi.stg), msm_drm exports ss_a73_drb_set_registrar() and dev_ril_bridge pushes its
  * registrar callback when it initializes.
  */
-static int a52_dyn_mipi = 1;
-module_param(a52_dyn_mipi, int, 0644);
-MODULE_PARM_DESC(a52_dyn_mipi, "dynamic MIPI clock from RIL band info: 0 off, 1 armed by the first band report (default), 2 as 5.4");
-static bool a52_dyn_mipi_dt_ok;
+static int a73_dyn_mipi = 1;
+module_param(a73_dyn_mipi, int, 0644);
+MODULE_PARM_DESC(a73_dyn_mipi, "dynamic MIPI clock from RIL band info: 0 off, 1 armed by the first band report (default), 2 as 5.4");
+static bool a73_dyn_mipi_dt_ok;
 
-static DEFINE_MUTEX(a52_drb_lock);
-static int (*a52_drb_reg_fn)(struct notifier_block *nb);
-static struct notifier_block *a52_drb_nb;
-static bool a52_drb_bound;
+static DEFINE_MUTEX(a73_drb_lock);
+static int (*a73_drb_reg_fn)(struct notifier_block *nb);
+static struct notifier_block *a73_drb_nb;
+static bool a73_drb_bound;
 
-void ss_a52_drb_set_registrar(int (*reg)(struct notifier_block *nb))
+void ss_a73_drb_set_registrar(int (*reg)(struct notifier_block *nb))
 {
 	struct notifier_block *nb = NULL;
 
-	mutex_lock(&a52_drb_lock);
-	a52_drb_reg_fn = reg;
-	if (!a52_drb_bound && a52_drb_reg_fn && a52_drb_nb) {
-		a52_drb_bound = true;
-		nb = a52_drb_nb;
+	mutex_lock(&a73_drb_lock);
+	a73_drb_reg_fn = reg;
+	if (!a73_drb_bound && a73_drb_reg_fn && a73_drb_nb) {
+		a73_drb_bound = true;
+		nb = a73_drb_nb;
 	}
-	mutex_unlock(&a52_drb_lock);
+	mutex_unlock(&a73_drb_lock);
 
 	if (nb && reg) {
 		reg(nb);
-		pr_info("a52sxq display: RF band listener bound to dev_ril_bridge (a52_dyn_mipi=%d)\n",
-			a52_dyn_mipi);
+		pr_info("a73xq display: RF band listener bound to dev_ril_bridge (a73_dyn_mipi=%d)\n",
+			a73_dyn_mipi);
 	}
 }
-EXPORT_SYMBOL_GPL(ss_a52_drb_set_registrar);
+EXPORT_SYMBOL_GPL(ss_a73_drb_set_registrar);
 
-static void ss_a52_drb_bind_start(struct samsung_display_driver_data *vdd)
+static void ss_a73_drb_bind_start(struct samsung_display_driver_data *vdd)
 {
 	int (*reg)(struct notifier_block *nb) = NULL;
 	struct notifier_block *nb = NULL;
 
-	mutex_lock(&a52_drb_lock);
-	if (a52_drb_nb) {	/* one panel, one listener */
-		mutex_unlock(&a52_drb_lock);
+	mutex_lock(&a73_drb_lock);
+	if (a73_drb_nb) {	/* one panel, one listener */
+		mutex_unlock(&a73_drb_lock);
 		return;
 	}
-	a52_drb_nb = &vdd->dyn_mipi_clk.notifier;
-	if (!a52_drb_bound && a52_drb_reg_fn) {
-		a52_drb_bound = true;
-		reg = a52_drb_reg_fn;
-		nb = a52_drb_nb;
+	a73_drb_nb = &vdd->dyn_mipi_clk.notifier;
+	if (!a73_drb_bound && a73_drb_reg_fn) {
+		a73_drb_bound = true;
+		reg = a73_drb_reg_fn;
+		nb = a73_drb_nb;
 	}
-	mutex_unlock(&a52_drb_lock);
+	mutex_unlock(&a73_drb_lock);
 
 	if (reg && nb) {
 		reg(nb);
-		pr_info("a52sxq display: RF band listener bound to dev_ril_bridge (a52_dyn_mipi=%d)\n",
-			a52_dyn_mipi);
+		pr_info("a73xq display: RF band listener bound to dev_ril_bridge (a73_dyn_mipi=%d)\n",
+			a73_dyn_mipi);
 	}
 }
 #endif
@@ -1873,10 +1873,10 @@ int ss_rf_info_notify_callback(struct notifier_block *nb,
 	struct rf_info rf_info_backup;
 	msg = (struct dev_ril_bridge_msg *)data;
 #endif
-	bool a52_armed_now = false;
+	bool a73_armed_now = false;
 
 #if IS_ENABLED(CONFIG_DEV_RIL_BRIDGE)
-	if (!READ_ONCE(a52_dyn_mipi))	/* a52sxq: stop switch */
+	if (!READ_ONCE(a73_dyn_mipi))	/* a73xq: stop switch */
 		return NOTIFY_DONE;
 #endif
 	LCD_INFO(vdd, "RIL noti: ndx: %d, size: %lu, dev_id: %d, len: %d\n",
@@ -1892,10 +1892,10 @@ int ss_rf_info_notify_callback(struct notifier_block *nb,
 		memcpy(&dyn_mipi_clk->rf_info, msg->data, sizeof(struct rf_info));
 
 #if IS_ENABLED(CONFIG_DEV_RIL_BRIDGE)
-		/* a52sxq auto mode: the first band report arms the feature (see a52_dyn_mipi) */
-		if (!dyn_mipi_clk->is_support && a52_dyn_mipi_dt_ok) {
+		/* a73xq auto mode: the first band report arms the feature (see a73_dyn_mipi) */
+		if (!dyn_mipi_clk->is_support && a73_dyn_mipi_dt_ok) {
 			dyn_mipi_clk->is_support = true;
-			a52_armed_now = true;
+			a73_armed_now = true;
 		}
 #endif
 		/* check & update*/
@@ -1904,10 +1904,10 @@ int ss_rf_info_notify_callback(struct notifier_block *nb,
 			/* restore origin data */
 			memcpy(&dyn_mipi_clk->rf_info, &rf_info_backup, sizeof(struct rf_info));
 			ret = NOTIFY_BAD;
-			if (a52_armed_now)	/* band not in the table: stay inert */
+			if (a73_armed_now)	/* band not in the table: stay inert */
 				dyn_mipi_clk->is_support = false;
-		} else if (a52_armed_now) {
-			LCD_INFO(vdd, "a52sxq: dynamic MIPI clock armed by the first RIL band report\n");
+		} else if (a73_armed_now) {
+			LCD_INFO(vdd, "a73xq: dynamic MIPI clock armed by the first RIL band report\n");
 		}
 
 		if (vdd->dyn_mipi_clk.osc_support && vdd->panel_func.update_osc)
@@ -4249,7 +4249,7 @@ int ss_panel_off_post(struct samsung_display_driver_data *vdd)
 
 	if (vdd->finger_mask)
 		vdd->finger_mask = false;
-	/* a52sxq: no stale mask_brightness request across panel off */
+	/* a73xq: no stale mask_brightness request across panel off */
 	WRITE_ONCE(vdd->ichthys_sysfs_mask_req, 0);
 
 	/* To prevent panel off without finger off */
@@ -6493,7 +6493,7 @@ void ss_panel_parse_dt(struct samsung_display_driver_data *vdd)
 
 
 	/* Set lux value for mdnie HBM */
-	/* a52sxq: parser kept from the 5.4 framework (S23 dropped it; the member is still used) */
+	/* a73xq: parser kept from the 5.4 framework (S23 dropped it; the member is still used) */
 	data_32 = of_get_property(np, "samsung,elvss_interpolation_temperature", NULL);
 	if (data_32)
 		vdd->br_info.common_br.elvss_interpolation_temperature = (int)(be32_to_cpup(data_32));
@@ -6609,10 +6609,10 @@ void ss_panel_parse_dt(struct samsung_display_driver_data *vdd)
 
 #if IS_ENABLED(CONFIG_DEV_RIL_BRIDGE)
 	/* Dynamic MIPI Clock */
-	vdd->dyn_mipi_clk.is_support = a52_dyn_mipi > 0 &&
+	vdd->dyn_mipi_clk.is_support = a73_dyn_mipi > 0 &&
 		of_property_read_bool(np, "samsung,support_dynamic_mipi_clk");
-	LCD_INFO(vdd, "vdd->dyn_mipi_clk.is_support = %d (a52_dyn_mipi=%d)\n",
-		vdd->dyn_mipi_clk.is_support, a52_dyn_mipi);
+	LCD_INFO(vdd, "vdd->dyn_mipi_clk.is_support = %d (a73_dyn_mipi=%d)\n",
+		vdd->dyn_mipi_clk.is_support, a73_dyn_mipi);
 
 	if (vdd->dyn_mipi_clk.is_support) {
 		vdd->dyn_mipi_clk.osc_support = of_property_read_bool(np, "samsung,support_dynamic_mipi_clk_osc");
@@ -6627,8 +6627,8 @@ void ss_panel_parse_dt(struct samsung_display_driver_data *vdd)
 
 		vdd->dyn_mipi_clk.notifier.priority = 0;
 		vdd->dyn_mipi_clk.notifier.notifier_call = ss_rf_info_notify_callback;
-		/* a52sxq 6.12: no direct call (dev_ril_bridge.ko loads later): late soft binding */
-		ss_a52_drb_bind_start(vdd);
+		/* a73xq 6.12: no direct call (dev_ril_bridge.ko loads later): late soft binding */
+		ss_a73_drb_bind_start(vdd);
 
 		if (of_property_read_bool(np, "samsung,dynamic_mipi_clk_force_dft")) {
 			vdd->dyn_mipi_clk.requested_clk_idx = 0;
@@ -6638,10 +6638,10 @@ void ss_panel_parse_dt(struct samsung_display_driver_data *vdd)
 					vdd->dyn_mipi_clk.requested_clk_rate);
 		}
 
-		if (a52_dyn_mipi == 1) {
+		if (a73_dyn_mipi == 1) {
 			/* auto: tables parsed and listener bound, but nothing on the panel side
 			 * changes until the modem reports a band that is in the table */
-			a52_dyn_mipi_dt_ok = true;
+			a73_dyn_mipi_dt_ok = true;
 			vdd->dyn_mipi_clk.is_support = false;
 			vdd->dyn_mipi_clk.requested_clk_idx = 0;
 			vdd->dyn_mipi_clk.requested_clk_rate = 0;
@@ -9971,7 +9971,7 @@ int samsung_panel_initialize(char *panel_string, unsigned int ndx)
 	else if (!strncmp(panel_string, "ss_dsi_panel_PBA_BOOTING_FHD_DSI1", strlen(panel_string)))
 		vdd->panel_func.samsung_panel_init = PBA_BOOTING_FHD_DSI1_init;
 #endif
-#if IS_ENABLED(CONFIG_PANEL_S6E3FC3_AMS646YD01_LO_FHD) /* a52sxq, panel directory from the 5.4 tree */
+#if IS_ENABLED(CONFIG_PANEL_S6E3FC3_AMS646YD01_LO_FHD) /* a73xq, panel directory from the 5.4 tree */
 	else if (!strncmp(panel_string, "ss_dsi_panel_S6E3FC3_AMS646YD01_LO_FHD", strlen(panel_string)))
 		vdd->panel_func.samsung_panel_init = S6E3FC3_AMS646YD01_LO_FHD_init;
 #endif

@@ -3412,7 +3412,7 @@ static int spi_geni_probe(struct platform_device *pdev)
 	geni_mas = spi_controller_get_devdata(spi);
 	geni_mas->dev = dev;
 	geni_mas->spi_rsc.dev = dev;
-	geni_mas->wrapper_dev = geni_se_common_wrapper_dev(dev);	/* a52sxq: phandle or parent */
+	geni_mas->wrapper_dev = geni_se_common_wrapper_dev(dev);	/* a73xq: phandle or parent */
 	geni_mas->spi_rsc.wrapper = geni_mas->wrapper_dev ? dev_get_drvdata(geni_mas->wrapper_dev) : NULL;
 	spi->dev.of_node = pdev->dev.of_node;
 

@@ -132,7 +132,7 @@ SND_SOC_DAILINK_DEFS(multimedia9,
 	DAILINK_COMP_ARRAY(COMP_CODEC("snd-soc-dummy", "snd-soc-dummy-dai")),
 	DAILINK_COMP_ARRAY(COMP_PLATFORM("msm-pcm-dsp.0")));
 
-/* a52sxq: Samsung CONFIG_SEC_SND_PRIMARY, PCM instead of Compress4 */
+/* a73xq: Samsung CONFIG_SEC_SND_PRIMARY, PCM instead of Compress4 */
 SND_SOC_DAILINK_DEFS(multimedia11,
 	DAILINK_COMP_ARRAY(COMP_CPU("MultiMedia11")),
 	DAILINK_COMP_ARRAY(COMP_CODEC("snd-soc-dummy", "snd-soc-dummy-dai")),
@@ -992,7 +992,7 @@ SND_SOC_DAILINK_DEFS(quat_mi2s_tx,
 	DAILINK_COMP_ARRAY(COMP_PLATFORM("msm-pcm-routing")));
 
 #if IS_ENABLED(CONFIG_SND_SOC_TAS256x)
-/* Samsung A52s: TI TAS256x smart amps on QUIN MI2S; i2c bus 18 (alias i2c18), 0x4c */
+/* Samsung A73: TI TAS256x smart amps on QUIN MI2S; i2c bus 18 (alias i2c18), 0x4c */
 SND_SOC_DAILINK_DEFS(quin_mi2s_rx,
 	DAILINK_COMP_ARRAY(COMP_CPU("msm-dai-q6-mi2s.8")),
 	DAILINK_COMP_ARRAY(COMP_CODEC("tas256x.18-004c", "tas256x ASI1")),

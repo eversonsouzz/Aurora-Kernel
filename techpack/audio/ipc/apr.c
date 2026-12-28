@@ -1281,7 +1281,7 @@ static int apr_probe(struct platform_device *pdev)
 	}
 
 	/*
-	 * a52sxq: finish all local setup before joining the notifier chain.
+	 * a73xq: finish all local setup before joining the notifier chain.
 	 * With the vendor_boot hold the ADSP is already up when apr probes, so
 	 * the UP callback (apr_adsp_up: snd_event_notify, cancel_work_sync on
 	 * apr_cb_work, child devices that open TAL channels) arrives at once.

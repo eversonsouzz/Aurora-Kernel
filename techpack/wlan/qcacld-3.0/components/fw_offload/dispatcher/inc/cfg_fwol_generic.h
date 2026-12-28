@@ -814,7 +814,7 @@
  */
 
 /*
- * a52sxq (2026-11-24, WIFI-09 Wi-Fi drops after a WLAN suspend timeout): the ROM's 5.4 qcacld (2.0.8.33B)
+ * a73xq (2026-11-24, WIFI-09 Wi-Fi drops after a WLAN suspend timeout): the ROM's 5.4 qcacld (2.0.8.33B)
  * has default 2 here ("max power saving") and the phone's WCNSS_qcom_cfg.ini does not set g_enable_ilp,
  * so this build sent WMI_PDEV_PARAM_PCIE_HW_ILP = 1 to a firmware that was only ever run with 2.
  * ILP is the idle low-power block of the WPSS <-> WCN6750 PCIe link, i.e. the link the host votes on
@@ -881,7 +881,7 @@
 /*
  * <ini>
  * g_enable_pci_gen - To enable pci gen switch
- * @Default: 0 (a52sxq; upstream 1)
+ * @Default: 0 (a73xq; upstream 1)
  *
  * Related: None
  *
@@ -893,7 +893,7 @@
  */
 
 /*
- * a52sxq (2026-11-24, WIFI-09): default 0 as in the ROM's 5.4 qcacld (upstream 2.0.9: 1; not set in the
+ * a73xq (2026-11-24, WIFI-09): default 0 as in the ROM's 5.4 qcacld (upstream 2.0.9: 1; not set in the
  * phone's ini). With 1 the host sets WMI_RSRC_CFG_FLAG_PCIE_GEN_SWITCH_CAPABLITY in the init resource
  * config, which allows the WPSS firmware to switch the speed of its PCIe link to the WCN6750
  * ("wal_spm_pcie_gen_switch", "pcie_bw_request: Gen switch ..." in the phone's wpss image). A speed

@@ -257,7 +257,7 @@ static DEFINE_PER_CPU(struct cpu_stats *, sampling_stats);
 static DEFINE_MUTEX(memlat_lock);
 
 /*
- * a52sxq: sampling only runs from the timekeeping CPU's tick (android_vh_jiffies_update), so
+ * a73xq: sampling only runs from the timekeeping CPU's tick (android_vh_jiffies_update), so
  * with NOHZ idle the vote computed from the last busy window was held through the idle period
  * that followed. While a mon votes above what an idle window gives, an extra one-shot sample
  * is kept pending idle_decay_ms after the last one (re-armed by every sample, so it never fires
@@ -268,7 +268,7 @@ module_param(idle_decay_ms, uint, 0644);
 MODULE_PARM_DESC(idle_decay_ms, "re-sample this long after the last sample while a vote is above its idle level (0 = off)");
 
 /*
- * a52sxq: at most this many decay samples in a row after a regular (tick-driven) sample. A
+ * a73xq: at most this many decay samples in a row after a regular (tick-driven) sample. A
  * window whose only CPU cycles are the decay sample's own work still counts as "ran" and votes
  * table row 0 (above the idle level), which re-armed the timer without bound (32-48 ms
  * wakeups through quiet awake periods). 0 = unbounded (the first version of the idle decay).
@@ -278,7 +278,7 @@ module_param(idle_decay_samples, uint, 0644);
 MODULE_PARM_DESC(idle_decay_samples, "max consecutive idle-decay samples after a regular sample (0 = unbounded)");
 
 /*
- * a52sxq: a mon whose CPUs ran no cycles in the window votes its min_freq, as the 5.4
+ * a73xq: a mon whose CPUs ran no cycles in the window votes its min_freq, as the 5.4
  * governor_memlat did (max_freq 0 -> devfreq min), instead of the first table row. Windows
  * with any CPU activity are unchanged. false = Qualcomm behaviour.
  */
@@ -901,7 +901,7 @@ out:
 	return mem_khz;
 }
 
-/* a52sxq: what @mon votes for a window in which none of its CPUs ran */
+/* a73xq: what @mon votes for a window in which none of its CPUs ran */
 static u32 memlat_mon_idle_freq(struct memlat_mon *mon)
 {
 	u32 freq = idle_min_vote ? 0 : cpufreq_to_memfreq(mon, 0);
@@ -1166,7 +1166,7 @@ static void update_memlat_fp_vote(int cpu, u32 *fp_freqs)
 }
 
 /*
- * a52sxq: called at the end of every sampling update. Keep one extra sample pending while any
+ * a73xq: called at the end of every sampling update. Keep one extra sample pending while any
  * sampling mon votes above its idle level; once every vote is at its idle level nothing is
  * armed, so a fully idle system gets no wakeups from here. The pending sample is pushed back
  * by every regular sample (8 ms apart while CPUs tick), so it only fires after idle_decay_ms
@@ -1293,7 +1293,7 @@ static enum hrtimer_restart memlat_hrtimer_handler(struct hrtimer *timer)
 }
 
 /*
- * a52sxq: no sample for idle_decay_ms while a vote is above its idle level, i.e. no CPU ticked
+ * a73xq: no sample for idle_decay_ms while a vote is above its idle level, i.e. no CPU ticked
  * since: take one sample now on this CPU through the regular timer (so samples stay
  * serialised). Idle CPUs are accounted from their idle-entry counters (memlat_pmu_idle_cb).
  */

@@ -14,7 +14,7 @@ enum {
 	SLV_BOLERO_EVT_RX_PA_GAIN_UPDATE,
 	SLV_BOLERO_EVT_HPHL_HD2_ENABLE, /* to enable hd2 config for hphl */
 	SLV_BOLERO_EVT_HPHR_HD2_ENABLE, /* to enable hd2 config for hphr */
-	SEC_WCD_BOLERO_EVT_IMPED_TRUE = 100,	/* a52sxq: Samsung imped offset (5.4) */
+	SEC_WCD_BOLERO_EVT_IMPED_TRUE = 100,	/* a73xq: Samsung imped offset (5.4) */
 };
 
 /* from bolero to SLV events */

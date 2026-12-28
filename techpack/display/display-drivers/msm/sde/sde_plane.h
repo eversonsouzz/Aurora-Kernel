@@ -377,7 +377,7 @@ bool sde_plane_is_sec_ui_allowed(struct drm_plane *plane);
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 /**
- * sde_plane_is_fod_layer - a52sxq/LineageOS: the plane carries the UDFPS
+ * sde_plane_is_fod_layer - a73xq/LineageOS: the plane carries the UDFPS
  *	(fingerprint-on-display) layer, i.e. its zpos had FOD_PRESSED_LAYER_ZORDER
  * @drm_state: Pointer to drm plane state
  * Returns: non-zero for the FOD layer

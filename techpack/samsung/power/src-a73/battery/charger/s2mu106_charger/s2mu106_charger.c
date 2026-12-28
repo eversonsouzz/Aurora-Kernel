@@ -18,7 +18,7 @@
  * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
  */
 #include "s2mu106_charger.h"
-#include "a52_lpm_bootargs.h"
+#include "a73_lpm_bootargs.h"
 #if IS_ENABLED(CONFIG_MUIC_S2MU106)
 #include <linux/muic/slsi/s2mu106/s2mu106-muic.h>
 #endif
@@ -2557,7 +2557,7 @@ static int s2mu106_charger_probe(struct platform_device *pdev)
 	int ret = 0;
 
 	pr_info("%s:[BATT] S2MU106 Charger driver probe\n", __func__);
-	if (!lpcharge && a52_bootargs_lpm())
+	if (!lpcharge && a73_bootargs_lpm())
 		lpcharge = 1;
 	charger = kzalloc(sizeof(*charger), GFP_KERNEL);
 	if (!charger)

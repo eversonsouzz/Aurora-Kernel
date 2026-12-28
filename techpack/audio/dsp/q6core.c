@@ -97,9 +97,9 @@ static struct q6core_str q6core_lcl;
 /* Global payload used for AVCS_CMD_RSP_MODULES command */
 static struct avcs_load_unload_modules_payload *rsp_payload;
 /*
- * a52sxq: rsp_payload is filled by the APR callback and freed by the waiter after its 1 s timeout;
+ * a73xq: rsp_payload is filled by the APR callback and freed by the waiter after its 1 s timeout;
  * a late response could memcpy into freed memory. Both sides now hold this lock. (The load path was
- * unreachable before a52-avcs-load-avs-state-5.4: every load failed with -ENODEV.)
+ * unreachable before a73-avcs-load-avs-state-5.4: every load failed with -ENODEV.)
  */
 static DEFINE_SPINLOCK(rsp_payload_lock);
 
@@ -1073,7 +1073,7 @@ int32_t q6core_avcs_load_unload_modules(struct avcs_load_unload_modules_payload
 				__func__);
 	}
 	/*
-	 * a52sxq: 5.4 only warned here and loaded anyway. This phone's ADSP image never reports
+	 * a73xq: 5.4 only warned here and loaded anyway. This phone's ADSP image never reports
 	 * ADSP_MODULES_READY_AVS_STATE, so the r70 check below refused every AVCS module load
 	 * (A2DP offload: "encoder load for port 0x400e failed -19" after the 800 ms wait).
 	 * Only an ADSP that is not up at all stops the load now.

@@ -497,8 +497,8 @@ struct rx_macro_priv {
 
 static struct snd_soc_dai_driver rx_macro_dai[];
 static const DECLARE_TLV_DB_SCALE(digital_gain, 0, 1, 0);
-/* a52sxq: Samsung headphone-impedance gain offset, see a52_hph_vol_put() */
-static int a52_wcd_impedance_offset;
+/* a73xq: Samsung headphone-impedance gain offset, see a73_hph_vol_put() */
+static int a73_wcd_impedance_offset;
 
 static const char * const rx_int_mix_mux_text[] = {
 	"ZERO", "RX0", "RX1", "RX2", "RX3", "RX4", "RX5"
@@ -1621,9 +1621,9 @@ static int rx_macro_event_handler(struct snd_soc_component *component,
 				BOLERO_CDC_RX_RX1_RX_PATH_CFG0, 0x04, data);
 		break;
 	case SEC_BOLERO_MACRO_EVT_IMPED_TRUE:
-		a52_wcd_impedance_offset = (int)data;
+		a73_wcd_impedance_offset = (int)data;
 		pr_info("%s: selected impedance offset = %d\n", __func__,
-			a52_wcd_impedance_offset);
+			a73_wcd_impedance_offset);
 		break;
 	}
 done:
@@ -3018,7 +3018,7 @@ static int rx_macro_iir_filter_info(struct snd_kcontrol *kcontrol,
 			(struct rx_macro_iir_filter_ctl *)kcontrol->private_value;
 	struct soc_bytes_ext *params = &ctl->bytes_ext;
 
-	/* a52sxq (5.4 parity, 5.4 rx-macro.c:3328 SOC_SINGLE_MULTI_EXT(..., 255, 0, 5, ...)): the HAL's
+	/* a73xq (5.4 parity, 5.4 rx-macro.c:3328 SOC_SINGLE_MULTI_EXT(..., 255, 0, 5, ...)): the HAL's
 	 * mixer_paths.xml writes the five coefficients as integers (<ctl name="IIR0 Band1" id="0"
 	 * value="268435456"/>). As a BYTES control each value was cut to its low byte: all-zero
 	 * coefficients instead of unity gain, i.e. a muted sidetone filter.
@@ -3205,25 +3205,25 @@ static int rx_macro_set_iir_gain(struct snd_soc_dapm_widget *w,
 }
 
 /*
- * a52sxq: Samsung's headphone-impedance gain offset (5.4 CONFIG_SND_SOC_IMPED_SENSING,
+ * a73xq: Samsung's headphone-impedance gain offset (5.4 CONFIG_SND_SOC_IMPED_SENSING,
  * wcd_impedance_vol_get/put): the HPH digital volume the HAL writes gets the offset of the
  * impedance table row the MBHC measured (event SEC_BOLERO_MACRO_EVT_IMPED_TRUE) added. Same
  * register result as 5.4 for every value 5.4 writes correctly; the S8 sign is handled properly here.
  */
-static int a52_hph_vol_get(struct snd_kcontrol *kcontrol,
+static int a73_hph_vol_get(struct snd_kcontrol *kcontrol,
 			   struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
 	struct soc_mixer_control *mc = (struct soc_mixer_control *)kcontrol->private_value;
 	int db = (s8)(snd_soc_component_read(component, mc->reg) & 0xff);
 
-	db -= a52_wcd_impedance_offset;
+	db -= a73_wcd_impedance_offset;
 	db = clamp(db, mc->min, mc->max);
 	ucontrol->value.integer.value[0] = db - mc->min;
 	return 0;
 }
 
-static int a52_hph_vol_put(struct snd_kcontrol *kcontrol,
+static int a73_hph_vol_put(struct snd_kcontrol *kcontrol,
 			   struct snd_ctl_elem_value *ucontrol)
 {
 	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
@@ -3233,17 +3233,17 @@ static int a52_hph_vol_put(struct snd_kcontrol *kcontrol,
 
 	if (idx < 0 || idx > mc->max - mc->min)
 		return -EINVAL;
-	db = clamp((int)idx + mc->min + a52_wcd_impedance_offset, mc->min, mc->max);
+	db = clamp((int)idx + mc->min + a73_wcd_impedance_offset, mc->min, mc->max);
 	pr_debug("%s: %s index %ld offset %d -> %d dB\n", __func__, kcontrol->id.name,
-		 idx, a52_wcd_impedance_offset, db);
+		 idx, a73_wcd_impedance_offset, db);
 	return snd_soc_component_update_bits(component, mc->reg, 0xff, (u8)(s8)db);
 }
 
-#define A52_HPH_DIGITAL_VOLUME(xname, xreg) \
+#define A73_HPH_DIGITAL_VOLUME(xname, xreg) \
 {	.iface = SNDRV_CTL_ELEM_IFACE_MIXER, .name = (xname), \
 	.access = SNDRV_CTL_ELEM_ACCESS_TLV_READ | SNDRV_CTL_ELEM_ACCESS_READWRITE, \
 	.tlv.p = digital_gain, .info = snd_soc_info_volsw, \
-	.get = a52_hph_vol_get, .put = a52_hph_vol_put, \
+	.get = a73_hph_vol_get, .put = a73_hph_vol_put, \
 	.private_value = (unsigned long)&(struct soc_mixer_control) \
 	{.reg = xreg, .rreg = xreg, .min = -84, .max = 40, .sign_bit = 7,} }
 
@@ -3255,13 +3255,13 @@ static const struct snd_kcontrol_new rx_macro_snd_controls[] = {
 			  BOLERO_CDC_RX_RX1_RX_VOL_CTL,
 			  -84, 40, digital_gain),
 	/*
-	 * a52sxq: Samsung 5.4 names (CONFIG_SND_SOC_IMPED_SENSING) used by the HAL's
-	 * mixer_paths.xml. a52sxq: like 5.4 they add Samsung's headphone-impedance gain offset
-	 * (a52_hph_vol_get/put; offset from the MBHC impedance measurement).
+	 * a73xq: Samsung 5.4 names (CONFIG_SND_SOC_IMPED_SENSING) used by the HAL's
+	 * mixer_paths.xml. a73xq: like 5.4 they add Samsung's headphone-impedance gain offset
+	 * (a73_hph_vol_get/put; offset from the MBHC impedance measurement).
 	 */
-	A52_HPH_DIGITAL_VOLUME("RX_RX0 HPH Digital Volume",
+	A73_HPH_DIGITAL_VOLUME("RX_RX0 HPH Digital Volume",
 			       BOLERO_CDC_RX_RX0_RX_VOL_CTL),
-	A52_HPH_DIGITAL_VOLUME("RX_RX1 HPH Digital Volume",
+	A73_HPH_DIGITAL_VOLUME("RX_RX1 HPH Digital Volume",
 			       BOLERO_CDC_RX_RX1_RX_VOL_CTL),
 	SOC_SINGLE_S8_TLV("RX_RX2 Digital Volume",
 			  BOLERO_CDC_RX_RX2_RX_VOL_CTL,
@@ -4278,7 +4278,7 @@ static int rx_macro_probe(struct platform_device *pdev)
 		return -EPROBE_DEFER;
 	}
 
-	/* a52sxq: on 6.12 the board DT lists bolero-clk-rsc-mngr last, so do
+	/* a73xq: on 6.12 the board DT lists bolero-clk-rsc-mngr last, so do
 	 * not rely on child order: the SoundWire master needs its clocks. */
 	if (!bolero_get_rsc_clk_device_ptr(pdev->dev.parent)) {
 		dev_dbg(&pdev->dev,

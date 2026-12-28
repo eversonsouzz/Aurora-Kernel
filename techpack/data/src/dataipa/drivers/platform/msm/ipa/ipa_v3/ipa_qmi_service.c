@@ -715,7 +715,7 @@ static int ipa3_qmi_init_modem_send_sync_msg(void)
 	}
 
 	/*
-	 * a52sxq: only advertise the FnR region to the modem when the whole
+	 * a73xq: only advertise the FnR region to the modem when the whole
 	 * Q6 range fits in it (5.4 never sent this TLV).
 	 */
 	req.hw_fiter_stats_info_valid =

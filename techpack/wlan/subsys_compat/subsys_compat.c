@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * a52sxq: the 5.4 subsystem-restart (PIL) userspace face on top of 6.12
+ * a73xq: the 5.4 subsystem-restart (PIL) userspace face on top of 6.12
  * remoteproc, for the closed 5.4-era vendor daemons.
  *
  * Idea after donors/redwood-6.12/modules/subsys_compat; re-implemented for
- * the A52s with the 5.4 semantics of msm_subsystem_restart.c:
+ * the A73 with the 5.4 semantics of msm_subsystem_restart.c:
  *
  *  /sys/bus/msm_subsys/devices/subsysN/{name,state,crash_count,
  *      restart_level,firmware_name,system_debug}
@@ -602,5 +602,5 @@ static void __exit subsys_compat_exit(void)
 
 module_init(subsys_compat_init);
 module_exit(subsys_compat_exit);
-MODULE_DESCRIPTION("a52sxq: 5.4 subsystem-restart userspace interface on top of remoteproc");
+MODULE_DESCRIPTION("a73xq: 5.4 subsystem-restart userspace interface on top of remoteproc");
 MODULE_LICENSE("GPL");

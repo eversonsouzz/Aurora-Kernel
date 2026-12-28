@@ -1,6 +1,6 @@
-/* a52sxq 6.12 port shims for Samsung's 5.4 adsp_factory sources (force-included by Kbuild). */
-#ifndef A52_ADSP_FACTORY_COMPAT612_H
-#define A52_ADSP_FACTORY_COMPAT612_H
+/* a73xq 6.12 port shims for Samsung's 5.4 adsp_factory sources (force-included by Kbuild). */
+#ifndef A73_ADSP_FACTORY_COMPAT612_H
+#define A73_ADSP_FACTORY_COMPAT612_H
 #include <linux/cred.h>
 #include <linux/fcntl.h>
 #include <linux/fs.h>
@@ -86,19 +86,19 @@ static inline ssize_t a73_kmi_vfs_write(struct file *file, const void *buf, size
 #define strlcpy(d, s, n) strscpy(d, s, n)
 #endif
 /*
- * One module instead of built-in objects: every file's initcall becomes a52_init_<file>() /
- * a52_exit_<file>(), called by main.c in the 5.4 link order (Kbuild passes -DA52_OBJ=<file>).
+ * One module instead of built-in objects: every file's initcall becomes a73_init_<file>() /
+ * a73_exit_<file>(), called by main.c in the 5.4 link order (Kbuild passes -DA73_OBJ=<file>).
  */
 #include <linux/module.h>
 #include <linux/init.h>
-#ifdef A52_OBJ
-#define A52_CAT_(a, b) a##b
-#define A52_CAT(a, b) A52_CAT_(a, b)
+#ifdef A73_OBJ
+#define A73_CAT_(a, b) a##b
+#define A73_CAT(a, b) A73_CAT_(a, b)
 #undef module_init
 #undef module_exit
 #undef subsys_initcall
-#define module_init(fn) int __init A52_CAT(a52_init_, A52_OBJ)(void) { return fn(); }
-#define module_exit(fn) void __exit A52_CAT(a52_exit_, A52_OBJ)(void) { fn(); }
+#define module_init(fn) int __init A73_CAT(a73_init_, A73_OBJ)(void) { return fn(); }
+#define module_exit(fn) void __exit A73_CAT(a73_exit_, A73_OBJ)(void) { fn(); }
 #define subsys_initcall(fn) module_init(fn)
 #endif
 #endif

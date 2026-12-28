@@ -17,7 +17,7 @@ OUT_ROOT=$TOP/out
 DIST=${DIST:-$OUT_ROOT/dist}
 MODS=${MODS:-$OUT_ROOT/modules}
 DTS_DIR=$TOP/arch/arm64/boot/dts/samsung/a73xq
-AKD=$HERE/a52boot
+AKD=$HERE/a73boot
 UFDT_CHECK=$HERE/ufdt-host/check.sh
 
 FLAVOR=${FLAVOR:-oneui}
@@ -30,7 +30,7 @@ OUT=${2:-$TOP/out-aurora}
 
 die() { printf "package-zip: %b\n" "$*" >&2; exit 1; }
 
-for req in "$DIST/Image" "$DIST/System.map" "$DIST/dtb/yupik.dtb" "$DIST/first-stage.a52sxq.list"; do
+for req in "$DIST/Image" "$DIST/System.map" "$DIST/dtb/yupik.dtb" "$DIST/first-stage.a73xq.list"; do
 	[ -f "$req" ] || die "missing $req (run ./build.sh gki config soc dtbs collect first)"
 done
 for tool in cpp dtc fdtoverlay fdtget fdtput cpio lz4 depmod modinfo od python3; do
@@ -52,10 +52,10 @@ PY
 [ -n "$CLS" ] && [ "$CLS" -ge 4096 ] || die "boot_command_line size is ${CLS:-?} (< 4096)"
 echo "== kernel check: boot_command_line=$CLS bytes (>= 4096), FLAVOR=$FLAVOR"
 
-echo "== building static a52boot (arm64 + host)"
+echo "== building static a73boot (arm64 + host)"
 "$AKD/build.sh" > /dev/null
-AKH=$AKD/out/a52boot-host
-AKA=$AKD/out/a52boot-arm64
+AKH=$AKD/out/a73boot-host
+AKA=$AKD/out/a73boot-arm64
 
 ST=$(mktemp -d "${TMPDIR:-/tmp}/aurora-a73.XXXXXX")
 trap 'rm -rf "$ST"' EXIT
@@ -222,13 +222,13 @@ fdtput -d "$K/vendor_boot.dtb" "$BT_RX_PIN" bias-pull-up 2>/dev/null || true
 fdtput "$K/vendor_boot.dtb" "$BT_RX_PIN" bias-pull-down
 
 # Bus-DCVS / L3 EPSS / SCMI AP-mode / thermal / SD-CD fixups
-A52_L3_FLOOR=1 "$HERE/dt-fix.sh" "$K/vendor_boot.dtb"
+A73_L3_FLOOR=1 "$HERE/dt-fix.sh" "$K/vendor_boot.dtb"
 
 # In-kernel ADSP + CDSP + WALT/LPM/bus_dcvs tunables helper
-fdtput -c "$K/vendor_boot.dtb" /soc/a52sxq-dsp-boot
-fdtput -t s "$K/vendor_boot.dtb" /soc/a52sxq-dsp-boot compatible "a52sxq,dsp-boot"
-fdtput -t x "$K/vendor_boot.dtb" /soc/a52sxq-dsp-boot qcom,adsp-rproc "$(fdtget -t x "$K/vendor_boot.dtb" /soc/remoteproc-adsp@3700000 phandle)"
-fdtput -t x "$K/vendor_boot.dtb" /soc/a52sxq-dsp-boot qcom,cdsp-rproc "$(fdtget -t x "$K/vendor_boot.dtb" /soc/remoteproc-cdsp@a300000 phandle)"
+fdtput -c "$K/vendor_boot.dtb" /soc/a73xq-dsp-boot
+fdtput -t s "$K/vendor_boot.dtb" /soc/a73xq-dsp-boot compatible "a73xq,dsp-boot"
+fdtput -t x "$K/vendor_boot.dtb" /soc/a73xq-dsp-boot qcom,adsp-rproc "$(fdtget -t x "$K/vendor_boot.dtb" /soc/remoteproc-adsp@3700000 phandle)"
+fdtput -t x "$K/vendor_boot.dtb" /soc/a73xq-dsp-boot qcom,cdsp-rproc "$(fdtget -t x "$K/vendor_boot.dtb" /soc/remoteproc-cdsp@a300000 phandle)"
 
 fdtput -t x "$K/vendor_boot.dtb" / qcom,msm-id 0x1db 0x10000 0x203 0x10000
 fdtput -t x "$K/vendor_boot.dtb" / qcom,board-id 0x0 0x0
@@ -267,7 +267,7 @@ blob = hdr + ent + dtbo
 pad = (-len(blob)) % page
 open(sys.argv[2], "wb").write(blob + b"\x00" * pad)
 PY
-"$AKH" info "$K/dtbo.raw" | grep -qx 'type=dtbo' || die "a52boot rejected dtbo.raw"
+"$AKH" info "$K/dtbo.raw" | grep -qx 'type=dtbo' || die "a73boot rejected dtbo.raw"
 echo "  dtbo.raw: $(stat -c %s "$K/dtbo.raw") bytes"
 
 # ---------------------------------------------------------------- 4. Vendor cmdline
@@ -290,7 +290,7 @@ RD=$ST/rd
 LM=$RD/lib/modules
 mkdir -p "$LM"
 
-printf 'a73xq-k612-%s-%s\n' "$NAME" "$FLAVOR" > "$RD/a52sxq-k612.fragment"
+printf 'a73xq-k612-%s-%s\n' "$NAME" "$FLAVOR" > "$RD/a73xq-k612.fragment"
 : > "$RD/force_debuggable"
 printf '# Aurora 6.12: loaded by init after build.prop (unlocked bootloader)\nro.bpf.kver_override=%s\n' "$KVER" > "$RD/adb_debug.prop"
 
@@ -319,7 +319,7 @@ BLOCK = {
 }
 
 seeds = []
-with open(os.path.join(dist, "first-stage.a52sxq.list")) as f:
+with open(os.path.join(dist, "first-stage.a73xq.list")) as f:
     for line in f:
         s = os.path.basename(line.strip())
         if s.endswith(".ko") and s not in BLOCK:
@@ -400,7 +400,7 @@ for m in order:
 
 ONEUI_ONLY = {
     "sec_argos.ko", "input_booster.ko", "freecess.ko",
-    "a52sxq_vrr_state.ko", "sdp_dek.ko",
+    "a73xq_vrr_state.ko", "sdp_dek.ko",
 }
 
 EXTRA_STAGES = [
@@ -418,7 +418,7 @@ EXTRA_STAGES = [
     ("oot", "msm_kgsl.ko"),
     ("dist", "videocc-sc7280.ko"), ("oot", "msm-vidc.ko"),
     ("dist", "qcom_llcc_pmu.ko"), ("dist", "qcom_scmi_client.ko"), ("dist", "qcom-pmu-lib.ko"),
-    ("dist", "bwmon.ko"), ("dist", "memlat.ko"), ("oot", "a52sxq_bwcompat.ko"),
+    ("dist", "bwmon.ko"), ("dist", "memlat.ko"), ("oot", "a73xq_bwcompat.ko"),
     ("dist", "thermal_pause.ko"), ("dist", "cpu_hotplug.ko"), ("dist", "qti_cpufreq_cdev.ko"),
     ("dist", "cpu_voltage_cooling.ko"), ("dist", "qti_devfreq_cdev.ko"), ("dist", "qcom-spmi-temp-alarm.ko"),
     ("dist", "bcl_pmic5.ko"), ("dist", "qti_qmi_cdev.ko"), ("dist", "qcom_lpm.ko"), ("dist", "qcom_stats.ko"),
@@ -430,7 +430,7 @@ EXTRA_STAGES = [
     ("oot", "sec_cmd.ko"), ("oot", "sec_secure_touch.ko"), ("oot", "sec_common_fn.ko"),
     ("oot", "sec_tclm_v2.ko"), ("oot", "sec_tsp_dumpkey.ko"), ("oot", "synaptics_ts.ko"),
     ("dist", "qcom-vadc-common.ko"), ("dist", "qcom-spmi-adc5.ko"), ("dist", "hwmon.ko"),
-    ("oot", "a52sxq_usb_glue.ko"), ("oot", "if_cb_manager.ko"), ("oot", "switch_class.ko"),
+    ("oot", "a73xq_usb_glue.ko"), ("oot", "if_cb_manager.ko"), ("oot", "switch_class.ko"),
     ("oot", "usb_notify_layer.ko"), ("oot", "vbus_notifier.ko"), ("oot", "sb-core.ko"),
     ("oot", "sec_pd.ko"), ("oot", "common_muic.ko"), ("oot", "pdic_notifier_module.ko"),
     ("oot", "usb_typec_manager.ko"), ("oot", "muic_manager.ko"), ("oot", "s2m_pdic_notifier_module.ko"),
@@ -443,8 +443,8 @@ EXTRA_STAGES = [
     ("oot", "adsp_factory_dlkm.ko"),
     ("oot", "cpufreq_limit.ko"), ("oot", "sec_argos.ko"), ("oot", "input_booster.ko"),
     ("oot", "freecess.ko"), ("oot", "blk_sec_stats.ko"), ("oot", "ufs_sec_sysfs.ko"),
-    ("oot", "a52sxq_sd_ioerror.ko"), ("oot", "a52sxq_mm_boost.ko"), ("oot", "a52sxq_lpm_nodes.ko"),
-    ("oot", "a52sxq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "exfat_aurora.ko"), ("oot", "sdfat.ko"),
+    ("oot", "a73xq_sd_ioerror.ko"), ("oot", "a73xq_mm_boost.ko"), ("oot", "a73xq_lpm_nodes.ko"),
+    ("oot", "a73xq_vrr_state.ko"), ("oot", "sdp_dek.ko"), ("oot", "exfat_aurora.ko"), ("oot", "sdfat.ko"),
     ("oot", "hid-samsung.ko"), ("oot", "ntfs3.ko"),
     ("dist", "camcc-sc7280.ko"), ("oot", "camera.ko"),
     ("oot", "fingerprint_sysfs.ko"), ("oot", "fingerprint.ko"),
@@ -453,7 +453,7 @@ EXTRA_STAGES = [
     ("dist", "qcom_q6v5.ko"), ("dist", "qcom_ramdump.ko"), ("dist", "qcom_q6v5_pas.ko"),
     ("dist", "qrtr-smd.ko"), ("dist", "qcom_glink_spss.ko"), ("dist", "glink_probe.ko"),
     ("oot", "subsys_compat.ko"), ("dist", "qcom_pd_mapper.ko"),
-    ("oot", "frpc-adsprpc.ko"), ("oot", "a52sxq_dsp_boot.ko"),
+    ("oot", "frpc-adsprpc.ko"), ("oot", "a73xq_dsp_boot.ko"),
     ("dist", "rfkill.ko"), ("dist", "cfg80211.ko"),
     ("oot", "cnss_nl.ko"), ("oot", "cnss_prealloc.ko"), ("oot", "cnss_utils.ko"),
     ("oot", "wlan_firmware_service.ko"), ("oot", "icnss2.ko"),
@@ -472,7 +472,7 @@ EXTRA_STAGES = [
     ("oot", "swr_dmic_dlkm.ko"), ("oot", "swr_haptics_dlkm.ko"), ("oot", "sec_audio_sysfs.ko"),
     ("oot", "snd-soc-wm-adsp.ko"), ("oot", "snd-soc-cirrus-amp.ko"), ("oot", "snd-soc-cs35l41-i2c.ko"),
     ("oot", "machine_dlkm.ko"),
-    ("oot", "a52_modem_guard.ko"), ("dist", "msm_sharedmem.ko"), ("dist", "heap_mem_ext_v01.ko"),
+    ("oot", "a73_modem_guard.ko"), ("dist", "msm_sharedmem.ko"), ("dist", "heap_mem_ext_v01.ko"),
     ("dist", "msm_memshare.ko"), ("dist", "glink_pkt.ko"), ("oot", "rmnet_mem.ko"),
     ("oot", "gsim.ko"), ("dist", "usb_f_gsi.ko"), ("oot", "ipam.ko"), ("oot", "ipanetm.ko"),
     ("oot", "rmnet_ctl.ko"), ("oot", "rmnet_core.ko"), ("oot", "rmnet_offload.ko"),
@@ -565,13 +565,13 @@ echo "== Auditing all staged modules against strict Android 16 (6.12) GKI KMI (a
 python3 -I "$HERE/check-kmi-modules.py" "$TOP/gki/aarch64/abi.stg" "$LM" "$LM/modules.load"
 
 : > "$LM/modules.options"
-[ "$SHM_BRIDGE_OFF" = 1 ] && echo 'options qcom_scm a52_no_shm_bridge=1' >> "$LM/modules.options"
+[ "$SHM_BRIDGE_OFF" = 1 ] && echo 'options qcom_scm a73_no_shm_bridge=1' >> "$LM/modules.options"
 if [ "$ICE_RAW" = 1 ]; then
-	echo 'options qcom_ice a52_no_hwkm=1' >> "$LM/modules.options"
-	echo 'options ufshcd_crypto_qti a52_raw_keys=1' >> "$LM/modules.options"
+	echo 'options qcom_ice a73_no_hwkm=1' >> "$LM/modules.options"
+	echo 'options ufshcd_crypto_qti a73_raw_keys=1' >> "$LM/modules.options"
 fi
-[ -n "${GPU_BUSY_UP:-}" ] && echo "options governor_msm_adreno_tz a52_busy_up_pct=$GPU_BUSY_UP" >> "$LM/modules.options"
-echo 'options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=qcom,adsp-notify+qcom,msm-audio-apr+qcom,audio-ref-clk+qcom,msm-cdc-pinctrl+qcom,q6core-audio+qcom,adsp-loader' >> "$LM/modules.options"
+[ -n "${GPU_BUSY_UP:-}" ] && echo "options governor_msm_adreno_tz a73_busy_up_pct=$GPU_BUSY_UP" >> "$LM/modules.options"
+echo 'options a73xq_dsp_boot rescan_after_adsp=1 hold_until_adsp=qcom,adsp-notify+qcom,msm-audio-apr+qcom,audio-ref-clk+qcom,msm-cdc-pinctrl+qcom,q6core-audio+qcom,adsp-loader' >> "$LM/modules.options"
 
 if [ "$FLAVOR" = "aosp" ] && [ -f "$HERE/aosp-fstab.qcom" ]; then
 	mkdir -p "$RD/first_stage_ramdisk"

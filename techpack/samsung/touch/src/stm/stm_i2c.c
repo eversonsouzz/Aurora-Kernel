@@ -580,6 +580,6 @@ static struct i2c_driver stm_ts_driver = {
 
 module_i2c_driver(stm_ts_driver);
 
-/* a52sxq 6.12: the Exynos "acpm-mfd-bus" softdep is dropped (no such module here) */
+/* a73xq 6.12: the Exynos "acpm-mfd-bus" softdep is dropped (no such module here) */
 MODULE_DESCRIPTION("stm TouchScreen driver");
 MODULE_LICENSE("GPL");

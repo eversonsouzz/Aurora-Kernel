@@ -10,7 +10,7 @@
  * it under the terms of the GNU General Public License version 2 as
  * published by the Free Software Foundation.
  *
- * a52sxq 6.12 port (2026-11-22): Samsung's 5.4 A52s driver (kernel/samsung/sm7325
+ * a73xq 6.12 port (2026-11-22): Samsung's 5.4 A73 driver (kernel/samsung/sm7325
  * drivers/cpufreq/cpufreq_limit.c, CONFIG_CPU_FREQ_LIMIT=y) as a loadable module, for the stock
  * OneUI vendor (Samsung thermal HAL, libbauthserver fingerprint boost, SSRM, hyper HAL) and
  * input_booster (set_freq_limit(CFLM_TOUCH, ...)). Same nodes, modes, formats and decision logic
@@ -20,7 +20,7 @@
  *   /sys/devices/system/cpu/cflm/{info 0444, silver_min_lock 0644, sched_boost_type 0644}
  * Differences, all forced by building it as a module on a GKI kernel:
  *  - power_kobj is not exported: the /sys/power kobject comes from its kernfs node (as
- *    a52sxq_volkey).
+ *    a73xq_volkey).
  *  - 5.4 got the frequency tables from a hook in qcom-cpufreq-hw (cflm_set_table); here they are
  *    read from policy->freq_table of cpu0 (silver) and cpu7 (prime), same filtering, same unified
  *    table.
@@ -126,7 +126,7 @@ struct cflm_parameter {
 	/* over limit */
 	unsigned int	over_limit;
 
-	/* voltage based clock (DT limit,vol_based_clk; false on the A52s, table not ported) */
+	/* voltage based clock (DT limit,vol_based_clk; false on the A73, table not ported) */
 	bool		vol_based_clk;
 };
 
@@ -865,12 +865,12 @@ static void cflm_attach_work(struct work_struct *w)
 }
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 18, 0)
-static inline struct kernfs_node *a52_kn_parent(struct kernfs_node *kn) { return rcu_dereference_raw(kn->__parent); }
+static inline struct kernfs_node *a73_kn_parent(struct kernfs_node *kn) { return rcu_dereference_raw(kn->__parent); }
 #else
-static inline struct kernfs_node *a52_kn_parent(struct kernfs_node *kn) { return kn->parent; }
+static inline struct kernfs_node *a73_kn_parent(struct kernfs_node *kn) { return kn->parent; }
 #endif
 
-/* /sys/power: power_kobj is not exported by the GKI (see a52sxq_volkey) */
+/* /sys/power: power_kobj is not exported by the GKI (see a73xq_volkey) */
 static struct kobject *cflm_power_kobj(void)
 {
 	struct kernfs_node *root, *kn;
@@ -878,7 +878,7 @@ static struct kobject *cflm_power_kobj(void)
 
 	if (!kernel_kobj || !kernel_kobj->sd)
 		return NULL;
-	for (root = kernel_kobj->sd; a52_kn_parent(root); root = a52_kn_parent(root))
+	for (root = kernel_kobj->sd; a73_kn_parent(root); root = a73_kn_parent(root))
 		;
 	kn = kernfs_find_and_get(root, "power");
 	if (!kn)
@@ -946,7 +946,7 @@ static void __exit cflm_exit(void)
 }
 
 MODULE_AUTHOR("Sangyoung Son <hello.son@samsung.com");
-MODULE_DESCRIPTION("'cpufreq_limit' - A driver to limit cpu frequency (a52sxq 6.12 module port)");
+MODULE_DESCRIPTION("'cpufreq_limit' - A driver to limit cpu frequency (a73xq 6.12 module port)");
 MODULE_LICENSE("GPL");
 
 module_init(cflm_init);

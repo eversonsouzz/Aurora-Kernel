@@ -203,7 +203,7 @@ static struct bluetooth_power_platform_data *bt_power_pdata;
 static struct platform_device *btpdev;
 static bool previous;
 /*
- * a52sxq 6.12: gpiod_free() drops a pinctrl module reference and a gpio_device reference even
+ * a73xq 6.12: gpiod_free() drops a pinctrl module reference and a gpio_device reference even
  * when the line is not requested (5.4 only when it really freed a line). bluetooth_power() freed
  * the reset and debug GPIOs whenever their numbers were valid (power 0 after retention 2, a
  * failed request at power on, a debug GPIO that was never asserted): each such free leaked one

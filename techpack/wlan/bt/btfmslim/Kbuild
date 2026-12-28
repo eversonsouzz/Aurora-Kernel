@@ -1,6 +1,6 @@
 # bt_fm_slim from bt-kernel-css.lnx.16.0.r6-rel slimbus/ (upstream slimbus API),
 # built the lahaina way (CONFIG_BTFM_SLIM, ASoC codec DAIs), against the
-# A52s 5.4-ABI btpower in ../btpower (btpower_register_slimdev,
+# A73 5.4-ABI btpower in ../btpower (btpower_register_slimdev,
 # btpower_get_chipset_version).
 ccflags-y += -I$(src)/../btpower -DCONFIG_BTFM_SLIM
 obj-m += bt_fm_slim.o

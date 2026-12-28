@@ -2,7 +2,7 @@
 /*
  * The 5.4 msm ION userspace ABI as a vendor blob has it compiled in:
  * structures and numbers copied from include/uapi/linux/ion.h,
- * msm_ion.h and msm_ion_ids.h of the A52s 5.4 kernel
+ * msm_ion.h and msm_ion_ids.h of the A73 5.4 kernel
  * (Copyright (C) 2011 Google, Inc.; Copyright (c) 2018-2021 The Linux
  * Foundation), under a T_/t_ prefix so that abi_check.c can compare them
  * with the real headers in one translation unit.

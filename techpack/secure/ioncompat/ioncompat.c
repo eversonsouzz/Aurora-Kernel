@@ -2,7 +2,7 @@
 /*
  * ioncompat - the 5.4 msm ION ABI on top of DMA-BUF heaps.
  *
- * The Galaxy A52s 5G (a52sxq, SM7325) vendor blobs were built for a 5.4
+ * The Galaxy A73 5G (a73xq, SM7325) vendor blobs were built for a 5.4
  * kernel and allocate through /dev/ion only, with hard-coded msm heap id
  * bits and content protection flags. The Qualcomm 6.12 BSP (GKI 6.12 +
  * soc-repo qcom_dma_heaps + mem_buf) has DMA-BUF heaps and no ION. This is
@@ -57,7 +57,7 @@
 #define IONC_NAME_MAX		64
 
 /*
- * VMIDs: soc/qcom/secure_buffer.h of the BSP. The values the A52s blobs and
+ * VMIDs: soc/qcom/secure_buffer.h of the BSP. The values the A73 blobs and
  * TrustZone know are those of the 5.4 header; checked in ionc_init().
  */
 #define IONC_VMID_HLOS			VMID_HLOS
@@ -162,8 +162,8 @@ struct ionc_heap {
  * All heap ids of the 5.4 include/uapi/linux/msm_ion_ids.h, highest id
  * first: that is the order in which 5.4 tries the heaps of a mask and lists
  * them in ION_IOC_HEAP_QUERY. Names are those of msm_ion_priv.h. Types of
- * the heaps on the A52s are those of its device tree (qcom,ion-heap-type in
- * downstream-dt/a52sxq-r02.dts).
+ * the heaps on the A73 are those of its device tree (qcom,ion-heap-type in
+ * downstream-dt/a73xq-r02.dts).
  */
 static const struct ionc_heap ionc_heaps[] = {
 	{ .id = 30, .name = "camera_heap", .type = ION_HEAP_TYPE_CUSTOM,
@@ -217,17 +217,17 @@ static const struct ionc_heap ionc_heaps[] = {
 };
 
 /*
- * The heaps the A52s 5.4 kernel registers (enabled qcom,ion-heap nodes):
+ * The heaps the A73 5.4 kernel registers (enabled qcom,ion-heap nodes):
  * system 25, secure_display 11, secure_heap 10, qsecom 7, user_contig 6,
  * audio_ml 5, qsecom_ta 1. secure_carveout (15) is status = "disabled".
  */
-#define IONC_A52SXQ_HEAPS \
+#define IONC_A73XQ_HEAPS \
 	(BIT(25) | BIT(11) | BIT(10) | BIT(7) | BIT(6) | BIT(5) | BIT(1))
 
-static unsigned int enabled_heaps = IONC_A52SXQ_HEAPS;
+static unsigned int enabled_heaps = IONC_A73XQ_HEAPS;
 module_param(enabled_heaps, uint, 0444);
 MODULE_PARM_DESC(enabled_heaps,
-		 "Mask of 5.4 heap id bits that exist (default: the A52s set, 0x02000ce2)");
+		 "Mask of 5.4 heap id bits that exist (default: the A73 set, 0x02000ce2)");
 
 static bool cma_fallback = true;
 module_param(cma_fallback, bool, 0644);

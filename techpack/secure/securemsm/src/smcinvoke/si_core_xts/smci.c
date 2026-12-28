@@ -1182,7 +1182,7 @@ static struct si_object_operations cbo_sio_ops = {
 /* User Callback server */
 
 /*
- * a52sxq: the 5.4 (SM7325 vendor) UAPI layout, accepted next to the 6.12 one. Same definitions
+ * a73xq: the 5.4 (SM7325 vendor) UAPI layout, accepted next to the 6.12 one. Same definitions
  * as in smcinvoke/compat/smcinvoke.c (patch 0002); the ioctl numbers differ because the
  * structure sizes do.
  */
@@ -1620,7 +1620,7 @@ static long process_invoke_req(struct file *filp, unsigned int cmd, unsigned lon
 
 	struct si_object_invoke_ctx *oic;
 
-	/* a52sxq: 5.4 layout: the request is a prefix of the current one, 16 byte arguments. */
+	/* a73xq: 5.4 layout: the request is a prefix of the current one, 16 byte arguments. */
 	const bool legacy = cmd == SMCINVOKE_IOCTL_INVOKE_REQ_LEGACY;
 	const size_t u_req_sz = legacy ? sizeof(struct smcinvoke_cmd_req_legacy) : sizeof(u_req);
 	int u_bufs_nr;
@@ -1966,7 +1966,7 @@ static int smcinvoke_probe(struct platform_device *pdev)
 		goto exit_destroy_cdev;
 	}
 
-#if 0 /* a52sxq: see compat/smcinvoke.c */
+#if 0 /* a73xq: see compat/smcinvoke.c */
 	ret = get_qseecom_kernel_fun_ops();
 	if (ret)
 		pr_err("failed to get qseecom kernel func ops %d\n", ret);

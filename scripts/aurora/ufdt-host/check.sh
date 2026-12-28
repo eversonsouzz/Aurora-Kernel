@@ -1,5 +1,5 @@
 #!/bin/bash
-# Offline check of the ABL's device-tree overlay step (phone 2, A528BXXS2DWB5 LinuxLoader) with a
+# Offline check of the ABL's device-tree overlay step (phone 2, A736BXXS2DWB5 LinuxLoader) with a
 # host build of the same libufdt (donors/abl-edk2/EmbeddedPkg/Library/LibUfdt, 5 MiB bump allocator).
 # See drivers612/realboot/ABL-HANG.md.
 #

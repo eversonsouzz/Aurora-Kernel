@@ -148,7 +148,7 @@ do {                                                    \
 #define FAKE_REM_RETRY_ATTEMPTS 3
 #define HPHL_CROSS_CONN_THRESHOLD 100
 #define HPHR_CROSS_CONN_THRESHOLD 100
-#define MAX_IMPED 60000 /* a52sxq: Samsung 5.4, above this Z-det is floating */
+#define MAX_IMPED 60000 /* a73xq: Samsung 5.4, above this Z-det is floating */
 
 #define WCD_MBHC_BTN_PRESS_COMPL_TIMEOUT_MS  50
 #define ANC_DETECT_RETRY_CNT 7

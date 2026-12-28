@@ -23,7 +23,7 @@
 #define MAX_EQ_SESSIONS		(MSM_FRONTEND_DAI_MAX + 1)
 #define CHMIX_CFG_CONST_PARAM_SIZE 4
 
-/* a52sxq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
+/* a73xq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
  * which reports 1 or 2 values whatever xcount says. The 5.4 HAL blobs write these controls as arrays
  * (mixer_ctl_set_array with 3..128 values) and tinyalsa refuses a longer array than the control reports.
  * Use the count-aware info as msm-pcm-voice-v2.c does (5.4: snd_soc_info_multi_ext in soc-ops.c).
@@ -592,7 +592,7 @@ static int msm_route_fm_vol_control;
 static int msm_afe_lb_vol_ctrl;
 static int msm_afe_sec_mi2s_lb_vol_ctrl;
 static int msm_afe_tert_mi2s_lb_vol_ctrl;
-/* a52sxq: Samsung 5.4 loopback volumes used by the HAL */
+/* a73xq: Samsung 5.4 loopback volumes used by the HAL */
 static int msm_afe_cdc_tx_3_lb_vol_ctrl;
 static int msm_afe_usb_lb_vol_ctrl;
 static int msm_afe_quat_mi2s_lb_vol_ctrl;
@@ -1713,7 +1713,7 @@ static const struct snd_kcontrol_new sec_mi2s_lb_vol_mixer_controls[] = {
 	msm_qti_pp_set_sec_mi2s_lb_vol_mixer, afe_lb_vol_gain),
 };
 
-/* a52sxq: Samsung 5.4 "TX_CDC_DMA_TX_3 LOOPBACK Volume" / "USB_AUDIO_TX LOOPBACK Volume" */
+/* a73xq: Samsung 5.4 "TX_CDC_DMA_TX_3 LOOPBACK Volume" / "USB_AUDIO_TX LOOPBACK Volume" */
 static int msm_qti_pp_get_usb_tx_lb_vol_mixer(struct snd_kcontrol *kcontrol,
 				       struct snd_ctl_elem_value *ucontrol)
 {

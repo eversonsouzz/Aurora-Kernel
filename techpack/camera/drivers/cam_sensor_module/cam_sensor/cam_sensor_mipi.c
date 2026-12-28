@@ -23,7 +23,7 @@
 #include "cam_sensor_adaptive_mipi_front_top.h"
 #include "cam_sensor_dev.h"
 
-#if defined(CONFIG_SEC_A52SXQ_PROJECT)
+#if defined(CONFIG_SEC_A73XQ_PROJECT)
 #include "cam_sensor_adaptive_mipi_imx682.h"
 #include "cam_sensor_adaptive_mipi_uw_dual.h"
 #elif defined(CONFIG_SEC_M52XQ_PROJECT)

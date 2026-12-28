@@ -99,10 +99,10 @@ union crypto_cfg {
 	};
 };
 
-/* a52 (Galaxy A52s, 2026-11-21): ignore qcom,ice-use-hwkm (HWKM standard mode = wrapped keys only) */
-static bool a52_no_hwkm;
-module_param(a52_no_hwkm, bool, 0444);
-MODULE_PARM_DESC(a52_no_hwkm, "a52: keep ICE in legacy mode (raw keys via SCM) even with qcom,ice-use-hwkm (default 0)");
+/* a52 (Galaxy A73, 2026-11-21): ignore qcom,ice-use-hwkm (HWKM standard mode = wrapped keys only) */
+static bool a73_no_hwkm;
+module_param(a73_no_hwkm, bool, 0444);
+MODULE_PARM_DESC(a73_no_hwkm, "a73: keep ICE in legacy mode (raw keys via SCM) even with qcom,ice-use-hwkm (default 0)");
 
 static bool qcom_ice_check_supported(struct qcom_ice *ice)
 {
@@ -506,7 +506,7 @@ int qcom_ice_evict_key(struct qcom_ice *ice, int slot)
 	}
 
 	/* a52: legacy mode (raw keys programmed with qcom_scm_ice_set_key): the matching invalidate call */
-	if (!ice->use_hwkm && a52_no_hwkm)
+	if (!ice->use_hwkm && a73_no_hwkm)
 		return qcom_scm_ice_invalidate_key(slot);
 
 	return qcom_scm_clear_ice_key(hwkm_slot, 0);
@@ -611,8 +611,8 @@ static struct qcom_ice *qcom_ice_create(struct device *dev,
 	engine->use_hwkm = of_property_read_bool(dev->of_node,
 						 "qcom,ice-use-hwkm");
 	/* a52: legacy (raw key) mode as on 5.4, whose ROMs use standard keys (no wrappedkey in fstab) */
-	if (a52_no_hwkm && engine->use_hwkm) {
-		dev_info(dev, "a52: qcom,ice-use-hwkm ignored (a52_no_hwkm=1): legacy mode, raw keys\n");
+	if (a73_no_hwkm && engine->use_hwkm) {
+		dev_info(dev, "a73: qcom,ice-use-hwkm ignored (a73_no_hwkm=1): legacy mode, raw keys\n");
 		engine->use_hwkm = false;
 	}
 

@@ -3646,7 +3646,7 @@ static void _sde_plane_atomic_disable(struct drm_plane *plane,
 }
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-/* a52sxq: LineageOS 5.4 FOD (5.4 sde_plane.c:3596) */
+/* a73xq: LineageOS 5.4 FOD (5.4 sde_plane.c:3596) */
 int sde_plane_is_fod_layer(const struct drm_plane_state *drm_state)
 {
 	struct sde_plane_state *pstate;
@@ -4172,7 +4172,7 @@ static void _sde_plane_install_properties(struct drm_plane *plane,
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 	/*
-	 * a52sxq: LineageOS 5.4 FOD. The composer passes the UDFPS layer's
+	 * a73xq: LineageOS 5.4 FOD. The composer passes the UDFPS layer's
 	 * z-order with FOD_PRESSED_LAYER_ZORDER (bit 29) set; the DRM core
 	 * range-checks "zpos", so the range must cover that bit (5.4: INT_MAX).
 	 * The real stage limit is still enforced by _sde_crtc_check_zpos().
@@ -4509,7 +4509,7 @@ static int sde_plane_atomic_set_property(struct drm_plane *plane,
 		pstate = to_sde_plane_state(state);
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 		/*
-		 * a52sxq: LineageOS 5.4 FOD (sde_plane.c:4280 of the 5.4 tree).
+		 * a73xq: LineageOS 5.4 FOD (sde_plane.c:4280 of the 5.4 tree).
 		 * The FOD bit of zpos becomes the "fod" property, zpos keeps the
 		 * real z-order.
 		 */

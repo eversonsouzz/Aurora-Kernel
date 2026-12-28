@@ -2,21 +2,21 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Offline QEMU test (bsp612 GKI Image, QEMU virt, no phone) of the three SPEC/03 item-5 modules:
 #   sdfat.ko               mount -t sdfat with One UI vold's exact option strings on real exFAT / FAT32 images (loop)
-#   a52sxq_sd_ioerror.ko   tracepoint hook + the IOERROR uevent on /sys/class/sec/sdcard (test parameter)
-#   a52sxq_usb_moisture.ko power_supply/usb/moisture_* from a fake PDIC chip + fake "usb" supply (fakepdic.ko)
+#   a73xq_sd_ioerror.ko   tracepoint hook + the IOERROR uevent on /sys/class/sec/sdcard (test parameter)
+#   a73xq_usb_moisture.ko power_supply/usb/moisture_* from a fake PDIC chip + fake "usb" supply (fakepdic.ko)
 # Uses the out-p1 modules (KO_SDFAT= / KO_IOERR= / KO_MOIST= override), the tree's sec_core.ko, the shipped
-# a52sxq_sec_class.ko and the pdic_notifier_module stack of drivers612/power. Builds only fakepdic (in $WORK).
+# a73xq_sec_class.ko and the pdic_notifier_module stack of drivers612/power. Builds only fakepdic (in $WORK).
 #   drivers612/samsung-oneui/sdfat-alias/qemu-test/run.sh   -> PASS/FAIL, $WORK/console.lf
 set -euo pipefail
 Q=$(cd "$(dirname "$0")" && pwd); V=$(cd "$Q/.." && pwd); S=$(cd "$V/.." && pwd); TOP=$(cd "$S/../.." && pwd); PW=$TOP/drivers612/power
 WORK=${WORK:-$(mktemp -d)}; mkdir -p "$WORK/rd/bin" "$WORK/rd/lib" "$WORK/rd/proc" "$WORK/rd/sys" "$WORK/rd/dev" "$WORK/fakepdic"
 cp "$Q/fakepdic/Kbuild" "$Q/fakepdic/fakepdic.c" "$WORK/fakepdic/"
 python3 "$S/ko2symvers.py" "$WORK/pdic.symvers" "$PW/pdic_notifier_module.ko" >/dev/null
-A52_POWER=$PW EXTRA_SYMVERS="$WORK/pdic.symvers" "$S/build.sh" "$WORK/fakepdic" >/dev/null
+A73_POWER=$PW EXTRA_SYMVERS="$WORK/pdic.symvers" "$S/build.sh" "$WORK/fakepdic" >/dev/null
 ( cd "$WORK" && zcat "$TOP/pmos-kodiak/binaries/initramfs.cpio.gz" | cpio -id --quiet bin/busybox lib/ld-musl-aarch64.so.1 2>/dev/null )
 cp "$WORK/bin/busybox" "$WORK/rd/bin/"; cp "$WORK/lib/ld-musl-aarch64.so.1" "$WORK/rd/lib/"
-cp "${KO_SDFAT:-$V/out-p1/sdfat.ko}" "${KO_IOERR:-$S/sd_ioerror/out-p1/a52sxq_sd_ioerror.ko}" \
-	"${KO_MOIST:-$S/usb_moisture/out-p1/a52sxq_usb_moisture.ko}" "$S/sec_class/out/a52sxq_sec_class.ko" \
+cp "${KO_SDFAT:-$V/out-p1/sdfat.ko}" "${KO_IOERR:-$S/sd_ioerror/out-p1/a73xq_sd_ioerror.ko}" \
+	"${KO_MOIST:-$S/usb_moisture/out-p1/a73xq_usb_moisture.ko}" "$S/sec_class/out/a73xq_sec_class.ko" \
 	"$TOP/samsung612/modules/sec_core/sec_core.ko" "$PW/src/switch/switch_class.ko" "$PW/usb_notify_layer.ko" \
 	"$PW/pdic_notifier_module.ko" "$WORK/fakepdic/out/fakepdic.ko" "$WORK/rd/"
 truncate -s 16M "$WORK/rd/exfat.img" "$WORK/rd/vfat.img"; truncate -s 4M "$WORK/rd/zero.img"
@@ -62,7 +62,7 @@ chk "SMK: m6 umount rc=0" "umount after rmmod"
 chk "SMK: m6 after rmmod rc=[1-9]" "no sdfat type after rmmod"
 chk "SMK: ioerr rc=0 hooked=Y\|" "sd_ioerror loads, mmc_request_done probe registered"
 chk "SMK: ioerr noti0=\[0\|\]" "no sec/sdcard device: nothing sent, no crash"
-chk "SMK: secclass rc=0 sdcard=/sys/devices/virtual/sec/sdcard" "sec/sdcard device (a52sxq_sec_class)"
+chk "SMK: secclass rc=0 sdcard=/sys/devices/virtual/sec/sdcard" "sec/sdcard device (a73xq_sec_class)"
 chk "SMK: ioerr uevent1 .*kobj=\"sdcard\" act=0x2 env0=\"DEVNAME=sdcard\" env1=\"IOERROR=YES\"" "KOBJ_CHANGE on sec/sdcard with DEVNAME=sdcard IOERROR=YES"
 chk "SMK: ioerr uevent2 .*env1=\"IOERROR=NoCard\"" "IOERROR=NoCard variant"
 chk "SMK: ioerr bogus rc=1" "bad test value -> EINVAL"

@@ -113,7 +113,7 @@ static int __handle_request(sdp_fs_handler_request_t *req, char *ret) {
     NETLINK_CB(skb_in).dst_group = 0;
     memcpy(nlmsg_data(nlh), nl_msg, nl_msg_size);
 
-    /* a52sxq 6.12: no listener: do not unicast to portid 0 (= this kernel socket) */
+    /* a73xq 6.12: no listener: do not unicast to portid 0 (= this kernel socket) */
     if (!g_user_pid) {
         kfree_skb(skb_in);
         return -1;
@@ -166,7 +166,7 @@ static int __recver(struct sk_buff *skb, struct nlmsghdr *nlh)
     u32 err = 0;
     struct audit_status *status_get = NULL;
 
-    /* a52sxq 6.12: the 5.4 code reads the payload without looking at its length */
+    /* a73xq 6.12: the 5.4 code reads the payload without looking at its length */
     if (!nlmsg_ok(nlh, skb->len))
         return 0;
     data = NLMSG_DATA(nlh);

@@ -1630,10 +1630,10 @@ int dsi_conn_set_dyn_bit_clk(struct drm_connector *connector, uint64_t value)
 }
 
 /*
- * a52sxq: 5.4 UAPI compatibility (see a52_drm_ioctl() in msm_drv.c): is this DSI connector's
+ * a73xq: 5.4 UAPI compatibility (see a73_drm_ioctl() in msm_drv.c): is this DSI connector's
  * panel a command-mode panel? 1 = command, 0 = video, -1 = not a DSI panel / unknown.
  */
-int a52_dsi_conn_panel_cmd_mode(struct drm_connector *connector)
+int a73_dsi_conn_panel_cmd_mode(struct drm_connector *connector)
 {
 	struct sde_connector *c_conn;
 	struct dsi_display *display;

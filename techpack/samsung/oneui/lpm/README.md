@@ -5,16 +5,16 @@ never been run on 6.12.
 
 ## 1. The nodes that were asked for: what 5.4 really has
 
-Readers (strings of `~/git/MonsterROM/out/target/a52sxq/work_dir/system/system/bin/{lpm,resetreason}`): `lpm` names
+Readers (strings of `~/git/MonsterROM/out/target/a73xq/work_dir/system/system/bin/{lpm,resetreason}`): `lpm` names
 all of them; `resetreason` names `/proc/extra`, `/proc/pwrsrc`, `/proc/store_lastkmsg` (it appends the pwrsrc line to
 the eRR.p log: `AppendInfoFromPwrsrc`). Both binaries are generic Samsung (Exynos/MTK/sprd paths too); a path in
-them is not proof that it exists on an A52s.
+them is not proof that it exists on an A73.
 
-| Node | 5.4 source (kernel_a52sxq_bone = sm7325 tree) | On the ROM's 5.4 (a52sxq_kor_single_defconfig) | 6.12 | Done here |
+| Node | 5.4 source (kernel_a73xq_bone = sm7325 tree) | On the ROM's 5.4 (a73xq_kor_single_defconfig) | 6.12 | Done here |
 |---|---|---|---|---|
 | `/proc/pwrsrc` | none. `sec_hw_param.c:1397` has a sysfs `pwrsrc` attr whose body is commented out (`return 0; //sec_get_pwrsrc`) and whose group is never registered | absent | absent | NOT created (no data, see below) |
 | `/sys/class/sec/pm/pwr_on_off_src` | none in either 5.4 tree | absent | absent | NOT created |
-| `/proc/extra` | `sec_hw_param.c:1460`, `CONFIG_SEC_DEBUG`; mode `S_IWUGO` (0222) + seq read; prints ` RR:.. PANIC:.. PC:.. LR:..` only after a crash reset stored in the debug partition, else 0 bytes | absent (`# CONFIG_SEC_DEBUG is not set`, line 6115); present on stock/Lineage configs | absent | `a52sxq_lpm_nodes.ko`: 0222, empty read (= 5.4 after a clean boot) |
+| `/proc/extra` | `sec_hw_param.c:1460`, `CONFIG_SEC_DEBUG`; mode `S_IWUGO` (0222) + seq read; prints ` RR:.. PANIC:.. PC:.. LR:..` only after a crash reset stored in the debug partition, else 0 bytes | absent (`# CONFIG_SEC_DEBUG is not set`, line 6115); present on stock/Lineage configs | absent | `a73xq_lpm_nodes.ko`: 0222, empty read (= 5.4 after a clean boot) |
 | `/proc/reset_reason`, `/proc/store_lastkmsg` | `sec_debug_user_reset.c:1290/1310`, `CONFIG_SEC_USER_RESET_DEBUG` | absent (not set, line 6151) | absent | not created: 6.12 cannot know the crash reason; a constant "NPON" after a panic would be a lie |
 | `/dev/power_on_alarm`, `/sys/class/rtc/rtc0/alarm_boot` | `drivers/rtc/power-on-alarm.c`, `drivers/rtc/sysfs.c:126`, `CONFIG_RTC_AUTO_PWRON` | absent (`# CONFIG_RTC_AUTO_PWRON is not set`, line 4860, also in the Lineage config) | absent | nothing: "alarm rings while powered off" does not exist on 5.4 either |
 | `/dev/batt_misc` | `sec_battery_misc.c`, only with `CONFIG_WIRELESS_AUTH` (`drivers/battery/common/Makefile:11`) | absent (no wireless charging) | absent (not in `drivers612/power/Kbuild`) | nothing |
@@ -50,7 +50,7 @@ Fuelgauge: 1571 no low-voltage alarm irq handling, 1944 no SW V-empty in lpm (an
 not power the phone off again).
 
 Fix (module side only, no cmdline/ROM change):
-* `a52_lpm_bootargs.h`: `a52_bootargs_lpm()` = whole-word match in `/chosen/bootargs` of `androidboot.mode=charger`,
+* `a73_lpm_bootargs.h`: `a73_bootargs_lpm()` = whole-word match in `/chosen/bootargs` of `androidboot.mode=charger`,
   `sec_mparam.lpcharge=1`, `sec-battery.lpcharge=1`, `sec_battery.lpcharge=1`, `lpcharge=1`.
 * `0001-sec-battery-fuelgauge-lpcharge-from-bootargs.patch` (`patch -p1` in `drivers612/power`; NOT applied there):
   both module inits set `lpcharge = 1` when the param is 0 and the bootargs say lpm; sec-battery logs
@@ -59,11 +59,11 @@ Fix (module side only, no cmdline/ROM change):
   `out/sm5714_fuelgauge.ko` (148424 B, e2b6c0df740da4f6). `CRC-CHECK.txt` vs the modules shipped in rbou5d: 79/79
   export CRCs identical, modinfo identical, imports = the old list + `of_chosen`, `strstr`
   (+ `of_property_read_string` in the fuelgauge), all three GKI vmlinux exports -> drop-in swap, no other rebuild.
-* `a52sxq_lpm_nodes.ko` (15184 B, 4c6e36df374b37e0, no deps): `/proc/extra` + read-only
-  `/sys/module/a52sxq_lpm_nodes/parameters/lpm` (the same detection, to read from a shell / dmesg line
-  `a52sxq_lpm_nodes: lpm=N`).
+* `a73xq_lpm_nodes.ko` (15184 B, 4c6e36df374b37e0, no deps): `/proc/extra` + read-only
+  `/sys/module/a73xq_lpm_nodes/parameters/lpm` (the same detection, to read from a shell / dmesg line
+  `a73xq_lpm_nodes: lpm=N`).
 * `mk-s99u.sh` -> `drivers612/androidboot/out/s99u-rd.cpio.gz` (sha256 feab4a86...f7d328) = s99tb (rbou5d) with the
-  two modules swapped (stage powerpd) + `a52sxq_lpm_nodes.ko` appended to stage vibrator. No build made from it yet.
+  two modules swapped (stage powerpd) + `a73xq_lpm_nodes.ko` appended to stage vibrator. No build made from it yet.
 
 Tests: `qemu/run.sh` PASS 31/31 on the dist GKI Image: 5 command lines (normal + `sec_mparam.lpcharge=0` -> 0;
 `androidboot.mode=charger` -> 1; `sec_mparam.lpcharge=1` -> 1; near misses `charger2`, `xlpcharge=1`, `lpcharge=10`
@@ -111,12 +111,12 @@ Userspace path: `ro.bootmode=charger` -> init `on charger` (`init.sec-charger.rc
 
 ## 4. Test plan (broken screen only, someone at the phone, after the build owner makes a build with REF=s99u)
 
-1. Normal boot: `cat /sys/module/a52sxq_lpm_nodes/parameters/lpm` = 0, `dmesg | grep lpcharge` = 0,
+1. Normal boot: `cat /sys/module/a73xq_lpm_nodes/parameters/lpm` = 0, `dmesg | grep lpcharge` = 0,
    `battery/batt_lp_charging` empty, `ls -lZ /proc/extra` (`proc_extra`), charging + pass_through unchanged, the
    OneUI sweep shows no new FAIL.
 2. Power off, plug in: animation + percentage within ~15 s; film it. Power key long press boots Android.
 3. After that boot: `/sys/fs/pstore/console-ramoops-0` (previous kernel log): `androidboot.mode=charger` on the
-   cmdline (and which lpcharge word), `sec_battery_init: lpcharge=1`, `a52sxq_lpm_nodes: lpm=1`; `/efs/lpm_boot.log`,
+   cmdline (and which lpcharge word), `sec_battery_init: lpcharge=1`, `a73xq_lpm_nodes: lpm=1`; `/efs/lpm_boot.log`,
    `/cache/lpm/last_lpm.log`.
 4. Same on 5.4 once for the reference cmdline and timing. Then: full charge in lpm (VBUS back to 5 V), unplug ->
    powers off, plug again -> lpm again (not Android), 30 min idle temperature.

@@ -1456,7 +1456,7 @@ static struct notifier_block ipa3_rmnet_mem_blk = {
 	.notifier_call = ipa3_rmnet_mem_notifier,
 	.priority = INT_MAX,
 };
-/* a52sxq: COAL_CONS and WAN_CONS share the block; register it once */
+/* a73xq: COAL_CONS and WAN_CONS share the block; register it once */
 static atomic_t ipa3_rmnet_mem_blk_users = ATOMIC_INIT(0);
 #endif
 
@@ -6573,7 +6573,7 @@ static void ipa_gsi_irq_tx_notify_cb(struct gsi_chan_xfer_notify *notify)
 			}
 		} else if (ipa_net_initialized && sys->napi_tx_enable) {
 			/*
-			 * a52sxq: the NAPI poll (ipa3_aux_napi_tx_complete ->
+			 * a73xq: the NAPI poll (ipa3_aux_napi_tx_complete ->
 			 * ipa3_napi_tx_complete) only completes packets while
 			 * xmit_eot_cnt > 0, but r30 increments it only on the
 			 * tasklet path. With qcom,tx-napi and no qcom,tx-poll

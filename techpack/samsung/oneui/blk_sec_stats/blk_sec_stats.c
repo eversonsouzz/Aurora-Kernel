@@ -6,7 +6,7 @@
  *  Copyright (C) 2021 Junho Kim
  *  Copyright (C) 2021 Changheun Lee
  *
- * a52sxq: Samsung 5.4 block/blk-sec-stats.c (SM-A528B kernel, module blk_sec_stats, shipped as
+ * a73xq: Samsung 5.4 block/blk-sec-stats.c (SM-A736B kernel, module blk_sec_stats, shipped as
  * /vendor/lib/modules/blk-sec-stats.ko by the stock ROM) ported to the 6.12 GKI as a module.
  * Nodes, modes and print formats are those of 5.4:
  *
@@ -523,5 +523,5 @@ module_init(blk_sec_stats_init);
 module_exit(blk_sec_stats_exit);
 MODULE_LICENSE("GPL v2");
 MODULE_AUTHOR("Manjong Lee <mj0123.lee@samsung.com>");
-MODULE_DESCRIPTION("SEC Storage stats module for various purposes (a52sxq 6.12 port)");
+MODULE_DESCRIPTION("SEC Storage stats module for various purposes (a73xq 6.12 port)");
 MODULE_VERSION("0.1");

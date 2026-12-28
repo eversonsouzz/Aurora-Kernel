@@ -1009,7 +1009,7 @@ static void irq_work_routine(struct work_struct *work)
 #endif
 	if (plat_data->mb_runtime_suspend) {
 		pr_info("%s, Runtime Suspended\n", __func__);
-		/* a52sxq: the IRQ is edge-triggered and stays latched low, so
+		/* a73xq: the IRQ is edge-triggered and stays latched low, so
 		 * run the skipped work again at resume */
 		p_tas256x->irq_work_deferred = true;
 		goto end;
@@ -1018,7 +1018,7 @@ static void irq_work_routine(struct work_struct *work)
 	tas256x_irq_work_func(p_tas256x);
 
 end:
-	/* a52sxq: unlock on the suspended path too (was skipped by the goto) */
+	/* a73xq: unlock on the suspended path too (was skipped by the goto) */
 #if IS_ENABLED(CONFIG_TAS256X_CODEC)
 	mutex_unlock(&p_tas256x->codec_lock);
 #endif
@@ -1061,7 +1061,7 @@ static int tas256x_runtime_suspend(struct tas256x_priv *p_tas256x)
 	plat_data = (struct linux_platform *) p_tas256x->platform_data;
 	dev_dbg(plat_data->dev, "%s\n", __func__);
 
-	/* a52sxq: callers hold codec_lock, which irq_work takes: only set the
+	/* a73xq: callers hold codec_lock, which irq_work takes: only set the
 	 * flag here, tas256x_pm_suspend() cancels the work after unlocking */
 	plat_data->mb_runtime_suspend = true;
 
@@ -1094,7 +1094,7 @@ static int tas256x_pm_suspend(struct device *dev)
 	mutex_lock(&p_tas256x->codec_lock);
 	tas256x_runtime_suspend(p_tas256x);
 	mutex_unlock(&p_tas256x->codec_lock);
-	/* a52sxq: never wait for the irq work while holding the lock it takes.
+	/* a73xq: never wait for the irq work while holding the lock it takes.
 	 * Work cancelled before it ran is re-run at resume as well. */
 	if (cancel_delayed_work_sync(&p_tas256x->irq_work))
 		p_tas256x->irq_work_deferred = true;

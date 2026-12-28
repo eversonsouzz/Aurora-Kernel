@@ -4460,7 +4460,7 @@ CLEAN_DIRS := $(addsuffix *.o,$(sort $(OBJS_DIRS))) \
 	      $(addsuffix .*.o.cmd,$(sort $(OBJS_DIRS)))
 clean-files := $(CLEAN_DIRS)
 
-# Samsung additions of the SM-A528B 5.4 driver (CONFIG_WLAN_SAMSUNG_FEATURE=y):
+# Samsung additions of the SM-A736B 5.4 driver (CONFIG_WLAN_SAMSUNG_FEATURE=y):
 # /sys/wifi status via icnss2 and the swlan0 soft AP interface.
 ifeq ($(CONFIG_WLAN_SAMSUNG_FEATURE),y)
 ccflags-y += -DCONFIG_SEC

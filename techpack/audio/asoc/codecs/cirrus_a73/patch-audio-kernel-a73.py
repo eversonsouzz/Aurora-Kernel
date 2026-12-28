@@ -3,7 +3,7 @@
 """
 Applies Galaxy A73 5G (SM-A736B, a73xq) Cirrus Logic CS35L41 stereo smart-amp
 (QUATERNARY TDM, i2c18 @ 0x40 right + 0x41 left, no WCD938x/937x) support onto
-the prepared drivers612/audio/audio-kernel tree without altering A52s files in git.
+the prepared drivers612/audio/audio-kernel tree without altering A73 files in git.
 """
 import os
 import re
@@ -51,7 +51,7 @@ if os.path.exists(cirrus_dst):
 shutil.copytree(cirrus_src, cirrus_dst)
 print(f"  staged {cirrus_dst}")
 
-# 2. audio-kernel/Kbuild: build cirrus_a73 instead of A52s's tas256x
+# 2. audio-kernel/Kbuild: build cirrus_a73 instead of A73's tas256x
 patch_file("Kbuild", lambda s: replace_once(
     s,
     "obj-y += asoc/codecs/sec_audio/ asoc/codecs/tas256x/",

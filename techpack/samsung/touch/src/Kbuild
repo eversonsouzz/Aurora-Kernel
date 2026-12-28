@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Samsung sec_input framework + ST FTS5CU56A (stm_ts, I2C) for the Galaxy A52s 5G,
+# Samsung sec_input framework + ST FTS5CU56A (stm_ts, I2C) for the Galaxy A73 5G,
 # forward-ported from the phone's 5.4 kernel to the Qualcomm 6.12 BSP (out-of-tree).
 #
 # The 5.4 defconfig switches these drivers used, given here as -D because there is no
@@ -20,7 +20,7 @@ sec_cfg := \
 
 # Charger (VBUS) state to the touch IC, as on 5.4 (CONFIG_VBUS_NOTIFIER=y there): DEFAULT ON.
 # Both stm_ts.ko and sec_common_fn.ko (used by Synaptics S3908 on A73) bind late with
-# symbol_get(a52sxq_vbus_notifier_register), so neither depends on vbus_notifier.ko and
+# symbol_get(a73xq_vbus_notifier_register), so neither depends on vbus_notifier.ko and
 # load order / modules.dep stay unchanged. SEC_INPUT_VBUS=0 builds without VBUS notifier.
 SEC_INPUT_VBUS ?= 1
 SEC_INPUT_VBUS_INC ?= $(src)/../../power/include
@@ -28,8 +28,8 @@ ifeq ($(SEC_INPUT_VBUS),1)
 sec_cfg += -DCONFIG_VBUS_NOTIFIER=1 -I$(SEC_INPUT_VBUS_INC)
 endif
 
-# a52sxq.userspace switch (soft binding, no dependency on a52sxq.ko): <linux/a52sxq_userspace.h>
-sec_cfg += -I$(src)/../../oneui/a52sxq_core/include
+# a73xq.userspace switch (soft binding, no dependency on a73xq.ko): <linux/a73xq_userspace.h>
+sec_cfg += -I$(src)/../../oneui/a73xq_core/include
 
 ccflags-y += $(sec_cfg) -I$(src)/include -I$(src) -Wformat
 

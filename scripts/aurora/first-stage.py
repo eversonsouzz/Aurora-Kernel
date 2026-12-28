@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Proposes a first-stage (ramdisk) module list for a52sxq bring-up on the 6.12 BSP:
+"""Proposes a first-stage (ramdisk) module list for a73xq bring-up on the 6.12 BSP:
 Qualcomm's own first-stage list for lahaina (modules-lists/modules.list.msm.lahaina) without
 the entries this build does not produce and without the SM8350-only parts, plus USB (not in
 Qualcomm's first stage), closed over modules.dep and written in load order (dependencies first).
-Usage: first-stage.py out/dist   -> out/dist/first-stage.a52sxq.list"""
+Usage: first-stage.py out/dist   -> out/dist/first-stage.a73xq.list"""
 import os, re, sys
 D = sys.argv[1]
 R = os.path.join(D, 'lib/modules', os.listdir(os.path.join(D, 'lib/modules'))[0])
@@ -30,7 +30,7 @@ def visit(m):
     for d in dep.get(m, []): visit(d)
     order.append(m)
 for m in seeds: visit(m)
-out = os.path.join(D, 'first-stage.a52sxq.list')
+out = os.path.join(D, 'first-stage.a73xq.list')
 with open(out, 'w') as f:
     for m in order: f.write(path[m] + '\n')
 size = sum(os.path.getsize(os.path.join(R, path[m])) for m in order)

@@ -72,7 +72,7 @@ for v in builtin dt; do
 		chk "SMK: platform bound: 1" "platform driver bound to soc:argos (no icc: DDR none)"
 	else
 		chk "SMK: dt: no argos node" "no DT node"
-		chk "SMK: status0 source: builtin" "built-in A52s table"
+		chk "SMK: status0 source: builtin" "built-in A73 table"
 		chk "SMK: platform bound: 0" "no platform device"
 	fi
 	if grep -aqE "WARNING:|BUG:|Call trace|Oops|unsupported RELA" "$C"; then echo "FAIL kernel warning/oops"; f=1; else echo "ok   no WARN/BUG/oops"; fi

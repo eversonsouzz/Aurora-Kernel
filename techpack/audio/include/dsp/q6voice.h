@@ -1979,7 +1979,7 @@ struct common_data {
 	uint32_t voice_host_pcm_mem_handle;
 
 	struct mutex common_lock;
-	/* a52sxq: guards cal_mem_map_table/cal_mem_handle in voice_map_cal_memory() */
+	/* a73xq: guards cal_mem_map_table/cal_mem_handle in voice_map_cal_memory() */
 	struct mutex cal_map_lock;
 
 	struct mvs_driver_info mvs_info;

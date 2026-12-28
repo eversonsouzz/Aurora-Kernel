@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * a52sxq video codec (Venus/iris2) for the forward-ported 5.4 msm_vidc
+ * a73xq video codec (Venus/iris2) for the forward-ported 5.4 msm_vidc
  * (drivers612/gpu-video/video, msm-vidc.ko) on the Qualcomm 6.12 base
  * (bsp612/out/dist/dtb/yupik.dtb, downstream bindings).
  *
- * Source of every value: the tree the phone boots, downstream-dt/a52sxq-r02.dts
+ * Source of every value: the tree the phone boots, downstream-dt/a73xq-r02.dts
  * node /soc/qcom,vidc (line 19233), which is Qualcomm's yupik-vidc.dtsi
  * unchanged: the Samsung dts sources (arch/arm64/boot/dts/samsung/) do not
  * touch the video node, so hardware revisions 3 and 4 are identical here.
@@ -38,7 +38,7 @@
 	 * Venus firmware, where the phone's 5.4 map has it (5.4 label
 	 * pil_video_mem, node name cvp@8b200000, 5 MiB). The 6.12 base leaves
 	 * 0x8b200000..0x8b6fffff unreserved (pil_camera_mem ends at 0x8b200000,
-	 * pil_ipa_fw_mem starts at 0x8b700000). If the a52sxq memory-map
+	 * pil_ipa_fw_mem starts at 0x8b700000). If the a73xq memory-map
 	 * fragment already defines this node, delete it here.
 	 */
 	pil_video_mem: cvp@8b200000 {

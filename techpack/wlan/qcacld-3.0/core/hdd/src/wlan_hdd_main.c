@@ -4565,7 +4565,7 @@ static inline int hdd_rtpm_tput_policy_get_vote(struct hdd_context *hdd_ctx)
 /*
  * Samsung: publish the driver state, version string and soft AP capabilities
  * in /sys/wifi/{qcwlanstate,wifiver,softap} (kept by icnss2). Formats are
- * the SM-A528B 5.4 driver's.
+ * the SM-A736B 5.4 driver's.
  */
 static void hdd_sec_sysfs_update_driver_status(struct hdd_context *hdd_ctx,
 					       int32_t status)
@@ -16295,7 +16295,7 @@ static QDF_STATUS hdd_open_concurrent_interface(struct hdd_context *hdd_ctx)
 	/*
 	 * Samsung: gEnableConcurrentSTA names the soft AP interface (swlan0).
 	 * It is opened in SAP mode with an address derived from the
-	 * provisioned one, as in the SM-A528B 5.4 driver.
+	 * provisioned one, as in the SM-A736B 5.4 driver.
 	 */
 	if (hdd_ctx->num_provisioned_addr &&
 	    !(hdd_ctx->provisioned_mac_addr[0].bytes[0] & 0x02)) {

@@ -23,7 +23,7 @@
 #include <linux/netlink.h>
 #include <linux/audit.h>
 
-/* include/sdp/dek_common.h, dek_ioctl.h, pub_crypto_emul.h, fs_handler.h of the 5.4 A52s kernel */
+/* include/sdp/dek_common.h, dek_ioctl.h, pub_crypto_emul.h, fs_handler.h of the 5.4 A73 kernel */
 #define DEK_MAXLEN 400
 #define KEK_MAXLEN (2048 / 4 + 4)
 #define DH_MAXLEN 256

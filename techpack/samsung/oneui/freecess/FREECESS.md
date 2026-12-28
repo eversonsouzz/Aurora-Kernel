@@ -4,7 +4,7 @@ State 2026-11-22: built against bsp612, QEMU-tested on the bsp612 GKI Image (bot
 **Not loaded on a phone, not run against the real framework.**
 
 `freecess.ko` registers netlink protocol 27 (`NETLINK_KFREECESS`) and sends the same reports as the
-Samsung code that is built into the 5.4 A52s kernel (`drivers/staging/android/freecess*.c` + patches in
+Samsung code that is built into the 5.4 A73 kernel (`drivers/staging/android/freecess*.c` + patches in
 binder.c, binder_alloc.c, signal.c) and into the S26 6.12 kernel (same files, GKI core patched).
 Here the GKI Image is not patched: every report hangs on an Android vendor hook or on netfilter.
 
@@ -49,7 +49,7 @@ bug) and `tools/frztest` on white cable. Not yet run on a One UI phone.
 
 ## 2. Hook map
 
-| Samsung call site (5.4 A52s = S26 6.12) | GKI android16-6.12 hook used | Result |
+| Samsung call site (5.4 A73 = S26 6.12) | GKI android16-6.12 hook used | Result |
 |---|---|---|
 | `netlink_kernel_create(NETLINK_KFREECESS)` built in | same call from the module (`__netlink_kernel_create` is exported, protocol 27 is free in GKI) | same |
 | binder.c `binder_transaction()`: `freecess_sync_binder_report()` | `android_vh_binder_trans(target_proc, proc, thread, tr)`, the line above Samsung's call in S26 | same |
@@ -100,7 +100,7 @@ later with the module option `max_version=6` (insmod argument in the stage list)
 - A v1-frozen task does not die from SIGKILL until thawed (QEMU: alive after the kill, dead after
   the move to the root), on 6.12 as on 5.4. That is what MOD_SIG is for: kill -> report ->
   `unfreezeForAppDied`. A cgroup2-frozen task dies at once.
-- **`freezer.killable`**: `vendor/etc/init/hw/init.a52sxq.rc:41` writes
+- **`freezer.killable`**: `vendor/etc/init/hw/init.a73xq.rc:41` writes
   `/dev/freezer/frozen/freezer.killable 1`. Neither the Lineage 5.4 tree, nor the bone-machine 5.4
   kernel the port runs on, nor the S26 6.12 source has such a file (grep: no `killable` in any
   `legacy_freezer.c`/`freezer.c`), and nothing in services.jar or the native libs names it. On 5.4
@@ -114,7 +114,7 @@ later with the module option `max_version=6` (insmod argument in the stage list)
 ## 5. ROM-side lines needed
 
 With the default (`max_version=1`): **none**. Already in the port:
-- `vendor/etc/init/hw/init.a52sxq.rc` (on init): `mkdir /dev/freezer`, `mount cgroup none
+- `vendor/etc/init/hw/init.a73xq.rc` (on init): `mkdir /dev/freezer`, `mount cgroup none
   /dev/freezer freezer`, `mkdir frozen`/`thaw`, `write frozen/freezer.state FROZEN`, chowns;
 - `system/etc/init/hw/init.rc:522-557`: `frozen`, `olaf`, `abnormal` + owners/modes;
 - `task_profiles.json`: `SFrozen`/`SUnfrozen`/`Slowdown*`/`Olaf*` on `/dev/freezer`.
@@ -132,7 +132,7 @@ To switch Freecess off again: do not load the module (the framework's quiet path
 
 ## 6. /sys/class/nfc_sec/pvdd (drivers612/nfc)
 
-`init.nfc.samsung.rc` writes "1" (late-init), "2" (post-fs-data), "3" (boot). The 5.4 A52s kernel has
+`init.nfc.samsung.rc` writes "1" (late-init), "2" (post-fs-data), "3" (boot). The 5.4 A73 kernel has
 no such node (`# CONFIG_NFC_PVDD_LATE_ENABLE is not set`; its store is under that ifdef): the writes
 fail with ENOENT and PVDD is enabled in probe. The S26 donor's store (nxp_combined) is write-only and
 acts on '1' only. The 6.12 `nfc_sec.ko` now has the node (write-only 0200, while the driver is bound):

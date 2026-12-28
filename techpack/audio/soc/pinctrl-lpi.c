@@ -723,7 +723,7 @@ static int lpi_pinctrl_probe(struct platform_device *pdev)
 	}
 
 	/*
-	 * a52sxq 6.12 (2026-11-18): the hw-vote clocks below come from audio-ref-clk siblings
+	 * a73xq 6.12 (2026-11-18): the hw-vote clocks below come from audio-ref-clk siblings
 	 * (vote_lpass_core_hw / vote_lpass_audio_hw, children of q6core-audio like this device).
 	 * Further down a failed devm_clk_get() is swallowed (clock NULL, probe returns 0), so when
 	 * this device happens to probe before its clock provider (rb28/rb30 real boot, first-stage

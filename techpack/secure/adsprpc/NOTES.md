@@ -1,4 +1,4 @@
-# Legacy FastRPC (adsprpc) for the Qualcomm 6.12 BSP — a52sxq
+# Legacy FastRPC (adsprpc) for the Qualcomm 6.12 BSP — a73xq
 
 State 2026-11-11: **builds** (`frpc-adsprpc.ko`, no warnings, no unresolved symbols,
 vermagic `6.12.81-4k-g8a69376da734`). Never loaded on hardware.
@@ -6,12 +6,12 @@ vermagic `6.12.81-4k-g8a69376da734`). Never loaded on hardware.
 ## What is here
 | File | What |
 |---|---|
-| `adsprpc.c`, `adsprpc_612.h`, `trace/` | the 5.4 driver on 6.12. Base: `donors/redwood-6.12/modules/adsprpc` (same SoC, same BSP), plus the a52sxq changes below |
+| `adsprpc.c`, `adsprpc_612.h`, `trace/` | the 5.4 driver on 6.12. Base: `donors/redwood-6.12/modules/adsprpc` (same SoC, same BSP), plus the a73xq changes below |
 | `adsprpc_compat.c` | 32-bit ioctl face, new for 6.12 (redwood has none). `#include`d by `adsprpc.c` |
 | `adsprpc_shared.h` | byte-identical to the phone's `drivers/char/adsprpc_shared.h` (`cmp` clean) |
-| `a52sxq-fastrpc.dtsi` | `qcom,msm_fastrpc` + 16 context banks from `downstream-dt/a52sxq-r02.dts`; compiles on top of `bsp612/devicetree/qcom/yupik.dts` with the BSP's dtc |
-| `a52sxq-vs-redwood.patch` | every change made to the donor code |
-| `port-vs-a52s-5.4.diff` | this `adsprpc.c` against the phone's 5.4 `adsprpc.c` (what the port changed in total) |
+| `a73xq-fastrpc.dtsi` | `qcom,msm_fastrpc` + 16 context banks from `downstream-dt/a73xq-r02.dts`; compiles on top of `bsp612/devicetree/qcom/yupik.dts` with the BSP's dtc |
+| `a73xq-vs-redwood.patch` | every change made to the donor code |
+| `port-vs-a73-5.4.diff` | this `adsprpc.c` against the phone's 5.4 `adsprpc.c` (what the port changed in total) |
 | `redwood-fastrpc.dtsi.ref` | redwood's DT, reference only |
 | `build.sh` | `./build.sh` (reads `bsp612/`, writes only here); `./build.sh clean` |
 
@@ -67,7 +67,7 @@ Module parameter: `signoff` (see Samsung differences).
   That is 19 defined numbers (9 = GETPERF is commented out in the phone's header, 16 unused);
   the "20 ioctls" count includes the removed GETPERF.
 
-## Changes against the redwood donor (`a52sxq-vs-redwood.patch`)
+## Changes against the redwood donor (`a73xq-vs-redwood.patch`)
 1. **32-bit ioctls** (`adsprpc_compat.c`, `.compat_ioctl`). The phone's compat struct layouts and
    ioctl numbers are copied verbatim from its 5.4 `adsprpc_compat.c`. 5.4 built 64-bit copies in
    user memory with `compat_alloc_user_space()` (removed in 5.11) and re-entered the native
@@ -94,7 +94,7 @@ Module parameter: `signoff` (see Samsung differences).
    `dev_pm_qos_add/update_request` (1 when the effective constraint changed).
 5. `Kbuild`: soc-repo headers in front (`SOCINCLUDE`), `build.sh`.
 
-Inherited from redwood unchanged (their 5.4 → 6.12 work, all in `port-vs-a52s-5.4.diff`):
+Inherited from redwood unchanged (their 5.4 → 6.12 work, all in `port-vs-a73-5.4.diff`):
 SSR via `qcom_register_ssr_notifier` (subsystem names mapped adsp→lpass etc.), PDR via
 `pdr_handle_alloc/pdr_add_lookup`, `hyp_assign_phys` via `qcom_scm_assign_mem`, rpmsg channel →
 domain by `qcom,glink-label` of the glink edge (6.12 yupik has "lpass" and "cdsp": matches),
@@ -127,7 +127,7 @@ in-kernel `ion_alloc()` face is needed here. The only ION-era dependency was the
 `ION_FLAG_CACHED`, today every buffer is treated as cached and gets cache maintenance).
 
 ## Device tree
-`a52sxq-fastrpc.dtsi`: see its header. SIDs checked by script against the phone's tree
+`a73xq-fastrpc.dtsi`: see its header. SIDs checked by script against the phone's tree
 (identical set to redwood's, same SoC). Uses `iommu-addresses` instead of the deprecated
 `qcom,iommu-dma-addr-pool`; keeps `qcom,iommu-faults` (6.12 arm-smmu parses it). The 6.12
 yupik.dtsi has no FastRPC node of either generation, so no conflict; it already has

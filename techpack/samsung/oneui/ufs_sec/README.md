@@ -6,8 +6,8 @@ soc-repo ufs-qcom stack. It is a separate module and does not change the UFS dri
 Built offline only. It has not been loaded on a phone.
 
 ## Reference (what 5.4 really has)
-These sources are confirmed to match the stock FWK4 kernel (`5.4.233-qgki-27763529-abA528BXXU5FWK4`,
-extracted from `~/git/MonsterROM/out/fw/SM-A528B_BTU/kernel/boot.img`). `strings` finds
+These sources are confirmed to match the stock FWK4 kernel (`5.4.233-qgki-27763529-abA736BXXUAGYH8`,
+extracted from `~/git/MonsterROM/out/fw/SM-A736B_BTU/kernel/boot.img`). `strings` finds
 `ufs_set_sec_unique_number`, the 10x`%02X` format, `man_id`, `transferred_cnt`, `SEC_UFS_op_cnt`
 and the JSON formats in it, and **no `unique_number` attribute**. The node list and modes match
 `research/blob-uapi-evidence/sec_detail.txt` (a live 5.4 phone).
@@ -55,7 +55,7 @@ byte difference. The one remaining risk is the read failing or running before UF
 which would give an empty UN. The work waits for that state.
 
 ### Why no scsi_host/host0/unique_number by default
-5.4 on the A52s never had it. The OneUI init.rc labels that block "legacy", and the
+5.4 on the A73 never had it. The OneUI init.rc labels that block "legacy", and the
 `/sys/class/sec/ufs` block "# UFS from R OS". Every framework and engmode reader tries
 `scsi_host/host0/unique_number` first and then falls back to `/sys/class/sec/ufs/un`, so with the
 same string the result is the same either way. Two readers differ:

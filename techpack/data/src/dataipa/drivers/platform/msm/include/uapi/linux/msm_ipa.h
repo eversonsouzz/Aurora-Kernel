@@ -139,7 +139,7 @@
 #define IPA_IOCTL_DEL_UC_ACT_ENTRY              84
 #define IPA_IOCTL_SET_SW_FLT                    85
 /*
- * a52sxq: the vendor ipacm/libipanat were built with the 5.4 header, so every
+ * a73xq: the vendor ipacm/libipanat were built with the 5.4 header, so every
  * number, enum value and struct layout the 5.4 header has must stay as it is
  * there (drivers612/conn/data/abi-check.py compares the two). Numbers the 5.4
  * header uses and this driver does not handle stay reserved:
@@ -161,7 +161,7 @@
 /**
  * max size of the header to be inserted
  */
-#define IPA_HDR_MAX_SIZE 64 /* a52sxq: 5.4 ABI (r30: 255) */
+#define IPA_HDR_MAX_SIZE 64 /* a73xq: 5.4 ABI (r30: 255) */
 
 /**
  * max size of the name of the resource (routing table, header)
@@ -938,7 +938,7 @@ enum ipa_sockv5_event {
 #define IPA_SOCKV5_EVENT_MAX IPA_SOCKV5_EVENT_MAX
 };
 
-/* a52sxq: 5.4 event values from here on; the r30-only event is last */
+/* a73xq: 5.4 event values from here on; the r30-only event is last */
 enum ipa_sw_flt_event {
 	IPA_SW_FLT_EVENT = IPA_SOCKV5_EVENT_MAX,
 	IPA_SW_FLT_EVENT_MAX
@@ -1118,7 +1118,7 @@ enum ipa_hw_type {
 #define IPA_HW_v6_0 IPA_HW_v6_0
 
 /*
- * a52sxq: 5.4 ABI. The 5.4 struct ipa_rule_attrib ends in p_exception +
+ * a73xq: 5.4 ABI. The 5.4 struct ipa_rule_attrib ends in p_exception +
  * struct ipa_field_val_equation_gen (164 bytes, r30: 152). The driver does
  * not read them; they keep every struct that embeds the attrib at the 5.4
  * size and member offsets.
@@ -1772,7 +1772,7 @@ struct ipa_eth_II_to_eth_II_ex_procparams {
 	uint32_t reserved : 15;
 };
 
-/* a52sxq: 5.4 ABI, tail members of struct ipa_hdr_proc_ctx_add (unused here) */
+/* a73xq: 5.4 ABI, tail members of struct ipa_hdr_proc_ctx_add (unused here) */
 struct ipa_wwan_to_eth_II_ex_procparams {
 	uint32_t input_ethhdr_negative_offset : 8;
 	uint32_t output_ethhdr_negative_offset : 8;
@@ -1827,7 +1827,7 @@ struct ipa_hdr_proc_ctx_add {
 	struct ipa_l2tp_hdr_proc_ctx_params l2tp_params;
 	struct ipa_eogre_hdr_proc_ctx_params eogre_params;
 	struct ipa_eth_II_to_eth_II_ex_procparams generic_params;
-	/* a52sxq: 5.4 ABI tail (60 bytes, r30: 48); not read by this driver */
+	/* a73xq: 5.4 ABI tail (60 bytes, r30: 48); not read by this driver */
 	struct ipa_wwan_to_eth_II_ex_procparams generic_params_v2;
 	struct ipa_gre_hdr_proc_ctx_params gre_params;
 };
@@ -2762,7 +2762,7 @@ struct ipa_ioc_nat_pdn_entry {
  */
 struct ipa_ioc_vlan_iface_info {
 	char name[IPA_RESOURCE_NAME_MAX];
-	uint16_t vlan_id;	/* a52sxq: 5.4 ABI (r30: uint8_t) */
+	uint16_t vlan_id;	/* a73xq: 5.4 ABI (r30: uint8_t) */
 };
 
 /**
@@ -2934,7 +2934,7 @@ struct ipa_wlan_msg {
 	char name[IPA_RESOURCE_NAME_MAX];
 	uint8_t mac_addr[IPA_MAC_ADDR_SIZE];
 	int16_t if_index;
-	uint8_t ast_update;	/* a52sxq: 5.4 ABI (42 bytes) */
+	uint8_t ast_update;	/* a73xq: 5.4 ABI (42 bytes) */
 };
 
 /**
@@ -2947,7 +2947,7 @@ struct ipa_wlan_msg {
 enum ipa_wlan_hdr_attrib_type {
 	WLAN_HDR_ATTRIB_MAC_ADDR,
 	WLAN_HDR_ATTRIB_STA_ID,
-	WLAN_HDR_ATTRIB_TA_PEER_ID	/* a52sxq: 5.4 ABI */
+	WLAN_HDR_ATTRIB_TA_PEER_ID	/* a73xq: 5.4 ABI */
 };
 
 /**
@@ -2963,7 +2963,7 @@ struct ipa_wlan_hdr_attrib_val {
 	union {
 		uint8_t mac_addr[IPA_MAC_ADDR_SIZE];
 		uint8_t sta_id;
-		uint16_t ta_peer_id;	/* a52sxq: 5.4 ABI, puts u at offset 6 */
+		uint16_t ta_peer_id;	/* a73xq: 5.4 ABI, puts u at offset 6 */
 	} u;
 };
 
@@ -3438,7 +3438,7 @@ struct ipa_ioc_pdn_config {
 	union {
 		struct ipa_pdn_ip_collision_cfg {
 			__u32 pdn_ip_addr;
-			__u16 vlan_id;	/* a52sxq: 5.4 ABI */
+			__u16 vlan_id;	/* a73xq: 5.4 ABI */
 		} collison_cfg;
 
 		struct ipa_pdn_ip_passthrough_cfg {
@@ -3573,7 +3573,7 @@ struct ipa_ioc_ext_router_info {
 	char pdn_name[IPA_RESOURCE_NAME_MAX];
 	uint32_t ipv6_addr[4];
 	uint32_t ipv6_mask[4];
-	/* a52sxq: 5.4 ABI tail; no handler for this ioctl in the driver */
+	/* a73xq: 5.4 ABI tail; no handler for this ioctl in the driver */
 	int num_of_idu_prefix_mapping;
 	uint32_t idu_wan_ip[IPA_PREFIX_MAPPING_MAX][4];
 	uint32_t idu_client_prefix[IPA_PREFIX_MAPPING_MAX][4];

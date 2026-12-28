@@ -9,7 +9,7 @@ ifneq (,$(filter $(CONFIG_MSM_GLOBAL_SYNX), y m))
 ccflags-y += -I$(srctree)/drivers/media/platform/msm/synx
 endif
 
-CAM_CONF ?= a52sxq_camera_conf.h
+CAM_CONF ?= a73xq_camera_conf.h
 ccflags-y += -I$(src)/../compat -I$(src)/../compat/ioncompat-include -I$(src)/../compat/ioncompat-include/uapi -I$(src)/../include/uapi/camera -I$(src)/../include/uapi -I$(src)/../include -include $(src)/../compat/$(CAM_CONF) -include $(src)/../compat/cam_compat_612.h
 
 camera-y := \
@@ -238,7 +238,7 @@ obj-$(CONFIG_SPECTRA_CAMERA) += camera.o
 ifeq ($(CONFIG_SPECTRA_CAMERA),m)
 endif
 
-# ---- a52sxq 6.12 port additions (drivers612/camera/Kbuild.tail) ----
+# ---- a73xq 6.12 port additions (drivers612/camera/Kbuild.tail) ----
 ccflags-y += -I$(srctree)/techpack/qcom-soc/include -I$(srctree)/techpack/qcom-soc/include/uapi
 CFLAGS_cam_trace.o := -I$(src)/cam_utils
 # 5.4 structs end in one-element arrays used as flexible arrays; GKI's

@@ -657,7 +657,7 @@ struct sde_connector {
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 	/* IchthysOS: last "fingerprint_mask" property value seen at pre_kickoff (edge detection) */
 	u32 ichthys_finger_mask_prop;
-	/* a52sxq: FOD (UDFPS) dim layer staged in the last kicked-off crtc state */
+	/* a73xq: FOD (UDFPS) dim layer staged in the last kicked-off crtc state */
 	bool ichthys_fod_layer;
 #endif
 	bool misr_event_notify_enabled;

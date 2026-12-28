@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# a52sxq / drivers612/conn: one external-module tree for the whole data path, so one
+# a73xq / drivers612/conn: one external-module tree for the whole data path, so one
 # Module.symvers resolves gsim -> ipam -> rmnet_ctl -> rmnet_core -> rmnet_* in a single
 # `make M=` run. This replaces the bazel ddk_module graph of the three techpacks
 # (dataipa/define_modules.bzl, datarmnet/define_modules.bzl, datarmnet-ext/*/define_*.bzl).

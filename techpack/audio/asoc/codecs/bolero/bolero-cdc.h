@@ -60,7 +60,7 @@ enum {
 	BOLERO_MACRO_EVT_RX_PA_GAIN_UPDATE,
 	BOLERO_MACRO_EVT_HPHL_HD2_ENABLE, /* Enable HD2 cfg for HPHL */
 	BOLERO_MACRO_EVT_HPHR_HD2_ENABLE, /* Enable HD2 cfg for HPHR */
-	SEC_BOLERO_MACRO_EVT_IMPED_TRUE, /* a52sxq: Samsung imped offset (5.4) */
+	SEC_BOLERO_MACRO_EVT_IMPED_TRUE, /* a73xq: Samsung imped offset (5.4) */
 };
 
 enum {

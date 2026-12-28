@@ -33,7 +33,7 @@ Galaxy A73 5G-ն օգտագործում է **Qualcomm Snapdragon 778G (`SM7325` 
 
 ### Փուլ 2 — Կիրառել նվազագույն փոփոխություններ ACK միջուկում (պահել GKI-ն մաքուր)
 Aurora Kernel-ում ACK միջուկը մնում է գրեթե ամբողջությամբ անձեռնմխելի, որպեսզի պահպանվի խիստ `android16-6.12` GKI համատեղելիությունը (սա է նաև պատճառը, որ **KernelSU LKM**-ը և երրորդ կողմի `AnyKernel3` GKI պատկերներն աշխատում են միանգամից՝ առանց միջուկի ներսում որևէ պատչի)։ Aurora-ի սեփական `Image`-ում կա ընդամենը 2 հիմնական փոփոխություն՝
-1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h). սահմանել `COMMAND_LINE_SIZE`-ը **`4096`** — Samsung-ի ABL բեռնիչը (bootloader) ավելացնում է ~3.2 ԿիԲ bootargs, մինչդեռ Linux-ի լռելյայն `2048`-ը կտրում է դրանք։ *(Երրորդ կողմի 2048-բայթանոց GKI պատկերների համար `a52sxq_dsp_boot.ko`-ն նաև հայելավորում է չկտրված `/chosen/bootargs`-ը `/firmware/android`-ում — տե՛ս Բաժին 13։)*
+1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h). սահմանել `COMMAND_LINE_SIZE`-ը **`4096`** — Samsung-ի ABL բեռնիչը (bootloader) ավելացնում է ~3.2 ԿիԲ bootargs, մինչդեռ Linux-ի լռելյայն `2048`-ը կտրում է դրանք։ *(Երրորդ կողմի 2048-բայթանոց GKI պատկերների համար `a73xq_dsp_boot.ko`-ն նաև հայելավորում է չկտրված `/chosen/bootargs`-ը `/firmware/android`-ում — տե՛ս Բաժին 13։)*
 2. [`fs/exfat/dir.c`](../fs/exfat/dir.c). exFAT պանակների նախաընթերցման (readahead) + `blk_start_plug` օպտիմալացում՝ Android/Samsung պահեստում SD քարտի պանակների արագ ցուցադրման համար։ *(Երրորդ կողմի չպատչավորված GKI պատկերների համար Aurora-ն տրամադրում է նաև ծառից դուրս KMI-մաքուր **`exfat_aurora.ko`** մոդուլը — տե՛ս Բաժին 13։)*
 
 ### Փուլ 3 — Կառուցել մաքուր GKI (`out/gki`) + նախապատրաստել `qcom-soc` (`out/lahaina`)
@@ -58,7 +58,7 @@ Aurora Kernel-ում ACK միջուկը մնում է գրեթե ամբողջո�
 ### Փուլ 6 — Տեղափոխել սարքի դրայվերները (`techpack/`) մեկական ենթահամակարգով
 Երբ հեռախոսը բեռնվում է, և դուք ունեք `dmesg` + `logcat`, միացրեք ենթահամակարգերը հետևյալ հերթականությամբ՝
 1. **Էկրան + Սենսորային շերտ (Display + Touch)** (տեսողական ելք + փոխազդեցություն + VBUS լիցքավորիչի աղմուկի ճնշում)։
-2. **Սնուցում / Մարտկոց / USB** (S2MU106 + SM5451 + `sec-battery` + `a52sxq_usb_glue` extcon → `dwc3-msm`)։
+2. **Սնուցում / Մարտկոց / USB** (S2MU106 + SM5451 + `sec-battery` + `a73xq_usb_glue` extcon → `dwc3-msm`)։
 3. **GPU (`msm_kgsl`) + Վիդեո (`msm-vidc`՝ `.mdt`-ով) + Աուդիո (Bolero + Cirrus CS35L41)**։
 4. **Wi-Fi / BT (`qcacld-3.0`, `icnss2`) + Մոդեմ (`dataipa`, `datarmnet`, `dev_ril_bridge`, QRTR SSR ioctl)**։
 5. **Տեսախցիկ (Spectra 6.12) + Օպտիկական մատնահետք (Goodix GW9558X) + NFC (PN547) + Սենսորներ (ADSP)**։
@@ -105,15 +105,15 @@ flowchart TD
 4. **`dtbs`** — Կառուցում է բազային `yupik.dtb`-ն (`DTC_FLAGS=-@`)։
 5. **`collect`** *(և `hydrate`՝ քեշավորված CI-ի համար)* — Հավաքում է `Image`, `yupik.dtb`, մաքրված (stripped) մոդուլները և `out/sdk`-ն։
 6. **`secure`** — `ioncompat` + `securemsm`։
-7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm` (4 A73 AMOLED վահանակ, արտահանում է `ss_a52_drb_set_registrar()`) + `qfprom-sys` + `msm_kgsl` (Adreno 642L, KMI-մաքուր `kernfs_find_and_get` devfreq մուտք)։
+7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm` (4 A73 AMOLED վահանակ, արտահանում է `ss_a73_drb_set_registrar()`) + `qfprom-sys` + `msm_kgsl` (Adreno 642L, KMI-մաքուր `kernfs_find_and_get` devfreq մուտք)։
 8. **`touch`** — `sec_core` (`SEC_INPUT_VBUS=1`-ով և `sec_input_vbus_bind_ops()`-ով) + Synaptics S3908 (լիցքավորիչի աղմուկի ճնշման ռեժիմ) + `sec_vibrator` + `dc_vibrator`։
 9. **`wifibt`** — `subsys_compat` + `btpower` + `bt_fm_slim` + WCN6750 `wlan-platform` + `wlan.ko` (5 ԳՀց կարգավորիչ պահեստային անցումով չաջակցվող երկրի կոդերի համար, ինչպիսիք են `SY` → `AE`, ինչպես նաև ապակողպված 5 ԳՀց Wi-Fi + Մոբայլ Հոթսփոթ համատեղ աշխատանքով)։
-10. **`compat`** — `frpc-adsprpc` + `a52sxq_bwcompat` + `a52sxq_dsp_boot` (կիրառում է [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf)-ը և [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf)-ը անմիջապես միջուկի տարածքում՝ առանց SELinux մերժումների, և `first_stage_init`-ի ժամանակ հայելավորում է `/chosen/bootargs` `androidboot.*`-ը `/firmware/android`-ում)։
-11. **`power`** — A73-ի սնուցման ամբողջական ստեկ (`A73=1`). `sb-core`, `sec-battery`, `sec-direct-charger`, `s2mu106` (MFD, լիցքավորիչ, pmeter, մարտկոցի չափիչ, MUIC, USB-PD, LED-ներ), `sm5451-charger`, `a52sxq_usb_glue` (extcon կամուրջ դեպի `dwc3-msm`), `usb_notify_layer` (փոխանցում է VBUS ծանուցիչի ops-ը `sec_common_fn`-ին), `sec_thermistor` (Samsung sysfs + `ap-therm`/`pa-therm`/`wf-therm` ջերմային գոտիներ), `s2mpb03`։
+10. **`compat`** — `frpc-adsprpc` + `a73xq_bwcompat` + `a73xq_dsp_boot` (կիրառում է [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf)-ը և [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf)-ը անմիջապես միջուկի տարածքում՝ առանց SELinux մերժումների, և `first_stage_init`-ի ժամանակ հայելավորում է `/chosen/bootargs` `androidboot.*`-ը `/firmware/android`-ում)։
+11. **`power`** — A73-ի սնուցման ամբողջական ստեկ (`A73=1`). `sb-core`, `sec-battery`, `sec-direct-charger`, `s2mu106` (MFD, լիցքավորիչ, pmeter, մարտկոցի չափիչ, MUIC, USB-PD, LED-ներ), `sm5451-charger`, `a73xq_usb_glue` (extcon կամուրջ դեպի `dwc3-msm`), `usb_notify_layer` (փոխանցում է VBUS ծանուցիչի ops-ը `sec_common_fn`-ին), `sec_thermistor` (Samsung sysfs + `ap-therm`/`pa-therm`/`wf-therm` ջերմային գոտիներ), `s2mpb03`։
 12. **`audio`** — Bolero + Q6/ADSP + Cirrus Logic CS35L41 (`snd-soc-wm-adsp`, `snd-soc-cirrus-amp`, `snd-soc-cs35l41-i2c`) + `sec_audio_sysfs`։
 13. **`video`** — Venus/iris2 `msm-vidc.ko` (բաժանված `.mdt` ծրագրակազմի բեռնիչ)։
 14. **`fingerprint`** — Goodix GW9558X օպտիկական էկրանային մատնահետքի սենսոր (UDFPS)։
-15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a52_modem_guard` + `dev_ril_bridge` (փոխանցում է DRB ծանուցիչը `msm_drm`-ին)։
+15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a73_modem_guard` + `dev_ril_bridge` (փոխանցում է DRB ծանուցիչը `msm_drm`-ին)։
 16. **`nfc`** — NXP PN547 `nfc_sec.ko`։
 17. **`sensors`** — `adsp_factory_dlkm.ko` (KMI-մաքուր VFS փաթաթող շերտ + ուղիղ կապ `sec_vibrator`-ի հետ)։
 18. **`oneui`** — One UI համատեղելիության մոդուլներ + **`exfat_aurora.ko`** (ծառից դուրս KMI-մաքուր exFAT դրայվեր՝ պանակների նախաընթերցմամբ + `blk_start_plug`) + բնիկ Linux 6.12 `ntfs3.ko`։
@@ -134,7 +134,7 @@ flowchart TD
 | `a73xq-audio.dtsi` | Cirrus Logic CS35L41 ստերեո ուժեղացուցիչներ (`18-0040`, `18-0041`) + Bolero/WCD938x երթուղավորում։ |
 | `a73xq-camera.dtsi` | Բոլոր 6 տեսախցիկների սենսորները (108 ՄՊ + OIS + S2MPB03 PMIC)։ |
 | `a73xq-fingerprint.dtsi` | Goodix GW9558X ենթաէկրանային օպտիկական սենսոր։ |
-| `a73xq-wifibt.dtsi` / `a52sxq-conn-wifibt.dtsi` | WCN6750 (`icnss2`) և Bluetooth (`bt/bt-node.dtsi`)։ |
+| `a73xq-wifibt.dtsi` / `a73xq-conn-wifibt.dtsi` | WCN6750 (`icnss2`) և Bluetooth (`bt/bt-node.dtsi`)։ |
 | `a73xq-video.dtsi` / `gpu.dtsi` / `ipa.dtsi` / `fastrpc.dtsi` | Venus V4L2, Adreno 642L, DataIPA, FastRPC/ADSP։ |
 | `a73xq-nfc.dtsi` / `vibrator.dtsi` / `argos.dtsi` | NXP PN547 NFC, DC թրթռման շարժիչ, Argos ցանցային կարգավորում։ |
 
@@ -153,14 +153,14 @@ flowchart TD
    - Լրացնում է DTBO-ն և գործարկում նույն `libufdt` overlay ստուգիչը, որն օգտագործում է Samsung/Qualcomm ABL-ը՝ նախքան սարքի վրա գրելը կոտրված overlay-ները հայտնաբերելու համար։
 4. **Վենդորային cmdline (`vendor-cmdline.txt`) և մաքրված բազային Ramdisk.**
    - Բազային `vendor_boot-base.img`-ից **հեռացված են 94 հնացած 5.4.302 մոդուլներ** (չափը 8.00 ՄԲ-ից նվազեցնելով մինչև 1004 ԿԲ՝ միաժամանակ պահպանելով `header_version=3`, `first_stage_ramdisk/fstab.qcom` և Synaptics S3908 սենսորային էկրանի բոլոր 4 firmware-ները)։
-   - Սահմանում է `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a52sxq.k612vb=1` (պահանջվում է One UI `netbpfload.rc`-ի կողմից, որպեսզի 5.4-ի `netbpfload_a52b`-ի փոխարեն գործարկվի Tethering APEX-ի `netbpfload`-ը՝ կանխելով `netd1shot-fail`-ը), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`։
+   - Սահմանում է `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a73xq.k612vb=1` (պահանջվում է One UI `netbpfload.rc`-ի կողմից, որպեսզի 5.4-ի `netbpfload_a52b`-ի փոխարեն գործարկվի Tethering APEX-ի `netbpfload`-ը՝ կանխելով `netd1shot-fail`-ը), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`։
    - **`aosp`**-ի վրա նաև փոխանցում է **`androidboot.verifiedbootstate=orange`**, որպեսզի `init`-ը ճանաչի ապակողպված սարքը (վերասահմանելով Samsung ABL-ի դատարկ `androidboot.verifiedbootstate=`-ը) և բեռնի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.97`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24 / Android 17-ում։
-5. **Առաջին փուլի մոդուլների ramdisk (`first-stage.py` + `a52boot`) + խիստ KMI աուդիտ (`check-kmi-modules.py`).**
+5. **Առաջին փուլի մոդուլների ramdisk (`first-stage.py` + `a73boot`) + խիստ KMI աուդիտ (`check-kmi-modules.py`).**
    - Հաշվարկում է ճշգրիտ `depmod`/`modules.load` հերթականությունը առաջին և երկրորդ փուլի մոդուլների համար (`exfat_aurora.ko`-ն բեռնելով `sdfat.ko`-ից առաջ, իսկ `sec_vibrator.ko` + `dc_vibrator.ko`-ն՝ `adsp_factory_dlkm.ko`-ից առաջ)։
    - Գործարկում է [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py)-ը **յուրաքանչյուր փաթեթավորված `.ko`**-ի վրա՝ [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg)-ի նկատմամբ (սիմվոլներ + CRC-ներ՝ ճշգրիտ `modules.load` հերթականությամբ)՝ անմիջապես ձախողելով կառուցումը, եթե որևէ ոչ-KMI սիմվոլ ներթափանցի։
    - **`aosp`** ճյուղում փաթեթավորում է [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom)-ը `vendor_boot` ramdisk-ի մեջ (`ext4`/`f2fs`/`erofs`, առանց AVB)։
 6. **Ուղղակի TWRP ZIP (`boot.img` + `vendor_boot.img` + `dtbo.img`).**
-   - Օգտագործում է Rust-ով գրված `a52boot` գործիքը + `detzip.py`-ը՝ `out-aurora/`-ում դետերմինիստիկ TWRP ZIP և `SHA256SUMS` ստեղծելու համար։
+   - Օգտագործում է Rust-ով գրված `a73boot` գործիքը + `detzip.py`-ը՝ `out-aurora/`-ում դետերմինիստիկ TWRP ZIP և `SHA256SUMS` ստեղծելու համար։
 
 ---
 
@@ -173,13 +173,13 @@ flowchart TD
 | [`sec_common_fn.c`](../techpack/samsung/touch/src/sec_common_fn.c) | Ուղարկում է `KEY_BLACK_UI_GESTURE` (`0x1c7`) **միայն** `SPONGE_EVENT_TYPE_SINGLE_TAP`-ի համար՝ վերացնելով կեղծ թրթռումները AOSP/Axion-ում ապակողպված վիճակում մատնահետքի գոտուն հպվելիս։ |
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | Զրոյացնում է `vdd->finger_mask`-ը և `finger_mask_bl_level`-ը `ss_panel_off_post()`-ում, որպեսզի HBM-ը երբեք չմնա կպած էկրանն անջատելիս։ |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | Հեռացնում է `support_dex_mode;`-ը, որպեսզի AOSP-ում չգրանցվի `sec_touchpad` (`INPUT_PROP_POINTER`)՝ վերացնելով բեռնումից հետո կողպէկրանի մկնիկի ցուցիչը (պահվում է `oneui`-ում՝ DeX-ի համար)։ |
-| [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Միացնում են 80 մվ WALT `input_boost` (`1152000` silver / `1228800` gold) և չեզոք `policy4`/`policy7` `walt/boost = 0` AOSP-ի վրա (One UI-ն փոխարենը օգտագործում է Samsung-ի Touch Booster-ը)։ |
+| [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Միացնում են 80 մվ WALT `input_boost` (`1152000` silver / `1228800` gold) և չեզոք `policy4`/`policy7` `walt/boost = 0` AOSP-ի վրա (One UI-ն փոխարենը օգտագործում է Samsung-ի Touch Booster-ը)։ |
 | [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Փաթեթավորում են [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom)-ը և սահմանում `androidboot.verifiedbootstate=orange`, որպեսզի բեռնվի `/debug_ramdisk/adb_debug.prop`-ը (`ro.bpf.kver_override=6.12.97`)՝ ուղղելով `netd1shot-fail`-ը LineageOS 24-ում։ |
 
 ### Ընդհանուր բարելավումներ՝ ներդրված երկու ճյուղերում էլ (`oneui` և `aosp`)
 - **Միասնական խիստ `android16-6.12` GKI KMI.** բոլոր վենդորային մոդուլներն անցնում են `check-kmi-modules.py` ստուգումը `gki/aarch64/abi.stg`-ի նկատմամբ՝ թույլ տալով անմիջապես օգտագործել երրորդ կողմի `AnyKernel3` GKI պատկերներ (Google GKI, WildKernels, KernelSU-Next, SUSFS) — ամբողջական մանրամասների համար տե՛ս Բաժին 13։
 - **`exfat_aurora.ko`.** ծառից դուրս KMI-մաքուր exFAT դրայվեր՝ պանակների նախաընթերցմամբ + `blk_start_plug`, որը `first_stage_init`-ի ժամանակ փոխարինում է ներկառուցված չպատչավորված GKI `exfat`-ին, որպեսզի SD քարտի պանակների ցուցադրումը մնա արագ թե՛ One UI-ում, թե՛ AOSP-ում՝ նույնիսկ երրորդ կողմի GKI պատկերների դեպքում։
-- **`/chosen/bootargs` → `/firmware/android` հայելավորում (`a52sxq_dsp_boot.ko`).** վերականգնում է `ro.boot.em.model`, `ro.boot.rp`, `ro.boot.bootloader` արժեքները և WPSS Wi-Fi firmware-ի ընտրությունը, երբ երրորդ կողմի GKI պատկերները կտրում են `/proc/cmdline`-ը `COMMAND_LINE_SIZE=2048`-ի վրա։
+- **`/chosen/bootargs` → `/firmware/android` հայելավորում (`a73xq_dsp_boot.ko`).** վերականգնում է `ro.boot.em.model`, `ro.boot.rp`, `ro.boot.bootloader` արժեքները և WPSS Wi-Fi firmware-ի ընտրությունը, երբ երրորդ կողմի GKI պատկերները կտրում են `/proc/cmdline`-ը `COMMAND_LINE_SIZE=2048`-ի վրա։
 - **Մոդեմի SSR QRTR ioctl ([`af_qrtr.c`](../techpack/qcom-soc/net/qrtr/af_qrtr.c)).** իրականացնում է Samsung-ի `IPC_SUB_IOCTL_SUBSYS_GET_RESTART` (`0x8024c800`) ioctl-ը՝ օգտագործելով KMI-ով արտահանված `rproc_report_crash(rproc, RPROC_FATAL_ERROR)`-ը `qcom,yupik-modem-pas`-ի վրա, ուղղելով `RADIO_UNAVAILABLE`-ը (բացակայող IMEI/baseband) One UI-ի առաջին բեռնման ժամանակ՝ Format Data / CSC նախակարգավորումից հետո։
 - **5 ԳՀց Wi-Fi երկրի կոդի պահեստային անցում (`qcacld-3.0`).** [`reg_utils.c`](../techpack/wlan/qca-wifi-host-cmn/umac/regulatory/core/src/reg_utils.c)-ը և [`wlan_hdd_regulatory.c`](../techpack/wlan/qcacld-3.0/core/hdd/src/wlan_hdd_regulatory.c)-ն չաջակցվող երկրի կոդերը (օրինակ՝ `SY`) վերահասցեավորում են `AE`-ի, որպեսզի 5 ԳՀց Wi-Fi-ը մնա միացված։
 - **5 ԳՀց Wi-Fi + Մոբայլ Հոթսփոթ համատեղ աշխատանք (`qcacld-3.0`).** [`wlan_scan_ucfg_api.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/dispatcher/src/wlan_scan_ucfg_api.c)-ն անտեսում է Samsung-ի vendor `skip_6g_and_indoor_freq_scan=1` INI կարգավորումը (`skip_6g_and_indoor_freq = false`), իսկ [`wlan_scan_manager.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/core/src/wlan_scan_manager.c)-ն պահպանում է պասիվ սկանավորման ժամանակը (110 մվ) non-DBS WCN6750-ում, որպեսզի 5 ԳՀց indoor/DFS ցանցերը մնան տեսանելի և օգտագործելի լրիվ արագությամբ՝ Հոթսփոթը (SoftAP) միացված ժամանակ։
@@ -187,7 +187,7 @@ flowchart TD
 - **`CONFIG_THERMAL_STATISTICS=y`** `vendor/a73xq_gki.fragment`-ում (վիճակագրություն Thermal HAL-ի / `dumpsys thermalservice`-ի համար)։
 - **Ստանդարտ ջերմային գոտիներ (`ap-therm`, `pa-therm`, `wf-therm`)**՝ գրանցված անմիջապես [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c)-ի ներսում (զրո DTS pinctrl կոնֆլիկտ, One UI sysfs-ը՝ անձեռնմխելի)։
 - **VoIP `VOIP_MAX_Q_LEN`** [`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c)-ում (`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`, `.periods_min = 2`, յուրաքանչյուր զանգի համար դինամիկ հիշողության հատկացում)։
-- **USB/MTP/ADB (`a52sxq_usb_glue`).** `dwc3-msm`-ը դինամիկ կերպով ստեղծում է `/sys/class/udc/a600000.dwc3`-ը մալուխը միացնելիս (`EXTCON_USB=true`). մալուխն անջատված վիճակում դատարկ `/sys/class/udc`-ն ակնկալվող վարքագիծ է։
+- **USB/MTP/ADB (`a73xq_usb_glue`).** `dwc3-msm`-ը դինամիկ կերպով ստեղծում է `/sys/class/udc/a600000.dwc3`-ը մալուխը միացնելիս (`EXTCON_USB=true`). մալուխն անջատված վիճակում դատարկ `/sys/class/udc`-ն ակնկալվող վարքագիծ է։
 - **KernelSU (LKM).** աշխատում է մաքուր և միանգամից, քանի որ `Image`-ը չփոփոխված GKI 6.12.97 է։
 
 ---
@@ -257,7 +257,7 @@ flowchart TD
     D --> E
     E --> F["3. Անցնում է Linux 6.12 Image-ին (մաքուր GKI կամ 3-րդ կողմի AnyKernel3)"]
     F --> G["4. Առաջին փուլի Init (բեռնում է ramdisk մոդուլները, exfat_aurora.ko, fstab.qcom)"]
-    G --> H["5. a52sxq_dsp_boot-ը հայելավորում է /chosen/bootargs -> /firmware/android; միացնում է /data (ICE raw բանալիներ)"]
+    G --> H["5. a73xq_dsp_boot-ը հայելավորում է /chosen/bootargs -> /firmware/android; միացնում է /data (ICE raw բանալիներ)"]
     H --> I["6. Երկրորդ փուլի Init (բեռնում է techpack/*.ko + կարդում ro.boot.*-ը DT-ից)"]
     I --> J["7. Android HAL-ներ, SurfaceFlinger, Zygote -> Հիմնական էկրան"]
 ```
@@ -268,10 +268,10 @@ flowchart TD
 | Կարգավորում | Տեղադրություն | Ինչու է պարտադիր |
 | --- | --- | --- |
 | **PROCA Magic (`0xecefecef`՝ `0x28` շեղման վրա)** | Հում `Image` վերնագիր (`PROCA_MAGIC=1`) | Samsung-ի ABL-ը ստուգում է այս 4 բայթը ARM64 միջուկի վերնագրում. առանց դրանց այն կարող է մերժել կամ ձախողել բեռնումը։ |
-| **`options qcom_scm a52_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | 5.4 դարաշրջանի TrustZone (TZ) ծրագրակազմը չի իրականացնում 6.12 SHM Bridge-ը. այն միացված թողնելն առաջացնում է TZ SCM խափանումներ/panic-ներ։ |
-| **`options qcom_ice a52_no_hwkm=1` + `options ufshcd_crypto_qti a52_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **Կրիտիկական է `/data`-ի համար։** 5.4 ծրագրակազմն ակնկալում է հում ICE (Inline Crypto Engine) բանալիներ՝ 6.12 HWKM-ի փոխարեն։ Առանց սրա `/data`-ն չի վերծանվում/չի միանում։ |
-| **`options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | Հետաձգում է աուդիո/ADSP դրայվերների նախնականացումը (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) մինչև ADSP-ի բեռնման ավարտը՝ կանխելով բեռնման մրցավազքի (race condition) խնդիրները։ |
-| **`options governor_msm_adreno_tz a52_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | Կարգավորում է Adreno 642L GPU-ի հաճախականության բարձրացման շեմը։ |
+| **`options qcom_scm a73_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | 5.4 դարաշրջանի TrustZone (TZ) ծրագրակազմը չի իրականացնում 6.12 SHM Bridge-ը. այն միացված թողնելն առաջացնում է TZ SCM խափանումներ/panic-ներ։ |
+| **`options qcom_ice a73_no_hwkm=1` + `options ufshcd_crypto_qti a73_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **Կրիտիկական է `/data`-ի համար։** 5.4 ծրագրակազմն ակնկալում է հում ICE (Inline Crypto Engine) բանալիներ՝ 6.12 HWKM-ի փոխարեն։ Առանց սրա `/data`-ն չի վերծանվում/չի միանում։ |
+| **`options a73xq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | Հետաձգում է աուդիո/ADSP դրայվերների նախնականացումը (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) մինչև ADSP-ի բեռնման ավարտը՝ կանխելով բեռնման մրցավազքի (race condition) խնդիրները։ |
+| **`options governor_msm_adreno_tz a73_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | Կարգավորում է Adreno 642L GPU-ի հաճախականության բարձրացման շեմը։ |
 
 ### Ինչպես է `first-stage.py`-ը կառուցում Ramdisk մոդուլների հերթականությունը
 [`scripts/aurora/first-stage.py`](../scripts/aurora/first-stage.py)-ը ավտոմատ կերպով որոշում է, թե որ `.ko` մոդուլները պետք է գտնվեն `vendor_boot` ramdisk-ում՝
@@ -415,21 +415,21 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 2. **Հեռացվել են բոլոր `__symbol_get()` / `__symbol_put()` կանչերը `techpack/`-ում.**
    - `__symbol_get` / `__symbol_put`-ը հեռացված են խիստ GKI միջուկներում։ Aurora-ն փոխարինել է միջմոդուլային յուրաքանչյուր կապ ուղղակի գրանցմամբ (push registration) կամ arm64-անվտանգ թույլ տվյալների նախնականացման ցուցիչներով (`R_AARCH64_ABS64`).
-     - `msm_drm` ↔ `dev_ril_bridge`. `msm_drm`-ն արտահանում է `ss_a52_drb_set_registrar()`, իսկ `dev_ril_bridge_init()`-ը փոխանցում է `register_dev_ril_bridge_event_notifier`-ը։
+     - `msm_drm` ↔ `dev_ril_bridge`. `msm_drm`-ն արտահանում է `ss_a73_drb_set_registrar()`, իսկ `dev_ril_bridge_init()`-ը փոխանցում է `register_dev_ril_bridge_event_notifier`-ը։
      - `sec_common_fn` ↔ `vbus_notifier`. `sec_common_fn`-ն արտահանում է `sec_input_vbus_bind_ops()`, իսկ `vbus_notifier_init()`-ը փոխանցում է VBUS ծանուցիչի ops-ը (պահպանելով լիցքավորիչի աղմուկի ճնշման ռեժիմը)։
      - `adsp_factory_dlkm` ↔ `sec_vibrator`. բեռնում է `sec_vibrator.ko` + `dc_vibrator.ko` մոդուլներն անմիջապես `adsp_factory_dlkm.ko`-ից առաջ՝ ուղիղ կապի համար։
-     - `a52sxq_bwcompat` / `a52sxq_dsp_boot` / `input_booster` → `sched-walt`. կապում է `sched_set_boost()`-ը թույլ `R_AARCH64_ABS64` ցուցիչով (`sched-walt.ko`-ն բեռնվում է ավելի վաղ՝ առաջին փուլի մոդուլներում)։
+     - `a73xq_bwcompat` / `a73xq_dsp_boot` / `input_booster` → `sched-walt`. կապում է `sched_set_boost()`-ը թույլ `R_AARCH64_ABS64` ցուցիչով (`sched-walt.ko`-ն բեռնվում է ավելի վաղ՝ առաջին փուլի մոդուլներում)։
 
 3. **Փոխարինվել են մնացած բոլոր 15 ոչ-KMI սիմվոլները 7 մոդուլներում.**
    - `msm_kgsl.ko`. մուտք է գործում devfreq `governor`/`available_governors`-ին KMI-ով արտահանված `kernfs_find_and_get()` + `sysfs_ops`-ի միջոցով՝ `filp_open`/`kernel_read`/`kernel_write`-ի փոխարեն։
    - `adsp_factory_dlkm.ko`. իրականացնում է `filp_open`/`vfs_read`/`vfs_write`-ը `compat612.h`-ում՝ KMI-ով արտահանված `kern_path`/`kern_path_create`/`vfs_create`/`vfs_truncate`/`dentry_open`/`vfs_iter_read`/`vfs_iter_write`/`iov_iter_kvec`-ի միջոցով (`MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)` ներմուծմամբ)։
-   - `a52sxq_bwcompat.ko`, `a52sxq_dsp_boot.ko`, `a52sxq_vrr_state.ko`. ներդնում են (inline) `kernfs_get()`-ը և `kobject_get_unless_zero()`-ն, փոխարինում `device_reprobe()`-ը KMI-ով արտահանված `device_release_driver()` + `device_attach()`-ով։
+   - `a73xq_bwcompat.ko`, `a73xq_dsp_boot.ko`, `a73xq_vrr_state.ko`. ներդնում են (inline) `kernfs_get()`-ը և `kobject_get_unless_zero()`-ն, փոխարինում `device_reprobe()`-ը KMI-ով արտահանված `device_release_driver()` + `device_attach()`-ով։
    - `sdfat.ko`. ներդնում է `vfs_parse_fs_param_source()`-ը և կառուցում թիրախային `fs_context`-ը `put_fs_context()` / `module_put()` + `init_fs_context`-ի միջոցով։
    - `platform_dlkm.ko`. ներդնում է `snd_power_wait()`-ը՝ օգտագործելով `snd_power_ref`/`unref`/`get_state`։
 
-4. **Bootargs հայելավորում 2048-բայթանոց 3-րդ կողմի GKI պատկերների համար ([`a52sxq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a52sxq_dsp_boot.c)).**
-   - Samsung ABL-ը DTB/վենդորային cmdline-ներից հետո ավելացնում է ~2.6 ԿիԲ `androidboot.*` պարամետր (ընդհանուր ~3.6 ԿիԲ)։ Ստանդարտ երրորդ կողմի GKI պատկերներն օգտագործում են `COMMAND_LINE_SIZE=2048` և կտրում են `/proc/cmdline`-ը՝ կորցնելով `ro.boot.em.model`, `ro.boot.rp` (անհրաժեշտ է `wifi_firmware.rc`-ին WPSS Wi-Fi firmware-ի համար) և `ro.boot.bootloader` (ինչի պատճառով `sm7325-common` libinit-ը հետ է ընկնում A52s-ի վրա)։
-   - `a52sxq_dsp_boot.ko`-ն `first_stage_init`-ի ժամանակ կարդում է չկտրված կենդանի Device Tree `/chosen/bootargs`-ը և հայելավորում յուրաքանչյուր `androidboot.<key>=<val>` արժեք `/firmware/android/<key>`-ի մեջ՝ օգտագործելով KMI-ով արտահանված OF API-ները (`of_chosen`, `of_find_node_opts_by_path`, `of_get_property`, `of_get_child_by_name`, `of_add_property`), որպեսզի երկրորդ փուլի `init`-ը մաքուր կերպով լրացնի բոլոր `ro.boot.*` հատկությունները։
+4. **Bootargs հայելավորում 2048-բայթանոց 3-րդ կողմի GKI պատկերների համար ([`a73xq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a73xq_dsp_boot.c)).**
+   - Samsung ABL-ը DTB/վենդորային cmdline-ներից հետո ավելացնում է ~2.6 ԿիԲ `androidboot.*` պարամետր (ընդհանուր ~3.6 ԿիԲ)։ Ստանդարտ երրորդ կողմի GKI պատկերներն օգտագործում են `COMMAND_LINE_SIZE=2048` և կտրում են `/proc/cmdline`-ը՝ կորցնելով `ro.boot.em.model`, `ro.boot.rp` (անհրաժեշտ է `wifi_firmware.rc`-ին WPSS Wi-Fi firmware-ի համար) և `ro.boot.bootloader` (ինչի պատճառով `sm7325-common` libinit-ը հետ է ընկնում A73-ի վրա)։
+   - `a73xq_dsp_boot.ko`-ն `first_stage_init`-ի ժամանակ կարդում է չկտրված կենդանի Device Tree `/chosen/bootargs`-ը և հայելավորում յուրաքանչյուր `androidboot.<key>=<val>` արժեք `/firmware/android/<key>`-ի մեջ՝ օգտագործելով KMI-ով արտահանված OF API-ները (`of_chosen`, `of_find_node_opts_by_path`, `of_get_property`, `of_get_child_by_name`, `of_add_property`), որպեսզի երկրորդ փուլի `init`-ը մաքուր կերպով լրացնի բոլոր `ro.boot.*` հատկությունները։
 
 5. **Ծառից դուրս KMI-մաքուր exFAT (`exfat_aurora.ko` — [`mk-exfat-aurora.py`](../techpack/samsung/oneui/exfat/mk-exfat-aurora.py)).**
    - Փաթեթավորում է Aurora-ի պատչավորված `fs/exfat`-ը (`exfat_dir_readahead` + `blk_start_plug`) որպես KMI-մաքուր վենդորային մոդուլ, որը `first_stage_init`-ում բեռնվում է `sdfat.ko`-ից առաջ։
@@ -460,23 +460,23 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 ### 2. One UI համատեղելիության մոդուլներ (`techpack/samsung/oneui/`)
 Բեռնվում են `first_stage_init`-ի ընթացքում (`aosp`-ում `ONEUI_ONLY` մոդուլները բաց են թողնվում).
-- **`freecess.ko`** (One UI գործընթացների սառեցում), **`sdp_dek.ko`** (Knox SDP `vold`-ի համար), **`sec_argos.ko`**, **`input_booster.ko`**, **`cpufreq_limit.ko`** (+ SSRM/HyPer `gpu_max_clock` մոտակա հաճախականության համապատասխանեցում), **`a52sxq_vrr_state.ko`** (120 Հց VRR), **`sec-battery.ko`** (`s2mu106` + `sm5451`), **`ufs_sec_sysfs.ko`**, **`blk_sec_stats.ko`**, **`exfat_aurora.ko` / `sdfat.ko`** և **`hid-samsung.ko`**:
+- **`freecess.ko`** (One UI գործընթացների սառեցում), **`sdp_dek.ko`** (Knox SDP `vold`-ի համար), **`sec_argos.ko`**, **`input_booster.ko`**, **`cpufreq_limit.ko`** (+ SSRM/HyPer `gpu_max_clock` մոտակա հաճախականության համապատասխանեցում), **`a73xq_vrr_state.ko`** (120 Հց VRR), **`sec-battery.ko`** (`s2mu106` + `sm5451`), **`ufs_sec_sysfs.ko`**, **`blk_sec_stats.ko`**, **`exfat_aurora.ko` / `sdfat.ko`** և **`hid-samsung.ko`**:
 
 ### 3. Օպտիկական մատնահետք և 5.4 TrustZone կամուրջ
 Չորս շերտ աշխատում է միաժամանակ՝ առանց գործարանային TZ firmware-ը փոփոխելու.
-1. **TZ / TEE կամուրջ (`techpack/secure/`).** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`** (ION → 6.12 DMA-BUF կամուրջ) + `qcom_scm a52_no_shm_bridge=1`:
+1. **TZ / TEE կամուրջ (`techpack/secure/`).** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`** (ION → 6.12 DMA-BUF կամուրջ) + `qcom_scm a73_no_shm_bridge=1`:
 2. **Սենսոր և Samsung Sysfs.** `fingerprint.ko` (Goodix GW9558X) + `fingerprint_sysfs.ko` (`/sys/class/fingerprint/*`):
 3. **Էկրանի HBM (`techpack/display/`).** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` բոլոր 4 AMOLED վահանակների համար:
-4. **UFS Inline գաղտնագրում (`ICE_RAW=1`).** `qcom_ice a52_no_hwkm=1` և `ufshcd_crypto_qti a52_raw_keys=1` FBE `/data`-ի համար:
+4. **UFS Inline գաղտնագրում (`ICE_RAW=1`).** `qcom_ice a73_no_hwkm=1` և `ufshcd_crypto_qti a73_raw_keys=1` FBE `/data`-ի համար:
 
 ### 4. Samsung բեռնիչի, RIL-ի և հիշողության առանձնահատկություններ
-- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` → `/firmware/android` հայելավորում (`a52sxq_dsp_boot.ko`), **PROCA magic (`0xecefecef`)**, QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`** (առաջին միացման IMEI ուղղում) և **Linux 6.12 Multi-zRAM + Writeback** (`zsmalloc.ko` + `zram.ko`):
+- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` → `/firmware/android` հայելավորում (`a73xq_dsp_boot.ko`), **PROCA magic (`0xecefecef`)**, QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`** (առաջին միացման IMEI ուղղում) և **Linux 6.12 Multi-zRAM + Writeback** (`zsmalloc.ko` + `zram.ko`):
 
 ---
 
-## 15. Հեղինակներ և շնորհակալություններ (`a52s` / `a52sxq` և SM7325 հիմք)
+## 15. Հեղինակներ և շնորհակալություններ (`a73` / `a73xq` և SM7325 հիմք)
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 բերման (bring-up) հիմքը և բոլոր `a52*` / `a52sxq*` բաղադրիչները։
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A73 5G (`a73xq`) Linux 6.12 բերման (bring-up) հիմքը և բոլոր `a52*` / `a73xq*` բաղադրիչները։
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP միջուկ և UDFPS/HBM ադապտացիաներ։
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 տեղեկատու հիմք։
 - [**@utkustnr**](https://github.com/utkustnr) — MCK տեղեկատու հիմք։

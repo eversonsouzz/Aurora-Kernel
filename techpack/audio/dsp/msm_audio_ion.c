@@ -256,10 +256,10 @@ static int msm_audio_dma_buf_unmap(void *handle, bool cma_mem)
 		if (alloc_data->type == MSM_AUDIO_MEM_TYPE_ION) {
 			if (alloc_data->handle == handle) {
 				/*
-				 * a52sxq: msm_audio_ion_map_kernel() records the kernel mapping in
+				 * a73xq: msm_audio_ion_map_kernel() records the kernel mapping in
 				 * alloc_data->vmap (an iosys_map), never in ->vaddr, so the old call
 				 * here always failed (leak) or, once skipped, released a still-mapped
-				 * dma_buf (BUG at dma-buf.c:179, A52s 2026-11-13). Undo the real
+				 * dma_buf (BUG at dma-buf.c:179, A73 2026-11-13). Undo the real
 				 * mapping; imported CMA buffers have none.
 				 */
 				rc = 0;
@@ -413,7 +413,7 @@ static int msm_audio_protect_memory_region(struct platform_device *pdev)
 	struct reserved_mem *rmem = NULL;
 	u64 size = 0;
 	struct device_node *node = NULL;
-	/* a52sxq: qcom_scm_assign_mem() takes a BITMAP of the current owners, not a VMID list */
+	/* a73xq: qcom_scm_assign_mem() takes a BITMAP of the current owners, not a VMID list */
 	u64 srcVM[1] = {BIT_ULL(VMID_HLOS)};
 	struct qcom_scm_vmperm destVM[2] = {{VMID_MSS_MSA, PERM_READ | PERM_WRITE},
 		{VMID_HLOS, PERM_READ | PERM_WRITE}};
@@ -466,7 +466,7 @@ static int msm_audio_ion_map_buf(void *handle, dma_addr_t *paddr,
 		pr_err("%s: ION memory mapping for AUDIO failed, err:%d\n",
 				__func__, rc);
 		rc = -ENOMEM;
-		/* a52sxq: msm_audio_dma_buf_unmap() takes list_mutex itself
+		/* a73xq: msm_audio_dma_buf_unmap() takes list_mutex itself
 		 * (as on 5.4, no lock here) */
 		msm_audio_dma_buf_unmap((struct dma_buf *)handle, false);
 		goto err;
@@ -744,11 +744,11 @@ int msm_audio_ion_import_cma(void  **handle, int fd,
 	}
 
 	/*
-	 * a52sxq: attach + map the imported dma_buf like 5.4 did (msm_audio_dma_buf_map there is
+	 * a73xq: attach + map the imported dma_buf like 5.4 did (msm_audio_dma_buf_map there is
 	 * msm_audio_ion_dma_buf_map here). The call that was here registered the user's buffer
 	 * as a kernel DMA allocation with shifted arguments: paddr was never filled, and on
 	 * free (audio_cal_release) dma_free_coherent() was called on memory the kernel never
-	 * allocated -> oops in __free_pages (seen on the A52s 2026-11-13 when the audio HAL exited).
+	 * allocated -> oops in __free_pages (seen on the A73 2026-11-13 when the audio HAL exited).
 	 */
 	rc = msm_audio_ion_dma_buf_map((struct dma_buf *)*handle, paddr, plen, true);
 	if (rc) {

@@ -59,22 +59,22 @@ int vbus_notifier_unregister(struct notifier_block *nb)
 EXPORT_SYMBOL(vbus_notifier_unregister);
 
 /*
- * a52sxq 6.12: GPL-exported twins for late, soft binding with symbol_get() (6.12 refuses
+ * a73xq 6.12: GPL-exported twins for late, soft binding with symbol_get() (6.12 refuses
  * symbol_get() of a non-GPL export). The touch driver loads a stage before this module and must
  * not gain a hard dependency on it; it looks these up once this module is there (stm_core.c).
  */
-int a52sxq_vbus_notifier_register(struct notifier_block *nb, notifier_fn_t notifier,
+int a73xq_vbus_notifier_register(struct notifier_block *nb, notifier_fn_t notifier,
 			vbus_notifier_device_t listener)
 {
 	return vbus_notifier_register(nb, notifier, listener);
 }
-EXPORT_SYMBOL_GPL(a52sxq_vbus_notifier_register);
+EXPORT_SYMBOL_GPL(a73xq_vbus_notifier_register);
 
-int a52sxq_vbus_notifier_unregister(struct notifier_block *nb)
+int a73xq_vbus_notifier_unregister(struct notifier_block *nb)
 {
 	return vbus_notifier_unregister(nb);
 }
-EXPORT_SYMBOL_GPL(a52sxq_vbus_notifier_unregister);
+EXPORT_SYMBOL_GPL(a73xq_vbus_notifier_unregister);
 
 static int vbus_notifier_notify(void)
 {
@@ -140,7 +140,7 @@ static int __init vbus_notifier_init(void)
 		     int (*)(struct notifier_block *)) = READ_ONCE(p_sec_input_vbus_bind_ops);
 
 	if (bind)
-		bind(a52sxq_vbus_notifier_register, a52sxq_vbus_notifier_unregister);
+		bind(a73xq_vbus_notifier_register, a73xq_vbus_notifier_unregister);
 	return 0;
 }
 

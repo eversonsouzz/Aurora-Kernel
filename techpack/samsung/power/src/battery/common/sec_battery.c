@@ -43,7 +43,7 @@
 #include "battery_logger.h"
 #include "sb_tx.h"
 #include "sb_batt_dump.h"
-#include "a52_lpm_bootargs.h"
+#include "a73_lpm_bootargs.h"
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
 #include <linux/vbus_notifier.h>
 #endif
@@ -98,7 +98,7 @@ static enum power_supply_property sec_power_props[] = {
 	POWER_SUPPLY_PROP_ONLINE,
 };
 
-/* a52sxq: usb + ac export voltage_max/current_max as both 5.4 trees (AOSP health reads them) */
+/* a73xq: usb + ac export voltage_max/current_max as both 5.4 trees (AOSP health reads them) */
 static enum power_supply_property sec_usb_props[] = {
 	POWER_SUPPLY_PROP_ONLINE,
 	POWER_SUPPLY_PROP_VOLTAGE_MAX,
@@ -8072,7 +8072,7 @@ static int usb_typec_handle_id_power_status(struct sec_battery_info *battery,
 		bool isAccept = battery->sink_status.power_list[i].accept;
 
 		/*
-		 * a52sxq: APDO power as the stock 5.4 driver (sec_battery.c "apdo_power"):
+		 * a73xq: APDO power as the stock 5.4 driver (sec_battery.c "apdo_power"):
 		 * min(real APDO max voltage, battery,apdo_max_volt) x max current. The donor used the
 		 * nominal programmable voltage (11 V APDO counted as 9 V), so an 11 V / 2.25 A charger
 		 * gave 20250 mW (hv_charger_status 2) instead of 24750 mW (3, "Super fast charging").
@@ -9084,7 +9084,7 @@ static const struct power_supply_desc battery_power_supply_desc = {
 };
 
 /*
- * a52sxq 6.x: the USB "configured" current. On 5.4 Samsung's patched dwc3 core sent
+ * a73xq 6.x: the USB "configured" current. On 5.4 Samsung's patched dwc3 core sent
  * POWER_SUPPLY_EXT_PROP_USB_CONFIGURE to "battery" on SET_CONFIGURATION. GKI's dwc3 core has no such
  * hook; the Qualcomm 6.x USB PHY/dwc3-msm instead set POWER_SUPPLY_PROP_INPUT_CURRENT_LIMIT (uA) on the
  * "usb" supply (msm-usb-hsphy: "Avail curr from USB = 500"), which this driver ignored, so a PC USB port
@@ -9881,8 +9881,8 @@ static struct platform_driver sec_battery_driver = {
 
 static int __init sec_battery_init(void)
 {
-	/* a52sxq 6.12: nobody passes sec-battery.lpcharge=; take power-off charging from the bootargs */
-	if (!lpcharge && a52_bootargs_lpm())
+	/* a73xq 6.12: nobody passes sec-battery.lpcharge=; take power-off charging from the bootargs */
+	if (!lpcharge && a73_bootargs_lpm())
 		lpcharge = 1;
 	pr_info("%s: lpcharge=%u\n", __func__, lpcharge);
 	sec_chg_init_gdev();

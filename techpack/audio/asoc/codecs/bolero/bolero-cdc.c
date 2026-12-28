@@ -1385,7 +1385,7 @@ static int bolero_probe(struct platform_device *pdev)
 	struct clk *lpass_audio_hw_vote = NULL;
 
 	/*
-	 * a52sxq 6.12 (2026-11-18): the two hw-vote clocks come from audio-ref-clk siblings
+	 * a73xq 6.12 (2026-11-18): the two hw-vote clocks come from audio-ref-clk siblings
 	 * (vote_lpass_core_hw / vote_lpass_audio_hw). Below, a failed devm_clk_get() is swallowed
 	 * (clock NULL, probe 0). On the real boot bolero-cdc probed 2 ms BEFORE its providers, so
 	 * both votes stayed NULL: bolero_runtime_resume() voted nothing and
