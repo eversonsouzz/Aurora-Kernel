@@ -1089,7 +1089,7 @@
  * </ini>
  */
 /*
- * a52sxq (2026-11-24, WIFI-09): default false as in the ROM's 5.4 qca-wifi-host-cmn (upstream 2.0.9: true;
+ * a73xq (2026-11-24, WIFI-09): default false as in the ROM's 5.4 qca-wifi-host-cmn (upstream 2.0.9: true;
  * not set in the phone's ini). 5.4 builds FISA (CONFIG_RX_FISA=y) but never turns it on, so the phone's
  * firmware and this RX path were never run with the flow search engine programmed. An ini value overrides.
  */

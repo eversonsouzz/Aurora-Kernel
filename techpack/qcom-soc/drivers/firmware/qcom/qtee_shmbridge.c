@@ -276,7 +276,7 @@ int qtee_shmbridge_driver_init(void)
 		pool_config.initial_size = SZ_256K - SZ_32K; /* 224K */
 	else
 		/*
-		 * a52sxq: 4 MiB as the 5.4 default bridge (DEFAULT_BRIDGE_SIZE), not 512 KiB. The
+		 * a73xq: 4 MiB as the 5.4 default bridge (DEFAULT_BRIDGE_SIZE), not 512 KiB. The
 		 * pool is static and shared by smcinvoke (every invoke's in/out buffers and the
 		 * object release path, which has no fallback), qseecom, ICE and qcom_scm.
 		 */

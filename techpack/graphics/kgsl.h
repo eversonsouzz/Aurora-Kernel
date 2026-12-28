@@ -540,7 +540,7 @@ void kgsl_context_destroy_deferred(struct kref *kref);
  * @src: user pointer
  * @usize: size the caller says its struct has
  *
- * a52sxq: the closed 5.4-era Adreno userspace was written against kgsl_copy_from_user() of the
+ * a73xq: the closed 5.4-era Adreno userspace was written against kgsl_copy_from_user() of the
  * 5.4 driver: copy min(ksize, usize) bytes and ignore whatever follows. The 6.x driver uses
  * copy_struct_from_user(), which fails with -E2BIG when usize > ksize and the bytes after ksize
  * are not zero. Old libgsl is known to pass the size of the whole list as the entry size for

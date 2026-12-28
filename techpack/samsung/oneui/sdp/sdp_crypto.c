@@ -32,7 +32,7 @@
 
 #include "sdp_crypto.h"
 
-/* a52sxq 6.12 module: the 5.4 A52s kernel has CONFIG_CRYPTO_FIPS off (get_random_bytes path) */
+/* a73xq 6.12 module: the 5.4 A73 kernel has CONFIG_CRYPTO_FIPS off (get_random_bytes path) */
 #undef CONFIG_CRYPTO_FIPS
 
 int sdp_crypto_init(void)

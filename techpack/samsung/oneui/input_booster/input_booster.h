@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
- * Samsung SEC input booster - a52sxq Linux 6.12 module port.
+ * Samsung SEC input booster - a73xq Linux 6.12 module port.
  *
- * Derived from Samsung's sm7325 (Galaxy A52s, Linux 5.4) sources:
+ * Derived from Samsung's sm7325 (Galaxy A73, Linux 5.4) sources:
  *   include/linux/input/input_booster.h
  *   drivers/input/input_boost/{evdev_booster.c,input_booster.c,input_booster_qc.c}
  * (MODULE_AUTHOR "hongc.shim", Samsung Electronics, GPL).
  *
- * Only the CONFIG_SEC_INPUT_BOOSTER_QC + non-MODE flavour that the A52s 5.4 kernel was built
- * with (lineage-a52sxq_defconfig: SEC_INPUT_BOOSTER=y, _QC=y, _MODE/_HANDLER not set) is kept.
+ * Only the CONFIG_SEC_INPUT_BOOSTER_QC + non-MODE flavour that the A73 5.4 kernel was built
+ * with (lineage-a73xq_defconfig: SEC_INPUT_BOOSTER=y, _QC=y, _MODE/_HANDLER not set) is kept.
  */
-#ifndef _A52S_INPUT_BOOSTER_H_
-#define _A52S_INPUT_BOOSTER_H_
+#ifndef _A73_INPUT_BOOSTER_H_
+#define _A73_INPUT_BOOSTER_H_
 
 #include <linux/input.h>
 #include <linux/list.h>
@@ -109,4 +109,4 @@ struct t_ib_info {
 	struct delayed_work ib_timeout_work[IB_MAX];
 };
 
-#endif /* _A52S_INPUT_BOOSTER_H_ */
+#endif /* _A73_INPUT_BOOSTER_H_ */

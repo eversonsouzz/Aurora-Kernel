@@ -36,7 +36,7 @@
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 /* To Support 10Hz(KICKOFF_TIMEOUT 200ms) */
-#define DSI_CTRL_TX_TO_MS     1200 /* a52sxq: S23 had 400 (QC 200); r7 default is already 1200, do not shorten it */
+#define DSI_CTRL_TX_TO_MS     1200 /* a73xq: S23 had 400 (QC 200); r7 default is already 1200, do not shorten it */
 #else
 #define DSI_CTRL_TX_TO_MS     1200
 #endif

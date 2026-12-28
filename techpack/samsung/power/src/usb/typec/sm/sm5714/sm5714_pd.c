@@ -1453,7 +1453,7 @@ bool sm5714_usbpd_vconn_source_swap(struct sm5714_usbpd_data *pd_data)
 
 static void sm5714_disable_bc12(struct sm5714_phydrv_data *pdic_data)
 {
-#if IS_ENABLED(CONFIG_IF_CB_MANAGER) /* a52sxq: was defined(); 5.4 had it =y, so BC1.2 is disabled here as on the phone */
+#if IS_ENABLED(CONFIG_IF_CB_MANAGER) /* a73xq: was defined(); 5.4 had it =y, so BC1.2 is disabled here as on the phone */
 	muic_set_bc12(pdic_data->man, 0);
 #endif
 }

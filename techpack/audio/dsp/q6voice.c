@@ -566,7 +566,7 @@ static bool is_sub1_vsid(u32 session_id)
 	case VOLTE_SESSION_VSID:
 	case VOWLAN_SESSION_VSID:
 	case VOICEMMODE1_VSID:
-	case VOIP_SESSION_VSID:	/* a52sxq (5.4 parity, 5.4 q6voice.c:569): in-call music into a VoIP session */
+	case VOIP_SESSION_VSID:	/* a73xq (5.4 parity, 5.4 q6voice.c:569): in-call music into a VoIP session */
 		ret = true;
 		break;
 	default:
@@ -2776,7 +2776,7 @@ static int voice_get_cal(struct cal_block_data **cal_block,
 {
 	int ret = 0;
 	/*
-	 * a52sxq: lend the CMA cal buffer HLOS -> LPASS + ADSP_HEAP, as hyp_assign_phys() did on
+	 * a73xq: lend the CMA cal buffer HLOS -> LPASS + ADSP_HEAP, as hyp_assign_phys() did on
 	 * 5.4 (source {HLOS}, dest {LPASS, ADSP_HEAP} RW). The donor copied the RECLAIM vmids of
 	 * the unmap paths here (source {LPASS, ADSP_HEAP}, dest HLOS RWX): the buffer is owned by
 	 * HLOS, so TZ rejected the call (-EINVAL, "qcom_scm_assign_mem failed ret = -22"), the
@@ -3901,7 +3901,7 @@ static int voice_map_cal_memory(struct cal_block_data *cal_block,
 	}
 
 	/*
-	 * a52sxq: not common_lock (5.4 took no lock here):
+	 * a73xq: not common_lock (5.4 took no lock here):
 	 * voc_register_vocproc_vol_table() holds common_lock and gets here via
 	 * voice_get_cal() -> remap_cal_data(), which deadlocked. cal_map_lock
 	 * is a leaf lock; never take common_lock or v->lock under it.
@@ -10139,7 +10139,7 @@ static int voice_set_cvp_param(struct voice_data *v,
 		set_param->mem_hdr = *mem_hdr;
 	} else if (param_data != NULL) {
 		/*
-		 * a52sxq: param_data[0] is the packet's trailing payload, allocated above
+		 * a73xq: param_data[0] is the packet's trailing payload, allocated above
 		 * (pkt_size includes param_size); plain memcpy() WARNs "field-spanning write"
 		 * on every call start (voice_send_cvp_media_format_cmd, rb16 2026-11-15).
 		 */

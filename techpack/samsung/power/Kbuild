@@ -1,5 +1,5 @@
-# a52sxq power stack, out-of-tree against the Qualcomm 6.12 BSP (bsp612/out/lahaina).
-# Config switches follow the phone's 5.4 defconfig (lineage-a52sxq_defconfig) where the
+# a73xq power stack, out-of-tree against the Qualcomm 6.12 BSP (bsp612/out/lahaina).
+# Config switches follow the phone's 5.4 defconfig (lineage-a73xq_defconfig) where the
 # donor still has them. DIRECT=1 adds sec-direct-charger + pca9468.
 # Tristate options are defined as CONFIG_x_MODULE (what the donor was built and run with on
 # its MediaTek GKI target: IS_ENABLED() true, IS_BUILTIN()/#ifdef false); bools as CONFIG_x.
@@ -74,8 +74,8 @@ pdic_sm5714-y := $(addprefix src/usb/typec/sm/sm5714/, sm5714_typec.o sm5714_pol
 endif
 
 ifeq ($(PDIC),1)
-ccflags-y += -I$(src)/src/glue -I$(src)/src/usb/notify -I$(src)/../oneui/a52sxq_core/include
-obj-m += src/glue/a52sxq_usb_glue.o
+ccflags-y += -I$(src)/src/glue -I$(src)/src/usb/notify -I$(src)/../oneui/a73xq_core/include
+obj-m += src/glue/a73xq_usb_glue.o
 obj-m += usb_notify_layer.o
 usb_notify_layer-y := $(addprefix src/usb/notify/, usb_notify.o usb_notify_sysfs.o dock_notify.o \
  host_notify_class.o external_notify.o usblog_proc_notify.o)

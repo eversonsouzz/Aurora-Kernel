@@ -16,12 +16,12 @@
 #   display      Build mm-drivers + lcd + sec_panel_notifier_v2 + msm_drm + qfprom-sys + msm_kgsl
 #   touch        Build sec_core + Synaptics S3908 touch + sec_vibrator + dc_vibrator
 #   wifibt       Build subsys_compat + btpower + bt_fm_slim + WCN6750 wlan-platform + wlan.ko
-#   compat       Build frpc-adsprpc + a52sxq_bwcompat + a52sxq_dsp_boot (WALT/LPM/DCVS/Aurora tune)
+#   compat       Build frpc-adsprpc + a73xq_bwcompat + a73xq_dsp_boot (WALT/LPM/DCVS/Aurora tune)
 #   power        Build A73 S2MU106 + SM5451 + sec-battery + USB-PD + thermistors + leds + s2mpb03
 #   audio        Build Bolero + Q6/ADSP + Cirrus Logic CS35L41 stereo amps + sec_audio_sysfs
 #   video        Build Venus/iris2 msm-vidc.ko
 #   fingerprint  Build Goodix GW9558X fingerprint modules
-#   modem        Build dataipa + datarmnet + datarmnet-ext + a52_modem_guard + dev_ril_bridge
+#   modem        Build dataipa + datarmnet + datarmnet-ext + a73_modem_guard + dev_ril_bridge
 #   nfc          Build NXP PN547 nfc_sec.ko
 #   sensors      Build adsp_factory_dlkm.ko
 #   oneui        Build Samsung OneUI compat modules + exfat_aurora.ko + ntfs3.ko
@@ -293,7 +293,7 @@ step_wifibt() {
 }
 
 step_compat() {
-	echo "== [compat] Building frpc-adsprpc + a52sxq_bwcompat + a52sxq_dsp_boot =="
+	echo "== [compat] Building frpc-adsprpc + a73xq_bwcompat + a73xq_dsp_boot =="
 	ensure_soc_staging
 	local rpc="$TP/secure/adsprpc"
 	local cm="$TP/samsung/compat"
@@ -302,14 +302,14 @@ step_compat() {
 
 	local w="$OUT/tmp-dspboot"
 	rm -rf "$w" && mkdir -p "$w"
-	cp "$cm/dspboot/a52sxq_dsp_boot.c" "$cm/dspboot/Kbuild" "$w/"
+	cp "$cm/dspboot/a73xq_dsp_boot.c" "$cm/dspboot/Kbuild" "$w/"
 	{
 		printf '%s\n' \
 			'devices/system/cpu/cpuidle/current_governor qcom-cpu-lpm' \
 			'devices/system/cpu/qcom_lpm/parameters/sleep_disabled 0'
-		grep -vE '^[[:space:]]*(#|$)' "$cm/configs/a52sxq-walt.conf"
+		grep -vE '^[[:space:]]*(#|$)' "$cm/configs/a73xq-walt.conf"
 	} > "$w/extra.conf"
-	python3 -I - "$w/a52sxq_tunables.h" "$cm/configs/busdcvs.conf" "$w/extra.conf" "$cm/configs/aurora-tune.conf" <<'PYEOF'
+	python3 -I - "$w/a73xq_tunables.h" "$cm/configs/busdcvs.conf" "$w/extra.conf" "$cm/configs/aurora-tune.conf" <<'PYEOF'
 import sys
 rows = []
 for l in [x for f in sys.argv[2:] for x in open(f)]:
@@ -318,17 +318,17 @@ for l in [x for f in sys.argv[2:] for x in open(f)]:
     p, _, v = l.partition(' '); v = v.strip()
     assert p and v and '"' not in v and '\\' not in v, l
     rows.append('\t{ "/%s", "%s" },' % (p, v) if p.startswith('proc/sys/') else '\t{ "/sys/%s", "%s" },' % (p, v))
-open(sys.argv[1], 'w').write('/* generated from busdcvs.conf + LPM + WALT + aurora-tune.conf */\nstatic const struct a52_tunable a52_tunables[] = {\n' + '\n'.join(rows) + '\n};\n')
+open(sys.argv[1], 'w').write('/* generated from busdcvs.conf + LPM + WALT + aurora-tune.conf */\nstatic const struct a73_tunable a73_tunables[] = {\n' + '\n'.join(rows) + '\n};\n')
 PYEOF
-	echo "ccflags-y += -DA52_TUNABLES -I$TOP" >> "$w/Kbuild"
-	python3 -I "$cm/dspboot/mk-walt-source.py" "$w/a52sxq_dsp_boot.c" "$cm/dspboot/a52sxq_walt_guard.inc"
+	echo "ccflags-y += -DA73_TUNABLES -I$TOP" >> "$w/Kbuild"
+	python3 -I "$cm/dspboot/mk-walt-source.py" "$w/a73xq_dsp_boot.c" "$cm/dspboot/a73xq_walt_guard.inc"
 	"${MMAKE[@]}" M="$w" KBUILD_EXTRA_SYMBOLS="$SOC_SYM" modules
 
 	local dst="$MODS/compat"
 	rm -rf "$dst" && mkdir -p "$dst"
 	strip_ko "$rpc/frpc-adsprpc.ko" "$dst/frpc-adsprpc.ko"
-	strip_ko "$cm/bwcompat/a52sxq_bwcompat.ko" "$dst/a52sxq_bwcompat.ko"
-	strip_ko "$w/a52sxq_dsp_boot.ko" "$dst/a52sxq_dsp_boot.ko"
+	strip_ko "$cm/bwcompat/a73xq_bwcompat.ko" "$dst/a73xq_bwcompat.ko"
+	strip_ko "$w/a73xq_dsp_boot.ko" "$dst/a73xq_dsp_boot.ko"
 	ls -lh "$dst"
 }
 
@@ -358,7 +358,7 @@ step_power() {
 		pdic_notifier_module.ko:pdic_notifier_module.ko \
 		usb_typec_manager.ko:usb_typec_manager.ko \
 		src/usb/typec/manager/if_cb_manager.ko:if_cb_manager.ko \
-		src/glue/a52sxq_usb_glue.ko:a52sxq_usb_glue.ko \
+		src/glue/a73xq_usb_glue.ko:a73xq_usb_glue.ko \
 		usb_notify_layer.ko:usb_notify_layer.ko \
 		src/usb/notify/usb_notifier.ko:usb_notifier.ko \
 		src/sec_thermistor/sec_thermistor.ko:sec_thermistor.ko \
@@ -465,7 +465,7 @@ step_modem() {
 	"${MMAKE[@]}" M="$dt/drb" KBUILD_EXTRA_SYMBOLS="$SOC_SYM $drm_sym" modules
 	local dst="$MODS/modem"
 	rm -rf "$dst" && mkdir -p "$dst"
-	strip_ko "$dt/modem-guard/a52_modem_guard.ko" "$dst/a52_modem_guard.ko"
+	strip_ko "$dt/modem-guard/a73_modem_guard.ko" "$dst/a73_modem_guard.ko"
 	strip_ko "$dt/drb/dev_ril_bridge.ko" "$dst/dev_ril_bridge.ko"
 	for m in rmnet_mem.ko gsim.ko ipam.ko ipanetm.ko rmnet_ctl.ko rmnet_core.ko rmnet_offload.ko rmnet_shs.ko; do
 		local found

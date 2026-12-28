@@ -1,6 +1,6 @@
-# sec_argos.ko: Samsung ARGOS (network-throughput boost) for the a52sxq 6.12 kernel line
+# sec_argos.ko: Samsung ARGOS (network-throughput boost) for the a73xq 6.12 kernel line
 
-Port of the Galaxy A52s 5.4 `drivers/samsung/misc/sec_argos.c` (+ `include/linux/samsung/sec_argos.h`
+Port of the Galaxy A73 5.4 `drivers/samsung/misc/sec_argos.c` (+ `include/linux/samsung/sec_argos.h`
 and the `PM_QOS_NETWORK_THROUGHPUT` class of `kernel/power/qos.c`, CONFIG_ARGOS) from
 `$ANDROID_TREE/kernel/samsung/sm7325`, as one module. Offline only: built, QEMU-tested, **never
 loaded on a phone**.
@@ -47,7 +47,7 @@ module).
   node's `interconnects` (platform driver "samsung,argos"; probe only takes the path). Without the
   node: no DDR vote (status shows `ddr: none`).
 - Task/IRQ affinity, hmp boost: 5.4 code kept (`set_cpus_allowed_ptr`, `irq_set_affinity`, both
-  exported). The 5.4 A52s DT has **no IRQ names**; the lists are filled only by kernel drivers calling
+  exported). The 5.4 A73 DT has **no IRQ names**; the lists are filled only by kernel drivers calling
   `argos_{task,irq}_affinity_setup_label()`, which nothing in the 5.4 tree did, so they are empty:
   no-op exactly as on 5.4. Exported (GPL) here so a 6.12 driver can opt in. hmp boost is a flag only
   (as 5.4). No irq_to_desc name walk was added: there are no names to look up.
@@ -66,8 +66,8 @@ overlay apply: if the 5.4 kernel saw that order too, its WIFI TX boost was dead 
 index 4) worked: not verified on hardware); init never fails (on error the module stays loaded without
 the node, one pr_err).
 
-## Table (source: 5.4 `arch/arm64/boot/dts/samsung/a52/a52sxq/a52sxq_kor_single_w00_r02.dts`
-fragment@84 `argos`; r00/r01 identical; = `downstream-dt/a52sxq-r02.dts` values)
+## Table (source: 5.4 `arch/arm64/boot/dts/samsung/a52/a73xq/a73xq_kor_single_w00_r02.dts`
+fragment@84 `argos`; r00/r01 identical; = `downstream-dt/a73xq-r02.dts` values)
 Row = THRESHOLD Mbps, BIG_MIN, BIG_MAX, LITTLE_MIN, LITTLE_MAX (kHz in cpufreq_limit's virtual table),
 DDR MHz, RESERVED, TASK_AFF, IRQ_AFF, SCHED_BOOST.
 

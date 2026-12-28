@@ -39,7 +39,7 @@
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 /*
- * a52sxq/r7 port: S23's Qualcomm code had _get_tearcheck_threshold(); r7 replaced it by
+ * a73xq/r7 port: S23's Qualcomm code had _get_tearcheck_threshold(); r7 replaced it by
  * _get_tearcheck_cfg() which returns threshold, cfg height and start position together.
  * Samsung's hooks only need the threshold.
  */

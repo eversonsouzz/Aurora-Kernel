@@ -1348,8 +1348,8 @@ static int _sde_cp_cache_range_property(struct drm_crtc *crtc,
 }
 
 /*
- * a52sxq: the phone's composer/QDCM blobs are built against the 5.4 UAPI, where
- * struct drm_msm_sixzone ends after curve[] (kernel_a52sxq_bone msm_drm_pp.h). r7 appended
+ * a73xq: the phone's composer/QDCM blobs are built against the 5.4 UAPI, where
+ * struct drm_msm_sixzone ends after curve[] (kernel_a73xq_bone msm_drm_pp.h). r7 appended
  * sat_adjust_p0/p1 and curve_p2[]; the 5.4 struct is a strict prefix.
  */
 struct drm_msm_sixzone_v54 {
@@ -1391,7 +1391,7 @@ static int _sde_cp_crtc_cache_blob_property(struct drm_crtc *crtc,
 	if (prop_node->feature == SDE_CP_CRTC_DSPP_SIXZONE &&
 			prop_node->prop_blob_sz == sizeof(struct drm_msm_sixzone) &&
 			blob->length == sizeof(struct drm_msm_sixzone_v54)) {
-		/* a52sxq: 5.4-size sixzone blob: zero-extend it (new r7 fields off) instead of
+		/* a73xq: 5.4-size sixzone blob: zero-extend it (new r7 fields off) instead of
 		 * rejecting it. Only the named fields are copied, not the 5.4 tail padding. */
 		struct drm_property_blob *nb = drm_property_create_blob(crtc->dev,
 				sizeof(struct drm_msm_sixzone), NULL);

@@ -2611,15 +2611,15 @@ static void ufs_qcom_advertise_quirks(struct ufs_hba *hba)
 }
 
 /*
- * a52 (Galaxy A52s, 2026-11-22, write gap vs 5.4): this driver ties the WriteBooster to the
+ * a52 (Galaxy A73, 2026-11-22, write gap vs 5.4): this driver ties the WriteBooster to the
  * scaled-up state (UFSHCD_CAP_WB_WITH_CLK_SCALING), so every write burst runs at the TLC
  * direct-write speed (~110 MB/s) until devfreq has scaled up and the queue drained (~250 ms per
  * burst). Samsung's 5.4 driver switched WB by write load, independent of the clock state.
- * a52_wb_always=1 (load time, default 0) drops that cap: WB on from probe (ufshcd_configure_wb),
+ * a73_wb_always=1 (load time, default 0) drops that cap: WB on from probe (ufshcd_configure_wb),
  * clock scaling unchanged, flush during hibern8 as before.
  */
-static bool a52_wb_always;
-module_param(a52_wb_always, bool, 0444);
+static bool a73_wb_always;
+module_param(a73_wb_always, bool, 0444);
 
 static void ufs_qcom_set_caps(struct ufs_hba *hba)
 {
@@ -2634,9 +2634,9 @@ static void ufs_qcom_set_caps(struct ufs_hba *hba)
 			UFSHCD_CAP_WB_WITH_CLK_SCALING;
 		if (!host->disable_wb_support)
 			hba->caps |= UFSHCD_CAP_WB_EN;
-		if (a52_wb_always) {
+		if (a73_wb_always) {
 			hba->caps &= ~UFSHCD_CAP_WB_WITH_CLK_SCALING;
-			dev_info(hba->dev, "a52: WriteBooster always on (not tied to clock scaling)\n");
+			dev_info(hba->dev, "a73: WriteBooster always on (not tied to clock scaling)\n");
 		}
 
 		if (ufs_qcom_is_genpd_supported(hba)) {
@@ -5231,46 +5231,46 @@ static int ufs_qcom_device_reset(struct ufs_hba *hba)
 
 #if IS_ENABLED(CONFIG_DEVFREQ_GOV_SIMPLE_ONDEMAND)
 /*
- * a52 (Galaxy A52s, 2026-11-21): the 5.4 ufs-qcom used upthreshold 70 / downdifferential 5 and never
+ * a52 (Galaxy A73, 2026-11-21): the 5.4 ufs-qcom used upthreshold 70 / downdifferential 5 and never
  * suspended clock scaling between requests; this driver uses 70 / 65 and suspend_on_no_request.
  * Run-time A/B knobs (0644), -1 = keep the driver's value:
- *   a52_scale_upthreshold, a52_scale_downdiff (simple_ondemand data), a52_scale_suspend_on_no_req (0/1).
+ *   a73_scale_upthreshold, a73_scale_downdiff (simple_ondemand data), a73_scale_suspend_on_no_req (0/1).
  */
-static struct ufs_hba *a52_scale_hba;
-static struct devfreq_simple_ondemand_data *a52_scale_od;
-static int a52_scale_upthreshold = -1, a52_scale_downdiff = -1, a52_scale_suspend_on_no_req = -1;
+static struct ufs_hba *a73_scale_hba;
+static struct devfreq_simple_ondemand_data *a73_scale_od;
+static int a73_scale_upthreshold = -1, a73_scale_downdiff = -1, a73_scale_suspend_on_no_req = -1;
 
-static void a52_scale_apply(void)
+static void a73_scale_apply(void)
 {
-	if (a52_scale_od) {
-		unsigned int up = a52_scale_upthreshold >= 0 ? a52_scale_upthreshold : a52_scale_od->upthreshold;
-		unsigned int dn = a52_scale_downdiff >= 0 ? a52_scale_downdiff : a52_scale_od->downdifferential;
+	if (a73_scale_od) {
+		unsigned int up = a73_scale_upthreshold >= 0 ? a73_scale_upthreshold : a73_scale_od->upthreshold;
+		unsigned int dn = a73_scale_downdiff >= 0 ? a73_scale_downdiff : a73_scale_od->downdifferential;
 
 		if (up <= 100 && dn <= up) {
-			WRITE_ONCE(a52_scale_od->upthreshold, up);
-			WRITE_ONCE(a52_scale_od->downdifferential, dn);
+			WRITE_ONCE(a73_scale_od->upthreshold, up);
+			WRITE_ONCE(a73_scale_od->downdifferential, dn);
 		}
 	}
-	if (a52_scale_hba && a52_scale_suspend_on_no_req >= 0)
-		WRITE_ONCE(a52_scale_hba->clk_scaling.suspend_on_no_request, !!a52_scale_suspend_on_no_req);
-	if (a52_scale_hba)
+	if (a73_scale_hba && a73_scale_suspend_on_no_req >= 0)
+		WRITE_ONCE(a73_scale_hba->clk_scaling.suspend_on_no_request, !!a73_scale_suspend_on_no_req);
+	if (a73_scale_hba)
 		pr_info("ufs-qcom: a52: devfreq upthreshold %u downdifferential %u suspend_on_no_request %d\n",
-			a52_scale_od ? a52_scale_od->upthreshold : 0, a52_scale_od ? a52_scale_od->downdifferential : 0,
-			a52_scale_hba->clk_scaling.suspend_on_no_request);
+			a73_scale_od ? a73_scale_od->upthreshold : 0, a73_scale_od ? a73_scale_od->downdifferential : 0,
+			a73_scale_hba->clk_scaling.suspend_on_no_request);
 }
 
-static int a52_scale_set(const char *val, const struct kernel_param *kp)
+static int a73_scale_set(const char *val, const struct kernel_param *kp)
 {
 	int ret = param_set_int(val, kp);
 
 	if (!ret)
-		a52_scale_apply();
+		a73_scale_apply();
 	return ret;
 }
-static const struct kernel_param_ops a52_scale_ops = { .set = a52_scale_set, .get = param_get_int };
-module_param_cb(a52_scale_upthreshold, &a52_scale_ops, &a52_scale_upthreshold, 0644);
-module_param_cb(a52_scale_downdiff, &a52_scale_ops, &a52_scale_downdiff, 0644);
-module_param_cb(a52_scale_suspend_on_no_req, &a52_scale_ops, &a52_scale_suspend_on_no_req, 0644);
+static const struct kernel_param_ops a73_scale_ops = { .set = a73_scale_set, .get = param_get_int };
+module_param_cb(a73_scale_upthreshold, &a73_scale_ops, &a73_scale_upthreshold, 0644);
+module_param_cb(a73_scale_downdiff, &a73_scale_ops, &a73_scale_downdiff, 0644);
+module_param_cb(a73_scale_suspend_on_no_req, &a73_scale_ops, &a73_scale_suspend_on_no_req, 0644);
 
 static void ufs_qcom_config_scaling_param(struct ufs_hba *hba,
 					struct devfreq_dev_profile *p,
@@ -5291,9 +5291,9 @@ static void ufs_qcom_config_scaling_param(struct ufs_hba *hba,
 	hba->clk_scaling.suspend_on_no_request = true;
 
 	/* a52 (5.4 parity A/B): module parameters, -1 = keep the values above */
-	a52_scale_hba = hba;
-	a52_scale_od = d;
-	a52_scale_apply();
+	a73_scale_hba = hba;
+	a73_scale_od = d;
+	a73_scale_apply();
 }
 
 #else

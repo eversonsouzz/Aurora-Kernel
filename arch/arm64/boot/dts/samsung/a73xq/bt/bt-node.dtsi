@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * a52sxq Bluetooth (WCN6750 "moselle") for the Qualcomm 6.12 base (yupik.dtb,
- * downstream bindings). To be included from a52sxq-conn.dtsi.
+ * a73xq Bluetooth (WCN6750 "moselle") for the Qualcomm 6.12 base (yupik.dtb,
+ * downstream bindings). To be included from a73xq-conn.dtsi.
  *
- * Source of every value: downstream-dt/a52sxq-r02.dts (the tree the phone boots).
+ * Source of every value: downstream-dt/a73xq-r02.dts (the tree the phone boots).
  * Samsung's a52 dts files do not touch any of these nodes (grep of
  * arch/arm64/boot/dts/samsung/a52 finds no bluetooth/se7/btfmslim override), so
  * hardware revisions 3 and 4 are identical here: everything comes from Qualcomm's

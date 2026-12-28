@@ -57,11 +57,11 @@ int stm_ts_set_custom_library(struct stm_ts_data *ts)
 		input_err(true, &ts->client->dev, "%s: Failed to write sponge\n", __func__);
 #else
 	/*
-	 * a52sxq 6.12 (SPEC/06, SPEC/01 gap 24), from the IchthysOS 5.4 tree: the firmware defaults to
+	 * a73xq 6.12 (SPEC/06, SPEC/01 gap 24), from the IchthysOS 5.4 tree: the firmware defaults to
 	 * the infinite LP dump (sponge mode 0xC7, bit 1; boot log "sponge_inf_dump:1"). In that mode
 	 * the IC raises a DUMPFLUSH IRQ every time one of its two 37-event areas fills, and the
 	 * driver resumes the AP (500 ms "tsp" wakeup source) only to copy the events into the sec_tsp
-	 * debug log: ~30% of all screen-off touch wakeups on a52sxq (1123 of 3812, 5.4, 11-11..11-13).
+	 * debug log: ~30% of all screen-off touch wakeups on a73xq (1123 of 3812, 5.4, 11-11..11-13).
 	 * stm_ts.lp_dump_inf=0 (default) falls back to the legacy single-area ring: get_lp_dump still
 	 * works, no flush IRQs. Written on every LPM entry because an IC reset restores the firmware
 	 * default. lp_dump_inf=1 leaves the firmware default alone (stock One UI 5.4 ship behaviour).

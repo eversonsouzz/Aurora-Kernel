@@ -1346,7 +1346,7 @@ int cam_sensor_match_id(struct cam_sensor_ctrl_t *s_ctrl)
 			 slave_info);
 		return -EINVAL;
 	}
-#if defined(CONFIG_SEC_A52SXQ_PROJECT) || defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT)
+#if defined(CONFIG_SEC_A73XQ_PROJECT) || defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT)
            if(slave_info->sensor_id == 0x0616){
 		usleep_range(500,600);
 		
@@ -1607,7 +1607,7 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 #if defined(CONFIG_USE_CAMERA_HW_BIG_DATA)
 	struct cam_hw_param *hw_param = NULL;
 #endif
-#if defined(CONFIG_SEC_A52SXQ_PROJECT) || defined (CONFIG_SEC_A73XQ_PROJECT)
+#if defined(CONFIG_SEC_A73XQ_PROJECT) || defined (CONFIG_SEC_A73XQ_PROJECT)
 	uint32_t version_id = 0;
 	uint16_t sensor_id = 0;
 	uint16_t expected_version_id = 0;
@@ -1689,7 +1689,7 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 				goto free_power_settings;
 			}
 
-#if defined(CONFIG_SEC_A52SXQ_PROJECT)
+#if defined(CONFIG_SEC_A73XQ_PROJECT)
 		if ((s_ctrl->soc_info.index == 0) &&
 			(s_ctrl->sensordata->slave_info.sensor_id == SENSOR_ID_S5KGW1)) { // check Rear GW1P
 
@@ -1818,7 +1818,7 @@ int32_t cam_sensor_driver_cmd(struct cam_sensor_ctrl_t *s_ctrl,
 		// Case 2. Match id fail(rc == -ENODEV)
 		//		probe fail and try other sensor
 		if (((rc == -ENODEV) || (rc == -ENOTCONN) || (rc == -EINVAL)) &&
-#if defined(CONFIG_SEC_A52SXQ_PROJECT)
+#if defined(CONFIG_SEC_A73XQ_PROJECT)
             (((s_ctrl->soc_info.index == SEC_WIDE_SENSOR) && (s_ctrl->sensordata->slave_info.sensor_id == SENSOR_ID_S5KGW1)) ||
             ((s_ctrl->soc_info.index == SEC_FRONT_SENSOR) && (s_ctrl->sensordata->slave_info.sensor_id == SENSOR_ID_S5KGD2)) ||
             ((s_ctrl->soc_info.index == SEC_FRONT_FULL_SENSOR) && (s_ctrl->sensordata->slave_info.sensor_id == SENSOR_ID_S5KGD2))))
@@ -2759,7 +2759,7 @@ int cam_sensor_power_down(struct cam_sensor_ctrl_t *s_ctrl)
 	}
 	
 // Add 200us delay to meet the power off specification iT3 (End of MIPI transfer to MCLK disable and I2C shutdown)
-#if defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_GTS7FEWIFI_PROJECT) || defined(CONFIG_SEC_A52SXQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT) || defined(CONFIG_SEC_XCOVERPRO2_PROJECT)
+#if defined(CONFIG_SEC_M52XQ_PROJECT) || defined(CONFIG_SEC_GTS7FEWIFI_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT) || defined(CONFIG_SEC_A73XQ_PROJECT) || defined(CONFIG_SEC_XCOVERPRO2_PROJECT)
     msleep(2);
 #endif
 

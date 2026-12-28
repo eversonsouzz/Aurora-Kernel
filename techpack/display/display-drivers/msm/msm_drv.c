@@ -928,7 +928,7 @@ priv_alloc_fail:
 
 #if (KERNEL_VERSION(6, 12, 0) <= LINUX_VERSION_CODE)
 /*
- * a52sxq: 6.12 removed drm_driver.lastclose; drm_lastclose() only calls the restore callback of the
+ * a73xq: 6.12 removed drm_driver.lastclose; drm_lastclose() only calls the restore callback of the
  * registered DRM clients. The donor registered "kms_client" with NULL funcs, so msm_lastclose() (plane /
  * crtc custom property reset + null commit when the last DRM file closes) never ran: after the composer
  * exited, the next DRM master inherited stale plane state (e.g. a scaler_v2 config) and its modeset
@@ -1907,7 +1907,7 @@ static const struct drm_ioctl_desc msm_ioctls[] = {
 };
 
 /*
- * a52sxq: the 5.4 display UAPI told userspace the panel type in drm_mode_modeinfo.flags
+ * a73xq: the 5.4 display UAPI told userspace the panel type in drm_mode_modeinfo.flags
  * (DRM_MODE_FLAG_VID_MODE_PANEL 1 << 29, DRM_MODE_FLAG_CMD_MODE_PANEL 1 << 30; 5.4
  * dsi_drm.c convert_to_drm_mode). The ROM's composer (hardware/qcom-caf/sm8350/display,
  * sdm hw_device_drm.cpp PopulateDisplayAttributes) sets smart_panel only from that flag, and
@@ -1920,12 +1920,12 @@ static const struct drm_ioctl_desc msm_ioctls[] = {
  *  - GETCONNECTOR: add the flag to every mode copied out for a DSI connector;
  *  - CREATEPROPBLOB of a mode / SETCRTC: strip the two bits again before the core sees them.
  */
-#define A52_MODE_FLAG_VID_PANEL	(1U << 29)
-#define A52_MODE_FLAG_CMD_PANEL	(1U << 30)
-#define A52_MODE_FLAG_PANEL	(A52_MODE_FLAG_VID_PANEL | A52_MODE_FLAG_CMD_PANEL)
-int a52_dsi_conn_panel_cmd_mode(struct drm_connector *connector);
+#define A73_MODE_FLAG_VID_PANEL	(1U << 29)
+#define A73_MODE_FLAG_CMD_PANEL	(1U << 30)
+#define A73_MODE_FLAG_PANEL	(A73_MODE_FLAG_VID_PANEL | A73_MODE_FLAG_CMD_PANEL)
+int a73_dsi_conn_panel_cmd_mode(struct drm_connector *connector);
 
-static long a52_createblob(struct file *filp, void __user *uarg, bool *handled)
+static long a73_createblob(struct file *filp, void __user *uarg, bool *handled)
 {
 	struct drm_file *file_priv = filp->private_data;
 	struct drm_device *dev = file_priv->minor->dev;
@@ -1937,12 +1937,12 @@ static long a52_createblob(struct file *filp, void __user *uarg, bool *handled)
 	if (copy_from_user(&cb, uarg, sizeof(cb)) || cb.length != sizeof(m))
 		return 0;
 	if (copy_from_user(&m, u64_to_user_ptr(cb.data), sizeof(m)) ||
-	    !(m.flags & A52_MODE_FLAG_PANEL))
+	    !(m.flags & A73_MODE_FLAG_PANEL))
 		return 0;
 
 	/* the body of drm_mode_createblob_ioctl() with the cleaned mode */
 	*handled = true;
-	m.flags &= ~A52_MODE_FLAG_PANEL;
+	m.flags &= ~A73_MODE_FLAG_PANEL;
 	blob = drm_property_create_blob(dev, sizeof(m), &m);
 	if (IS_ERR(blob))
 		return PTR_ERR(blob);
@@ -1958,7 +1958,7 @@ static long a52_createblob(struct file *filp, void __user *uarg, bool *handled)
 	return 0;
 }
 
-static void a52_getconnector_fixup(struct file *filp, void __user *uarg, u32 in_count)
+static void a73_getconnector_fixup(struct file *filp, void __user *uarg, u32 in_count)
 {
 	struct drm_file *file_priv = filp->private_data;
 	struct drm_device *dev = file_priv->minor->dev;
@@ -1974,21 +1974,21 @@ static void a52_getconnector_fixup(struct file *filp, void __user *uarg, u32 in_
 	conn = drm_connector_lookup(dev, file_priv, gc.connector_id);
 	if (!conn)
 		return;
-	cmd = a52_dsi_conn_panel_cmd_mode(conn);
+	cmd = a73_dsi_conn_panel_cmd_mode(conn);
 	drm_connector_put(conn);
 	if (cmd < 0)
 		return;
-	add = cmd ? A52_MODE_FLAG_CMD_PANEL : A52_MODE_FLAG_VID_PANEL;
+	add = cmd ? A73_MODE_FLAG_CMD_PANEL : A73_MODE_FLAG_VID_PANEL;
 	um = u64_to_user_ptr(gc.modes_ptr);
 	for (i = 0; i < gc.count_modes; i++) {
 		if (get_user(flags, &um[i].flags))
 			return;
-		if (put_user((flags & ~A52_MODE_FLAG_PANEL) | add, &um[i].flags))
+		if (put_user((flags & ~A73_MODE_FLAG_PANEL) | add, &um[i].flags))
 			return;
 	}
 }
 
-static long a52_drm_ioctl_common(struct file *filp, unsigned int cmd, unsigned long arg,
+static long a73_drm_ioctl_common(struct file *filp, unsigned int cmd, unsigned long arg,
 		long (*fn)(struct file *, unsigned int, unsigned long))
 {
 	void __user *uarg = (void __user *)arg;
@@ -1999,7 +1999,7 @@ static long a52_drm_ioctl_common(struct file *filp, unsigned int cmd, unsigned l
 	case DRM_IOCTL_MODE_CREATEPROPBLOB: {
 		bool handled;
 
-		ret = a52_createblob(filp, uarg, &handled);
+		ret = a73_createblob(filp, uarg, &handled);
 		if (handled)
 			return ret;
 		break;
@@ -2009,8 +2009,8 @@ static long a52_drm_ioctl_common(struct file *filp, unsigned int cmd, unsigned l
 
 		/* legacy modeset with a mode taken from GETCONNECTOR (_IOWR: the core copies the struct back anyway) */
 		if (!copy_from_user(&c, uarg, sizeof(c)) && c.mode_valid &&
-		    (c.mode.flags & A52_MODE_FLAG_PANEL)) {
-			c.mode.flags &= ~A52_MODE_FLAG_PANEL;
+		    (c.mode.flags & A73_MODE_FLAG_PANEL)) {
+			c.mode.flags &= ~A73_MODE_FLAG_PANEL;
 			if (copy_to_user(uarg, &c, sizeof(c)))
 				return -EFAULT;
 		}
@@ -2029,20 +2029,20 @@ static long a52_drm_ioctl_common(struct file *filp, unsigned int cmd, unsigned l
 
 	ret = fn(filp, cmd, arg);
 	if (!ret && cmd == DRM_IOCTL_MODE_GETCONNECTOR)
-		a52_getconnector_fixup(filp, uarg, in_count);
+		a73_getconnector_fixup(filp, uarg, in_count);
 	return ret;
 }
 
-static long a52_drm_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+static long a73_drm_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
-	return a52_drm_ioctl_common(filp, cmd, arg, drm_ioctl);
+	return a73_drm_ioctl_common(filp, cmd, arg, drm_ioctl);
 }
 
 #ifdef CONFIG_COMPAT
-static long a52_drm_compat_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+static long a73_drm_compat_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 {
 	/* the three structs have the same layout for 32-bit callers (u64 pointers) */
-	return a52_drm_ioctl_common(filp, cmd, arg, drm_compat_ioctl);
+	return a73_drm_ioctl_common(filp, cmd, arg, drm_compat_ioctl);
 }
 #endif
 
@@ -2053,9 +2053,9 @@ static const struct file_operations fops = {
 #if (KERNEL_VERSION(6, 10, 0) <= LINUX_VERSION_CODE)
 	.fop_flags          = FOP_UNSIGNED_OFFSET,
 #endif
-	.unlocked_ioctl     = a52_drm_ioctl,
+	.unlocked_ioctl     = a73_drm_ioctl,
 #ifdef CONFIG_COMPAT
-	.compat_ioctl       = a52_drm_compat_ioctl,
+	.compat_ioctl       = a73_drm_compat_ioctl,
 #endif
 	.poll               = drm_poll,
 	.read               = drm_read,

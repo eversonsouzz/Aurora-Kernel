@@ -2328,7 +2328,7 @@ static int __qseecom_process_incomplete_cmd(struct qseecom_dev_handle *data,
 
 		/* initialize the new signal mask with all signals*/
 		sigfillset(&new_sigset);
-		/* block all signals (a52sxq: as on 5.4, else a pending signal busy-spins the wait loop) */
+		/* block all signals (a73xq: as on 5.4, else a pending signal busy-spins the wait loop) */
 		sigprocmask(SIG_SETMASK, &new_sigset, &old_sigset);
 		mutex_unlock(&listener_access_lock);
 		do {
@@ -3364,7 +3364,7 @@ static int qseecom_prepare_unload_app(struct qseecom_dev_handle *data)
 			MAKE_NULL(data->client.sgt,
 				data->client.attach, data->client.dmabuf);
 		}
-		/* a52sxq: qseecom_release() frees the tzbuf and the handle */
+		/* a73xq: qseecom_release() frees the tzbuf and the handle */
 		data->released = true;
 		return 0;
 	}
@@ -8027,7 +8027,7 @@ static void __qseecom_clean_data_sglistinfo(struct qseecom_dev_handle *data)
 	}
 }
 
-/* a52sxq: 5.4 UAPI numbers that are gone from the 6.12 header, see qseecom_ioctl() */
+/* a73xq: 5.4 UAPI numbers that are gone from the 6.12 header, see qseecom_ioctl() */
 #define QSEECOM_IOCTL_PERF_ENABLE_REQ_LEGACY		_IO(QSEECOM_IOC_MAGIC, 11)
 #define QSEECOM_IOCTL_PERF_DISABLE_REQ_LEGACY		_IO(QSEECOM_IOC_MAGIC, 12)
 #define QSEECOM_IOCTL_SET_BUS_SCALING_REQ_LEGACY	_IOWR(QSEECOM_IOC_MAGIC, 23, int)
@@ -8725,7 +8725,7 @@ long qseecom_ioctl(struct file *file,
 		return -EINVAL;
 	}
 	/*
-	 * a52sxq: three ioctls of the 5.4 UAPI that the 6.12 driver dropped together with its
+	 * a73xq: three ioctls of the 5.4 UAPI that the 6.12 driver dropped together with its
 	 * HLOS crypto clock and bus voting. libQSEEComAPI of the 5.4 vendor still issues them
 	 * (QSEECom_set_bandwidth). The phone's DT has qcom,no-clock-support and no
 	 * qcom,support-bus-scaling, where the 5.4 driver did nothing and returned 0 after
@@ -8841,7 +8841,7 @@ static int qseecom_release(struct inode *inode, struct file *file)
 				free_private_data = false;
 				mutex_lock(&unload_app_pending_list_lock);
 				ret = qseecom_prepare_unload_app(data);
-				/* a52sxq: keymaster is not queued for unload, so
+				/* a73xq: keymaster is not queued for unload, so
 				 * nobody else frees its handle */
 				if (!ret && data->released)
 					free_private_data = true;

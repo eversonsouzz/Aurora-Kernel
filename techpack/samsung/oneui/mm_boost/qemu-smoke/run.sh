@@ -1,5 +1,5 @@
 #!/bin/bash
-# Offline QEMU smoke test (bsp612 GKI Image, QEMU virt, no phone) of a52sxq_mm_boost.ko and blk_sec_stats.ko:
+# Offline QEMU smoke test (bsp612 GKI Image, QEMU virt, no phone) of a73xq_mm_boost.ko and blk_sec_stats.ko:
 # load, nodes + modes, mem_boost_mode/am_app_launch writes + 5 s timeout, blk_sec_stats with no disk
 # (-ENODEV, still loads) and with a virtio-blk disk (disks=vda): diskios deltas after dd, pios per-tgid
 # accounting after pios_enable, pios_duration_ms cap + timeout, rmmod, no WARN/BUG.
@@ -13,7 +13,7 @@ WORK=${WORK:-$(mktemp -d)}; mkdir -p "$WORK/rd/bin" "$WORK/rd/lib" "$WORK/rd/pro
 "$S/build.sh" "$S/blk_sec_stats" >/dev/null
 ( cd "$WORK" && zcat "$TOP/pmos-kodiak/binaries/initramfs.cpio.gz" | cpio -id --quiet bin/busybox lib/ld-musl-aarch64.so.1 2>/dev/null )
 cp "$WORK/bin/busybox" "$WORK/rd/bin/"; cp "$WORK/lib/ld-musl-aarch64.so.1" "$WORK/rd/lib/"
-cp "$S/mm_boost/out/a52sxq_mm_boost.ko" "$S/blk_sec_stats/out/blk_sec_stats.ko" \
+cp "$S/mm_boost/out/a73xq_mm_boost.ko" "$S/blk_sec_stats/out/blk_sec_stats.ko" \
 	"$GKI/virtio/virtio_pci_legacy_dev.ko" "$GKI/virtio/virtio_pci_modern_dev.ko" "$GKI/virtio/virtio_pci.ko" \
 	"$GKI/block/virtio_blk.ko" "$WORK/rd/"
 cp "$Q/init.sh" "$WORK/rd/init"; chmod +x "$WORK/rd/init" "$WORK/rd/bin/"*
@@ -28,7 +28,7 @@ timeout 300 "${QM[@]}" -kernel "$TOP/bsp612/out/dist/Image" -dtb "$WORK/v.dtb" -
 C=$WORK/console.txt; f=0
 chk() { if grep -aqE -- "$1" "$C"; then echo "ok   $2"; else echo "FAIL $2"; f=1; fi; }
 chk "SMK: vda present 1" "virtio-blk disk vda"
-chk "SMK: mmb rc=0" "a52sxq_mm_boost loads"
+chk "SMK: mmb rc=0" "a73xq_mm_boost loads"
 chk "SMK: ls -rw-r--r-- .* mem_boost_mode" "mem_boost_mode 0644"
 chk "SMK: ls -rw-r--r-- .* am_app_launch" "am_app_launch 0644"
 chk "SMK: mbm initial=\[0\]" "mem_boost_mode initial 0"
@@ -57,7 +57,7 @@ chk "SMK: pios reread=\[\]" "pios cleared by the read"
 chk "SMK: dur 20000 -> \[10000\] 100 -> \[100\]" "pios_duration_ms capped at 10000"
 chk "SMK: pios after timeout=\[\]" "accounting stops after pios_duration_ms"
 chk "SMK: rmmod blk_sec_stats rc=0" "rmmod blk_sec_stats"
-chk "SMK: rmmod a52sxq_mm_boost rc=0" "rmmod a52sxq_mm_boost"
+chk "SMK: rmmod a73xq_mm_boost rc=0" "rmmod a73xq_mm_boost"
 chk "SMK: nodes after rmmod: vmscan=0 bss=0" "nodes removed"
 chk "SMK: END" "script ran to the end"
 if grep -aqE "WARNING:|BUG:|Call trace|Oops|unsupported RELA|cannot create duplicate" "$C"; then echo "FAIL kernel warning/oops"; f=1; else echo "ok   no WARN/BUG/oops"; fi

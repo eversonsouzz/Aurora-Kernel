@@ -1233,7 +1233,7 @@
  * rx_wakelock_timeout - Amount of time to hold wakelock for RX unicast packets
  * @Min: 0
  * @Max: 100
- * @Default: 0 (a52sxq; upstream 50)
+ * @Default: 0 (a73xq; upstream 50)
  *
  * This ini item configures the amount of time, in milliseconds, that the driver
  * should prevent system power collapse after receiving an RX unicast packet.
@@ -1248,7 +1248,7 @@
  * </ini>
  */
 /*
- * a52sxq (2026-11-22, AOD suspend loop on the daily phone): the ROM's 5.4 qcacld has no RX wakelock,
+ * a73xq (2026-11-22, AOD suspend loop on the daily phone): the ROM's 5.4 qcacld has no RX wakelock,
  * and its WCNSS_qcom_cfg.ini does not set rx_wakelock_timeout, so this build took the 50 ms default:
  * every unicast/ARP RX packet called qdf_wake_lock_timeout_acquire() = pm_wakeup_ws_event(.., hard)
  * = pm_system_wakeup(), which aborted each suspend attempt (off-cable trace: 48262 of the s2idle

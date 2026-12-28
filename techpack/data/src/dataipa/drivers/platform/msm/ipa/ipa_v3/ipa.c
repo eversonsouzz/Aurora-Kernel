@@ -7073,7 +7073,7 @@ static const struct file_operations ipa3_drv_fops = {
 };
 
 /*
- * a52sxq: the vendor ipacm is built with the 5.4 msm_ipa.h (see
+ * a73xq: the vendor ipacm is built with the 5.4 msm_ipa.h (see
  * drivers612/conn/data/abi-check.py). These are its sizes, confirmed in the
  * shipped binary; the V2 rule ioctls reject anything larger than the
  * driver's own *_i structs.
@@ -7100,7 +7100,7 @@ static int ipa3_get_qmp(struct device *dev)
 	if (IS_ERR(ipa3_ctx->qmp)) {
 		if (PTR_ERR(ipa3_ctx->qmp) != -ENODEV)
 			IPAERR("fail to get QMP Node: %ld\n", PTR_ERR(ipa3_ctx->qmp));
-		/* a52sxq: PTR_ERR was taken after the NULL, swallowing a defer */
+		/* a73xq: PTR_ERR was taken after the NULL, swallowing a defer */
 		int err = PTR_ERR(ipa3_ctx->qmp);
 
 		ipa3_ctx->qmp = NULL;

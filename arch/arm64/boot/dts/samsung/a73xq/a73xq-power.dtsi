@@ -17,7 +17,7 @@
  *   - PMK8350 VADC (vadc@3100 on &a73_pmk8350):
  *       0x14b bat_thm (PM7325 gpio3), 0x148 pa_therm (PM7325 gpio1),
  *       0x146 ap_therm, 0x14c wf_therm (PM7325 gpio4)
- *   - USB extcon bridge: a52sxq-usb-extcon wired to &usb0 alongside &eud.
+ *   - USB extcon bridge: a73xq-usb-extcon wired to &usb0 alongside &eud.
  *
  * Applied in Pass 2 of mk-a73-phase1-zip.sh so &a73_pmk8350 and &a73_pm7325_gpios from
  * Pass 1 (a73xq-bringup.dtbo) are present in /__symbols__.
@@ -486,13 +486,13 @@
 		qcom,unsupport_host_en = <0x0>;
 	};
 
-	a52sxq_usb_extcon: a52sxq-usb-extcon {
-		compatible = "samsung,a52sxq-usb-extcon";
+	a73xq_usb_extcon: a73xq-usb-extcon {
+		compatible = "samsung,a73xq-usb-extcon";
 	};
 };
 
 &usb0 {
-	extcon = <&eud>, <&a52sxq_usb_extcon>;
+	extcon = <&eud>, <&a73xq_usb_extcon>;
 };
 
 &a73_pmk8350 {

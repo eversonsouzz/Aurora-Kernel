@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * sdfat: file system type "sdfat" for the Galaxy A52s 6.12 kernel, as an alias.
+ * sdfat: file system type "sdfat" for the Galaxy A73 6.12 kernel, as an alias.
  *
  * The 5.4 Samsung kernel mounts FAT12/16/32 and exFAT cards through its own "sdfat"
  * driver (fs/sdfat). One UI's vold looks for "sdfat" in /proc/filesystems and then mounts
@@ -302,6 +302,6 @@ module_init(sdfat_alias_init);
 module_exit(sdfat_alias_exit);
 
 MODULE_ALIAS_FS("sdfat");
-MODULE_DESCRIPTION("Galaxy A52s: file system type \"sdfat\" forwarded to upstream exfat / vfat");
-MODULE_AUTHOR("a52sxq-mainline");
+MODULE_DESCRIPTION("Galaxy A73: file system type \"sdfat\" forwarded to upstream exfat / vfat");
+MODULE_AUTHOR("a73xq-mainline");
 MODULE_LICENSE("GPL");

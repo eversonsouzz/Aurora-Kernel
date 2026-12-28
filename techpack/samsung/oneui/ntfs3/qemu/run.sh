@@ -7,7 +7,7 @@ Q=$(cd "$(dirname "$0")" && pwd); S=$(cd "$Q/.." && pwd); TOP=$(cd "$S/../../.."
 WORK=${WORK:-$(mktemp -d)}; mkdir -p "$WORK/rd/bin" "$WORK/rd/lib" "$WORK/rd/proc" "$WORK/rd/sys" "$WORK/rd/dev"
 ( cd "$WORK" && zcat "$TOP/pmos-kodiak/binaries/initramfs.cpio.gz" | cpio -id --quiet bin/busybox lib/ld-musl-aarch64.so.1 2>/dev/null )
 cp "$WORK/bin/busybox" "$WORK/rd/bin/"; cp "$WORK/lib/ld-musl-aarch64.so.1" "$WORK/rd/lib/"
-I=$WORK/ntfs.img; rm -f "$I"; truncate -s 32M "$I"; mkntfs -q -F -f -L A52NTFS "$I" >/dev/null 2>&1
+I=$WORK/ntfs.img; rm -f "$I"; truncate -s 32M "$I"; mkntfs -q -F -f -L A73NTFS "$I" >/dev/null 2>&1
 echo "hello from mkntfs" > "$WORK/hello.txt"; head -c 5000000 /dev/urandom > "$WORK/big.bin"
 ntfscp -q "$I" "$WORK/hello.txt" hello.txt; ntfscp -q "$I" "$WORK/big.bin" big.bin
 BIG=$(sha256sum < "$WORK/big.bin" | cut -c1-16)

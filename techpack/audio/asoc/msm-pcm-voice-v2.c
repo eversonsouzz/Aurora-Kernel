@@ -416,14 +416,14 @@ static int msm_pcm_prepare(struct snd_soc_component *component, struct snd_pcm_s
 	return ret;
 }
 
-void a52_pcm_vendor_ioctl_enable(struct snd_pcm_substream *substream);
+void a73_pcm_vendor_ioctl_enable(struct snd_pcm_substream *substream);
 
 static int msm_pcm_hw_params(struct snd_soc_component *component,
 				struct snd_pcm_substream *substream,
 				struct snd_pcm_hw_params *params)
 {
-	/* a52sxq: SNDRV_VOICE_IOCTL_LCH (magic 'U') on the voice PCM fd, see msm-lsm-client.c */
-	a52_pcm_vendor_ioctl_enable(substream);
+	/* a73xq: SNDRV_VOICE_IOCTL_LCH (magic 'U') on the voice PCM fd, see msm-lsm-client.c */
+	a73_pcm_vendor_ioctl_enable(substream);
 
 	pr_debug("%s: Voice\n", __func__);
 

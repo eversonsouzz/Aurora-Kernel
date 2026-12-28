@@ -76,7 +76,7 @@ jobs:
           emit touch       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/vibrator
           emit wifibt      HEAD:techpack/wlan
           emit compat      HEAD:techpack/secure/adsprpc HEAD:techpack/samsung/compat
-          emit power       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/power HEAD:techpack/samsung/oneui/a52sxq_core
+          emit power       HEAD:techpack/samsung/sec_core HEAD:techpack/samsung/touch HEAD:techpack/samsung/power HEAD:techpack/samsung/oneui/a73xq_core
           emit audio       HEAD:techpack/mm-drivers HEAD:techpack/audio
           emit video       HEAD:techpack/video
           emit fingerprint HEAD:techpack/samsung/fingerprint
@@ -121,7 +121,7 @@ jobs:
             ~/.cargo/bin
           key: aurora-rust-v1-1.82.0-musl
 
-      - name: Install Rust 1.82.0 (kernel Rust + a52boot musl target)
+      - name: Install Rust 1.82.0 (kernel Rust + a73boot musl target)
         run: |
           set -euo pipefail
           if [ ! -x "$HOME/.rustup/toolchains/1.82.0-x86_64-unknown-linux-gnu/bin/rustc" ]; then
@@ -524,7 +524,7 @@ jobs:
             "- **\`oneui-ksu\` & \`aosp-ksu\` variants:** pre-patched with **official KernelSU LKM (\`android16-6.12\`)** in \`boot.img\`, tuned **Adreno 642L (bin 117) GPU OC/UV** (\`560/500/380/315/220 MHz\` + max DDR bus + enlarged 64K/1M mempools), and **SSRM / HyPer nearest-frequency compatibility** on \`gpu_max_clock\`." \
             "- **Unified GKI-strict KMI 7:** compatible with Aurora's own \`boot.img\` and matching \`android16-6.12\` KMI 7 (\`2026-12+\`) 3rd-party AnyKernel3 GKI images." \
             "- **Fast exFAT SD card browsing:** ships \`exfat_aurora.ko\` (KMI-clean out-of-tree exFAT with directory readahead + \`blk_start_plug\`)." \
-            "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a52sxq_dsp_boot.ko\`." \
+            "- **Full \`androidboot.*\` recovery on 2048-byte GKI kernels:** mirrors \`/chosen/bootargs\` into \`/firmware/android\` early in \`a73xq_dsp_boot.ko\`." \
             "- **One UI first-boot IMEI fix & Wi-Fi 5 GHz + Hotspot concurrency:** Samsung QRTR \`IPC_SUB_IOCTL_SUBSYS_GET_RESTART\` ioctl + WCN6750 \`AE\` regdomain fallback & 5 GHz SoftAP concurrency." \
             "" \
             "### Optional Fix — LineageOS 24 (Android 17)" \

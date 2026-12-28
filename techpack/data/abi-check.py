@@ -2,7 +2,7 @@
 """ABI gate for the IPA uapi headers (/dev/ipa, /dev/wwan_ioctl).
 
 The ROM's vendor ipacm/libipanat were built with the 5.4 headers (abi54/linux,
-copied from kernel_a52sxq_bone include/uapi/linux). The ioctl numbers carry
+copied from kernel_a73xq_bone include/uapi/linux). The ioctl numbers carry
 pointer types, so nothing at run time notices a struct-layout difference.
 This script compares, for everything BOTH header sets define:
   - the full record layout of every struct (clang -fdump-record-layouts:

@@ -31,7 +31,7 @@
 
 void nfc_logger_set_max_count(int count);
 void nfc_logger_get_date_time(char *date_time, int size);
-/* a52sxq 6.12: __printf so -Wformat checks every NFC_LOG_* call (5.4 had no checking) */
+/* a73xq 6.12: __printf so -Wformat checks every NFC_LOG_* call (5.4 had no checking) */
 __printf(1, 2) void nfc_logger_print(char *fmt, ...);
 void nfc_print_hex_dump(void *buf, void *pref, size_t len);
 int nfc_logger_init(void);

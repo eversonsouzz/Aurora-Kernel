@@ -47,7 +47,7 @@ static unsigned int charging_mode;
 static int ccic_info = 1;
 #endif
 
-#if 0 /* a52sxq: built as a module; cmdline values arrive as module params */
+#if 0 /* a73xq: built as a module; cmdline values arrive as module params */
 static int __init set_switch_sel(char *str)
 {
 	get_option(&str, &muic_param_pmic_info);
@@ -154,14 +154,14 @@ out:
 EXPORT_SYMBOL_GPL(get_uart_sel);
 
 /*
- * a52sxq 6.12: the "Fast charging" off switch comes back from the bootloader (param partition) as
- * bits 8..15 of "sec_mparam.charging_mode=" (A528BXXU5FWK4: 0x00 never written, 0x3000 on,
+ * a73xq 6.12: the "Fast charging" off switch comes back from the bootloader (param partition) as
+ * bits 8..15 of "sec_mparam.charging_mode=" (A736BXXUAGYH8: 0x00 never written, 0x3000 on,
  * 0x3100 off; 5.4 reads it through the built-in sec_mparam module_param), older bootloaders as a
  * bare "afc_disable=" word (5.4: early_param above). Neither reaches a loadable module, so the
  * stored setting was ignored at every boot. Read both from /chosen/bootargs like
- * battery/common/a52_lpm_bootargs.h. Returns -1 when neither word is there.
+ * battery/common/a73_lpm_bootargs.h. Returns -1 when neither word is there.
  */
-static int a52_bootargs_int(const char *args, const char *word, int *val)
+static int a73_bootargs_int(const char *args, const char *word, int *val)
 {
 	size_t n = strlen(word);
 	const char *p;
@@ -177,16 +177,16 @@ static int a52_bootargs_int(const char *args, const char *word, int *val)
 	return -ENOENT;
 }
 
-static int a52_bootargs_afc_mode(void)
+static int a73_bootargs_afc_mode(void)
 {
 	const char *args = NULL;
 	int val;
 
 	if (!of_chosen || of_property_read_string(of_chosen, "bootargs", &args) || !args)
 		return -1;
-	if (!a52_bootargs_int(args, "afc_disable=", &val))
+	if (!a73_bootargs_int(args, "afc_disable=", &val))
 		return val;
-	if (!a52_bootargs_int(args, "sec_mparam.charging_mode=", &val))
+	if (!a73_bootargs_int(args, "sec_mparam.charging_mode=", &val))
 		return (val & 0x0000FF00) >> 8;
 	return -1;
 }
@@ -200,7 +200,7 @@ int get_afc_mode(void)
 		goto out;
 	}
 
-	local_afc_mode = a52_bootargs_afc_mode();
+	local_afc_mode = a73_bootargs_afc_mode();
 	if (local_afc_mode != -1)
 		goto out;
 

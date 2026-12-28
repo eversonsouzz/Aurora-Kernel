@@ -5,7 +5,7 @@
  * 32-bit ioctl face of the legacy FastRPC driver, for 6.12.
  *
  * The ioctl numbers and compat_* struct layouts below are copied unchanged
- * from the A52s 5.4 kernel (drivers/char/adsprpc_compat.c). The 5.4 code
+ * from the A73 5.4 kernel (drivers/char/adsprpc_compat.c). The 5.4 code
  * built a 64-bit copy of every argument with compat_alloc_user_space() and
  * re-entered unlocked_ioctl; that helper is gone since 5.11, so here the
  * arguments are converted into kernel structs and the internal handlers are
@@ -244,7 +244,7 @@ struct compat_fastrpc_ioctl_capability {
 	compat_uint_t capability;
 };
 
-/* a52sxq addition, see compat_fastrpc_device_ioctl() */
+/* a73xq addition, see compat_fastrpc_device_ioctl() */
 struct compat_fastrpc_ioctl_munmap_fd {
 	compat_int_t fd;	/* fd */
 	compat_uint_t flags;	/* control flags */

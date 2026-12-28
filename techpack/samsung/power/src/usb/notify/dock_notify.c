@@ -12,7 +12,7 @@
 
 #define pr_fmt(fmt) "usb_notify: " fmt
 
-#include "a52_usb_lockrestrict.h"
+#include "a73_usb_lockrestrict.h"
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/err.h>
@@ -360,7 +360,7 @@ static int call_device_notify(struct usb_device *dev, int connect)
 				disconnect_usb_driver(dev);
 				goto done;
 			}
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 			ret = usb_check_allowlist_for_lockscreen_enabled_id(dev);
 			if (ret == USB_NOTIFY_NOLIST) {
 				pr_info("This device will be disabled.\n");
@@ -383,7 +383,7 @@ static int call_device_notify(struct usb_device *dev, int connect)
 			store_usblog_notify(NOTIFY_PORT_DISCONNECT,
 				(void *)&dev->descriptor.idVendor,
 				(void *)&dev->descriptor.idProduct);
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 			if (!dev->authorized)
 				disconnect_unauthorized_device(dev);
 	}
@@ -391,7 +391,7 @@ static int call_device_notify(struct usb_device *dev, int connect)
 	} else {
 		if (connect) {
 			pr_info("%s root hub\n", __func__);
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 			if (check_usb_restrict_lock_state(o_notify))
 				intf_authorized_clear(dev);
 			save_roothub_vid_pid(dev);

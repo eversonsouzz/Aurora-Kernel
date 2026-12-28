@@ -159,7 +159,7 @@ struct dsi_backlight_config {
 	/* DCS params */
 	bool lp_mode;
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-	/* a52sxq/LineageOS 5.4 FOD: last level passed to dsi_panel_set_backlight() */
+	/* a73xq/LineageOS 5.4 FOD: last level passed to dsi_panel_set_backlight() */
 	u32 real_bl_level;
 #endif
 };
@@ -383,7 +383,7 @@ int dsi_panel_post_unprepare(struct dsi_panel *panel);
 int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl);
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-/* a52sxq/LineageOS 5.4 FOD: dim layer alpha for the current backlight level */
+/* a73xq/LineageOS 5.4 FOD: dim layer alpha for the current backlight level */
 u32 dsi_panel_get_fod_dim_alpha(struct dsi_panel *panel);
 #endif
 

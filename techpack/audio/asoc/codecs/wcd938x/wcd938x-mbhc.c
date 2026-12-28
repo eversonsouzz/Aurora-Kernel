@@ -21,7 +21,7 @@
 #include <asoc/wcd-mbhc-v2-api.h>
 #include "wcd938x-registers.h"
 #include "internal.h"
-#include <asoc/bolero-slave-internal.h> /* a52sxq: SEC_WCD_BOLERO_EVT_IMPED_TRUE */
+#include <asoc/bolero-slave-internal.h> /* a73xq: SEC_WCD_BOLERO_EVT_IMPED_TRUE */
 
 #define WCD938X_ZDET_SUPPORTED          true
 /* Z value defined in milliohm */
@@ -592,7 +592,7 @@ left_ch_impedance:
 	dev_dbg(component->dev, "%s: impedance on HPH_L = %d(ohms)\n",
 		__func__, *zl);
 
-	/* a52sxq: Samsung impedance detection and additional digital gain (5.4 IMPED_SENSING) */
+	/* a73xq: Samsung impedance detection and additional digital gain (5.4 IMPED_SENSING) */
 	{
 		struct wcd938x_pdata *pdata = dev_get_platdata(wcd938x->dev);
 		int i, offset = 0;
@@ -689,7 +689,7 @@ right_ch_impedance:
 
 zdet_complete:
 	/* Enable surge protection again after impedance detection.
-	 * a52sxq: on every exit; the mono/floating exits used to skip it. */
+	 * a73xq: on every exit; the mono/floating exits used to skip it. */
 	regmap_update_bits(wcd938x->regmap,
 			   WCD938X_HPH_SURGE_HPHLR_SURGE_EN, 0xC0, 0xC0);
 	snd_soc_component_write(component, WCD938X_ANA_MBHC_BTN5, reg0);

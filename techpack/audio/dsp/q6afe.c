@@ -457,7 +457,7 @@ static int q6afe_load_avcs_modules(int num_modules, u16 port_id,
 				pm[i]->payload->load_unload_info[0].id1 =
 					AVS_MODULE_ID_DEPACKETIZER_COP_V1;
 
-				/* a52sxq (Samsung 5.4 parity, 5.4 q6afe.c:483): SBC_SS + SSC */
+				/* a73xq (Samsung 5.4 parity, 5.4 q6afe.c:483): SBC_SS + SSC */
 				if (format_id == ENC_CODEC_TYPE_LDAC ||
 					format_id == ASM_MEDIA_FMT_SBC_SS ||
 					format_id == ASM_MEDIA_FMT_SSC) {
@@ -5864,9 +5864,9 @@ static int q6afe_send_enc_config(u16 port_id,
 	if ((format == ASM_MEDIA_FMT_LDAC &&
 	     cfg->ldac_config.abr_config.is_abr_enabled) ||
 	    (format == ASM_MEDIA_FMT_SBC_SS &&
-	     A52_SS_SBC_CFG(cfg)->abr_config.is_abr_enabled) ||
+	     A73_SS_SBC_CFG(cfg)->abr_config.is_abr_enabled) ||
 	    (format == ASM_MEDIA_FMT_SSC &&
-	     A52_SSC_CFG(cfg)->abr_config.is_abr_enabled) ||
+	     A73_SSC_CFG(cfg)->abr_config.is_abr_enabled) ||
 	     format == ASM_MEDIA_FMT_APTX_ADAPTIVE ||
 	     format == ASM_MEDIA_FMT_APTX_AD_SPEECH ||
 		 format == ASM_MEDIA_FMT_LC3) {
@@ -5879,10 +5879,10 @@ static int q6afe_send_enc_config(u16 port_id,
 				sizeof(struct afe_enc_level_to_bitrate_map_param_t);
 			if (format == ASM_MEDIA_FMT_SBC_SS)
 				map_param.mapping_table =
-					A52_SS_SBC_CFG(cfg)->abr_config.mapping_info;
+					A73_SS_SBC_CFG(cfg)->abr_config.mapping_info;
 			else if (format == ASM_MEDIA_FMT_SSC)
 				map_param.mapping_table =
-					A52_SSC_CFG(cfg)->abr_config.mapping_info;
+					A73_SSC_CFG(cfg)->abr_config.mapping_info;
 			else
 				map_param.mapping_table =
 					cfg->ldac_config.abr_config.mapping_info;
@@ -5914,10 +5914,10 @@ static int q6afe_send_enc_config(u16 port_id,
 			cfg->lc3_enc_config.imc_info;
 		else if (format == ASM_MEDIA_FMT_SBC_SS)
 			imc_info_param.imc_info =
-			A52_SS_SBC_CFG(cfg)->abr_config.imc_info;
+			A73_SS_SBC_CFG(cfg)->abr_config.imc_info;
 		else if (format == ASM_MEDIA_FMT_SSC)
 			imc_info_param.imc_info =
-			A52_SSC_CFG(cfg)->abr_config.imc_info;
+			A73_SSC_CFG(cfg)->abr_config.imc_info;
 		else
 			imc_info_param.imc_info =
 			cfg->ldac_config.abr_config.imc_info;
@@ -6072,11 +6072,11 @@ int afe_set_lc3_channel_mode(u32 format, u16 port_id, u32 channel_mode)
 }
 EXPORT_SYMBOL(afe_set_lc3_channel_mode);
 
-/* a52sxq (Samsung 5.4 parity, 5.4 dsp/q6afe.c afe_q6_slimbus_update_sbm /
+/* a73xq (Samsung 5.4 parity, 5.4 dsp/q6afe.c afe_q6_slimbus_update_sbm /
  * afe_q6_slimbus_update_dyn_bitrate): run-time parameters of the AFE encoder on SLIMBUS_7_RX
  * (A2DP offload). One helper for both: pack one parameter and send it to the port.
  */
-static int a52_afe_slim7_enc_param(u32 param_id, void *data, u32 size)
+static int a73_afe_slim7_enc_param(u32 param_id, void *data, u32 size)
 {
 	struct param_hdr_v3 param_hdr;
 	u8 *packed_param_data;
@@ -6127,7 +6127,7 @@ int afe_q6_slimbus_update_sbm(struct asm_sbm_param_t *sbm_param)
 	if (!sbm_param)
 		return -EINVAL;
 	pr_info("%s: updating mode\n", __func__);
-	return a52_afe_slim7_enc_param(AVS_MEDIA_ID_SBM_ID, sbm_param,
+	return a73_afe_slim7_enc_param(AVS_MEDIA_ID_SBM_ID, sbm_param,
 				       sizeof(*sbm_param));
 }
 EXPORT_SYMBOL(afe_q6_slimbus_update_sbm);
@@ -6137,7 +6137,7 @@ int afe_q6_slimbus_update_dyn_bitrate(uint32_t bitrate)
 	struct asm_bitrate_param_t dyn_bitrate = { .enc_bitrate = bitrate };
 
 	pr_info("%s: bitrate[%u]\n", __func__, bitrate);
-	return a52_afe_slim7_enc_param(AVS_ENCODER_PARAM_ID_ENC_BITRATE,
+	return a73_afe_slim7_enc_param(AVS_ENCODER_PARAM_ID_ENC_BITRATE,
 				       &dyn_bitrate, sizeof(dyn_bitrate));
 }
 EXPORT_SYMBOL(afe_q6_slimbus_update_dyn_bitrate);

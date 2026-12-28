@@ -751,7 +751,7 @@ static ssize_t __force_on_store(struct device *dev,
 		return ret;
 
 	/*
-	 * a52sxq: with a GMU the force flags cannot be honoured (the GMU owns clocks and rails), but
+	 * a73xq: with a GMU the force flags cannot be honoured (the GMU owns clocks and rails), but
 	 * the ROM's Power HAL writes force_clk_on / force_rail_on on every hint and retries a failed
 	 * node every 0.5 s for ever (5.4 accepted the write). Accept a well-formed value and ignore it.
 	 */
@@ -1379,7 +1379,7 @@ static const struct attribute *pwrctrl_attr_list[] = {
 };
 
 /*
- * a52sxq: /sys/kernel/gpu/gpu_governor and gpu_available_governor.
+ * a73xq: /sys/kernel/gpu/gpu_governor and gpu_available_governor.
  * The phone's 5.4 kernel (kgsl built in) made these two kernfs links to the "governor" and
  * "available_governors" files of the GPU devfreq device (kgsl_gpu_sysfs_add_link(), compiled
  * only when !MODULE because kernfs_create_link() is not exported). The 6.x driver dropped them.
@@ -2183,7 +2183,7 @@ static int pmqos_max_notifier_call(struct notifier_block *nb, unsigned long val,
 	int level;
 
 	/*
-	 * a52sxq: levels are sorted fastest first. Take the fastest level that does
+	 * a73xq: levels are sorted fastest first. Take the fastest level that does
 	 * not exceed the limit (5 MHz slack for rounded values such as 320 MHz for
 	 * 315 MHz). A limit at/above level 0, including the "no limit" default,
 	 * lifts the cap; a limit below the slowest level caps at the slowest. The

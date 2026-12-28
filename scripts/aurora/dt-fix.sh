@@ -31,8 +31,8 @@ fdtget -l "$D" $S | grep -q '^protocol@8[01]$' && { echo "dt-fix: protocol node 
 [ "$(fdtget -l "$D" /soc | grep -c '^qcom,scmi')" = 1 ] || { echo "dt-fix: more than one qcom,scmi node" >&2; exit 1; }
 echo "dt-fix: removed $n SCMI vendor protocol node(s) from $S (memlat/pmu-lib AP mode)"
 
-# --- L3 (L3-MEMLAT.md). Env: A52_L3_VOTE_OFFSET (default 0x90; "keep" = leave Qualcomm's value),
-# A52_L3_FLOOR (default 1; 0 = leave the gold/prime tables alone).
+# --- L3 (L3-MEMLAT.md). Env: A73_L3_VOTE_OFFSET (default 0x90; "keep" = leave Qualcomm's value),
+# A73_L3_FLOOR (default 1; 0 = leave the gold/prime tables alone).
 # (1) Vote register. yupik.dtsi gives the L3 sampling path qcom,shared-offset = <0x0920>: that is
 # the OSM (sm8150) PERF_STATE offset (5.4 qcom-cpufreq-hw.c std_offsets, osm-l3.c), not an EPSS
 # one. yupik's L3 is EPSS: the phone's 5.4 kernel voted the AP's shared L3 vote at base + 0x90
@@ -40,7 +40,7 @@ echo "dt-fix: removed $n SCMI vendor protocol node(s) from $S (memlat/pmu-lib AP
 # other EPSS target in the 6.12 BSP uses <0x0090> (waipio, pineapple, ...), and dcvs_epss.c itself
 # defines L3_VOTING_OFFSET 0x90. With 0x920 the AP's L3 DCVS votes most likely reach no voter.
 L3P=/soc/qcom,dcvs/l3/sp
-L3O=${A52_L3_VOTE_OFFSET:-0x90}
+L3O=${A73_L3_VOTE_OFFSET:-0x90}
 if [ "$L3O" != keep ]; then
 	[ "$(fdtget "$D" $L3P compatible)" = qcom,dcvs-path ] || { echo "dt-fix: $L3P is not qcom,dcvs-path" >&2; exit 1; }
 	[ "$(fdtget "$D" /soc/qcom,dcvs/l3 reg-names | cut -d' ' -f1)" = l3-base ] || { echo "dt-fix: l3 has no l3-base" >&2; exit 1; }
@@ -52,7 +52,7 @@ fi
 # monitor qualifies (max_cpufreq 0), so the gold/prime L3 monitors never vote below 556800 kHz;
 # 5.4's governor_memlat voted 0 there (-> min_freq 300 MHz). Prepend <300000 300000> (the row
 # lahaina.dtsi's 6.12 gold/prime L3 tables start with): effective core freq <= 300 MHz -> 300 MHz.
-if [ "${A52_L3_FLOOR:-0}" = 1 ]; then
+if [ "${A73_L3_FLOOR:-0}" = 1 ]; then
 	for m in gold prime; do
 		p=/soc/qcom,memlat/l3/$m
 		t=$(fdtget -tu "$D" $p qcom,cpufreq-memfreq-tbl)
@@ -69,9 +69,9 @@ fi
 # ("could not request pin 32"), the PD chip stays unbound -> no Type-C attach events -> after a
 # cable re-plug nothing sends NOTIFY_EVENT_VBUS and USB stays dead (phone 1, 2026-11-15); it also
 # kept the interconnect's sync_state pending. Drop 32/33 only (48..51 stay: TZ-owned SPI likely).
-# Env A52_SE8_UNRESERVE=0 keeps Qualcomm's list.
+# Env A73_SE8_UNRESERVE=0 keeps Qualcomm's list.
 TP=/soc/pinctrl@f000000
-if [ "${A52_SE8_UNRESERVE:-1}" = 1 ] && fdtget "$D" $TP qcom,gpios-reserved >/dev/null 2>&1; then
+if [ "${A73_SE8_UNRESERVE:-1}" = 1 ] && fdtget "$D" $TP qcom,gpios-reserved >/dev/null 2>&1; then
 	old=$(fdtget -tu "$D" $TP qcom,gpios-reserved)
 	new=$(for g in $old; do case $g in 32|33) ;; *) printf '%s ' $g;; esac; done)
 	if [ "$old " != "$new" ]; then
@@ -85,8 +85,8 @@ fi
 # (trip2,trip1,trip0). qcom-spmi-temp-alarm takes the FIRST critical trip as its stage-2 threshold
 # (5.4: 115 C; reversed: 145 C -> thresh 3, every stage +10 C, pm8350c S2 not overridden). Restore
 # ascending order in the *_tz zones only (the only ones whose driver depends on trip order).
-# Env A52_TRIP_ORDER_FIX=0 keeps the tree as is.
-if [ "${A52_TRIP_ORDER_FIX:-1}" = 1 ]; then
+# Env A73_TRIP_ORDER_FIX=0 keeps the tree as is.
+if [ "${A73_TRIP_ORDER_FIX:-1}" = 1 ]; then
 	for z in $(fdtget -l "$D" /soc/thermal-zones | grep '_tz$'); do
 		T=/soc/thermal-zones/$z/trips
 		kids=$(fdtget -l "$D" $T 2>/dev/null) || continue
@@ -114,7 +114,7 @@ fi
 # (external pull-up, active-low CD); Qualcomm's 6.12 base has bias-pull-up, which draws current for
 # as long as a card sits in the tray. An overlay cannot delete a base property, hence here.
 SDCD=/soc/pinctrl@f000000/sdc2_on/sd-cd
-if [ "${A52_SDCD_BIAS_FIX:-1}" = 1 ] && fdtget "$D" $SDCD bias-pull-up >/dev/null 2>&1; then
+if [ "${A73_SDCD_BIAS_FIX:-1}" = 1 ] && fdtget "$D" $SDCD bias-pull-up >/dev/null 2>&1; then
 	[ "$(fdtget "$D" $SDCD pins)" = gpio91 ] || { echo "dt-fix: $SDCD is not gpio91" >&2; exit 1; }
 	fdtput -d "$D" $SDCD bias-pull-up
 	fdtput -ts "$D" $SDCD bias-disable
@@ -124,8 +124,8 @@ fi
 # Thermal cooling-maps: Qualcomm 5.4 trees use THERMAL_MAX_LIMIT (0xfffffffe = "straight to max state") in the
 # PMIC-temp and BCL zones (pm7325_tz, pm8350c_tz, pm8350c-bcl-lvl1/2, pmr735a_tz); 6.12 rejects it ("binding cdev
 # kgsl/cdsp to trip N failed: -22") so those zones never throttled anything. Replace with THERMAL_NO_LIMIT
-# (lower 0, upper max_state). Env A52_COOL_MAX_FIX=0 keeps the tree as is.
-if [ "${A52_COOL_MAX_FIX:-1}" = 1 ]; then
+# (lower 0, upper max_state). Env A73_COOL_MAX_FIX=0 keeps the tree as is.
+if [ "${A73_COOL_MAX_FIX:-1}" = 1 ]; then
 	T=$(mktemp); dtc -q -I dtb -O dts -o "$T" "$D" 2>/dev/null
 	python3 -I "$(dirname "$0")/cool-max-fix.py" "$T" > "$T.fix" || { rm -f "$T" "$T.fix"; echo "dt-fix: cool-max-fix failed" >&2; exit 1; }
 	n=0

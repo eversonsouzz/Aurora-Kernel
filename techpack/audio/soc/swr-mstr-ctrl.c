@@ -3831,7 +3831,7 @@ static int swrm_runtime_resume(struct device *dev)
 			swrm->req_clk_switch = false;
 		mutex_unlock(&swrm->reslock);
 		mutex_unlock(&swrm->runtime_lock);
-		/* a52sxq: as on 5.4. A non-zero return latches
+		/* a73xq: as on 5.4. A non-zero return latches
 		 * dev->power.runtime_error and every later resume gets -EINVAL;
 		 * returning 0 lets the 1 ms error autosuspend retry. */
 		return 0;

@@ -971,7 +971,7 @@ long qseecom_ioctl_32bit(struct file *file,
 	}
 	break;
 	/*
-	 * a52sxq: the three 5.4 ioctls the 6.12 driver dropped (same numbers for 32-bit and
+	 * a73xq: the three 5.4 ioctls the 6.12 driver dropped (same numbers for 32-bit and
 	 * 64-bit callers, no pointers in the argument); handled in qseecom_ioctl().
 	 */
 	case _IO(QSEECOM_IOC_MAGIC, 11):	/* PERF_ENABLE_REQ */

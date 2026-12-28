@@ -575,7 +575,7 @@ int qcom_q6v5_request_stop(struct qcom_q6v5 *q6v5, struct qcom_sysmon *sysmon)
 {
 	int ret;
 	/*
-	 * a52sxq: q6v5->running is cleared by the remote's own watchdog / fatal-error interrupts before they
+	 * a73xq: q6v5->running is cleared by the remote's own watchdog / fatal-error interrupts before they
 	 * report the crash. A crash reported by software on a remote that is still alive (adsp_loader's
 	 * /sys/kernel/boot_adsp/ssr, which libssc writes to recover the sensors core; the debugfs crash file)
 	 * reaches here with rproc->state == RPROC_CRASHED but running == true, and sysmon skipped its graceful

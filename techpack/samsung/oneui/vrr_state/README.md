@@ -1,4 +1,4 @@
-# a52sxq_vrr_state.ko: `/sys/class/lcd/panel/vrr_state` + `panel_vcom_type` for the OneUI 9 port on 6.12
+# a73xq_vrr_state.ko: `/sys/class/lcd/panel/vrr_state` + `panel_vcom_type` for the OneUI 9 port on 6.12
 
 Built and QEMU-tested only. It has not been loaded on a phone.
 
@@ -9,7 +9,7 @@ Built and QEMU-tested only. It has not been loaded on a phone.
 `lcd` (lcd.ko). 5.4 used the same call, so the path is the same. The node is read-only (0444, show
 only, no store). It always reads exactly 1 byte: `"\n"`.
 
-## Who reads it (OneUI 9 port, stock A528BXXU5FWK4 vendor + framework)
+## Who reads it (OneUI 9 port, stock A736BXXUAGYH8 vendor + framework)
 
 I searched `work_dir/{system,vendor,product,odm}` with `rg -a`, and also looked inside every
 compressed jar/apk/apex entry. Three files contain the string:
@@ -43,7 +43,7 @@ The stock vendor `msm_drm.ko` differs. I disassembled `vrr_state_show` in it:
 - Both 16-byte buffers are zeroed (`stp xzr` ×2).
 - Both branches end in `snprintf(buf, 16, "%s\n", "")`.
 
-So on the stock A528BXXU5FWK4 kernel the node always reads `"\n"`. The only reader treats that as
+So on the stock A736BXXUAGYH8 kernel the node always reads `"\n"`. The only reader treats that as
 "keep the default projection". This module shows the same `"\n"`. It does not copy the
 param-partition read/write.
 
@@ -60,7 +60,7 @@ refresh rate + HS mode) is a different thing, and the stock 5.4 `vrr_state` neve
 data either.
 
 Neither `lcd_class` (static in lcd.ko) nor the vdd is exported. The device is found the way
-`a52sxq_volkey.c` finds `/sys/power`:
+`a73xq_volkey.c` finds `/sys/power`:
 1. Walk from the kernfs root to `class/lcd/panel`, a symlink, and take its target dir.
 2. That dir's `kernfs_node::priv` is the device's kobject. Take `get_device()` on it.
 3. Check `class->name == "lcd"` and the name `panel`.
@@ -109,7 +109,7 @@ under a CFI check, then `snprintf(buf, 128, "%d\n", ret != 0)`.
 - `S6E3FC3_AMS646YD01_LO_FHD_init` fills many `panel_func` slots, but not `0x1f8`.
 - No `*cmd_log_read*` or `*vcom*` function exists.
 
-So on the A52s the node always reads `"0\n"` (2 bytes). This module shows the same constant, mode
+So on the A73 the node always reads `"0\n"` (2 bytes). This module shows the same constant, mode
 0444, no store. It needs no panel data and has no symbol dependency.
 
 **Label:** same as `vrr_state`. The genfscon prefix `/devices/virtual/lcd/panel` gives
@@ -123,7 +123,7 @@ on rmmod only if this module added it.
 
 ## Build / test
 
-    drivers612/samsung-oneui/build.sh drivers612/samsung-oneui/vrr_state      # -> out/a52sxq_vrr_state.ko
+    drivers612/samsung-oneui/build.sh drivers612/samsung-oneui/vrr_state      # -> out/a73xq_vrr_state.ko
     drivers612/samsung-oneui/vrr_state/qemu-smoke/run.sh                      # PASS/FAIL
 
 The QEMU run (bsp612 GKI Image, virt) uses the phone's `lcd.ko` from the rbich45 plan plus
@@ -151,7 +151,7 @@ there). It is not added to any load list or build yet.
                                                       # (0444 root root if the panel came up after init's "on init" chmod)
     cat /sys/class/lcd/panel/vrr_state | od -c        # 0000000  \n
     readlink -f /sys/class/lcd/panel                  # /sys/devices/virtual/lcd/panel
-    dmesg | grep a52sxq_vrr_state                     # "added ... (after N lookups)"
+    dmesg | grep a73xq_vrr_state                     # "added ... (after N lookups)"
     logcat -b all -d | grep -E "BootAnimation.*(vrr_state|VRR)"   # no "Could not open" line any more
 
 Do not write to the node, or to anything under `/sys/class/lcd/panel/`.

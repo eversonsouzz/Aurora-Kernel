@@ -507,7 +507,7 @@ static int ss_elvss_read(struct samsung_display_driver_data *vdd)
 }
 
 /*
- * a52sxq port to the S23 (sm8550) framework: cell_id_dsi, octa_id_dsi and ddi_id_dsi are no
+ * a73xq port to the S23 (sm8550) framework: cell_id_dsi, octa_id_dsi and ddi_id_dsi are no
  * longer fixed arrays of raw bytes inside vdd. They are heap strings holding exactly the text
  * that /sys/class/lcd/panel/{cell_id,octa_id,SVC_OCTA*} print (the 5.4 sysfs code did this
  * formatting; in the S23 framework the panel driver does). MAX_* are the 5.4 sizes.

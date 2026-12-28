@@ -10,7 +10,7 @@ d=$($B cat /sys/class/block/vda/dev); $B mknod /dev/vda b ${d%:*} ${d#*:}
 
 # --- mem_boost_mode / am_app_launch
 V=/sys/kernel/mm/vmscan
-$B insmod /a52sxq_mm_boost.ko; r "mmb rc=$?"
+$B insmod /a73xq_mm_boost.ko; r "mmb rc=$?"
 $B ls -l $V/ | $B sed 's/^/SMK: ls /'
 r "mbm initial=[$($B cat $V/mem_boost_mode)]"
 echo 2 > $V/mem_boost_mode; r "mbm write 2 rc=$? -> [$($B cat $V/mem_boost_mode)]"
@@ -52,7 +52,7 @@ echo 1 > $S/pios_enable; $B sleep 1
 $B dd if=/dev/vda of=/dev/null bs=1M count=2 skip=24 2>/dev/null
 r "pios after timeout=[$($B cat $S/pios)]"
 echo 5000 > $S/pios_duration_ms; echo 0 > $S/pios_enable
-for m in blk_sec_stats a52sxq_mm_boost; do $B rmmod $m; r "rmmod $m rc=$?"; done
+for m in blk_sec_stats a73xq_mm_boost; do $B rmmod $m; r "rmmod $m rc=$?"; done
 r "nodes after rmmod: vmscan=$($B ls /sys/kernel/mm | $B grep -c vmscan) bss=$($B ls /sys/kernel | $B grep -c blk_sec_stats)"
 $B dmesg | $B grep -iE "mm_boost|blk_sec_stats|WARN|BUG|Oops|Call trace" | $B sed 's/^/SMK: dmesg /'
 echo "SMK: END"

@@ -35,7 +35,7 @@ A73_PWR_Y := \
 A73_PWR_DEFS := $(foreach c,$(A73_PWR_M),-DCONFIG_$(c)_MODULE=1) \
                 $(foreach c,$(A73_PWR_Y),-DCONFIG_$(c)=1)
 
-# include-a73 MUST precede include so A73 muic.h / s2mu106 headers win over A52s sm5714 ones
+# include-a73 MUST precede include so A73 muic.h / s2mu106 headers win over A73 sm5714 ones
 ccflags-y += $(A73_PWR_DEFS) \
 	-I$(src)/../../qcom-soc/include \
 	-I$(src)/include-a73 \
@@ -46,7 +46,7 @@ ccflags-y += $(A73_PWR_DEFS) \
 	-I$(src)/src-a73/battery/charger/sm5451_charger \
 	-I$(src)/src/glue \
 	-I$(src)/src/usb/notify \
-	-I$(src)/../oneui/a52sxq_core/include \
+	-I$(src)/../oneui/a73xq_core/include \
 	-I$(src)/../sec_core/include \
 	-Wformat -Wno-implicit-fallthrough
 
@@ -81,7 +81,7 @@ usb_typec_manager-y := src/usb/typec/manager/usb_typec_manager_notifier.o \
 
 obj-m += src/usb/typec/manager/if_cb_manager.o
 
-obj-m += src/glue/a52sxq_usb_glue.o
+obj-m += src/glue/a73xq_usb_glue.o
 
 obj-m += usb_notify_layer.o
 usb_notify_layer-y := $(addprefix src/usb/notify/, \

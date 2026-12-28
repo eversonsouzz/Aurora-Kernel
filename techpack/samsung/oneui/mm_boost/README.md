@@ -1,4 +1,4 @@
-# a52sxq_mm_boost.ko: Samsung 5.4 `/sys/kernel/mm/vmscan/` nodes on 6.12
+# a73xq_mm_boost.ko: Samsung 5.4 `/sys/kernel/mm/vmscan/` nodes on 6.12
 
 Built offline against bsp612 (vermagic `6.12.81-4k-g8a69376da734`), QEMU-tested only.
 **Not loaded on a phone.**
@@ -35,7 +35,7 @@ exported (a duplicate export would make first-stage insmod fail).
 
 ## Implementation notes
 - `mm_kobj` is not exported: the `/sys/kernel/mm` kobject is found from `kernel_kobj`'s kernfs
-  node (`kernfs_find_and_get(kernel_kobj->sd, "mm")->priv`), the a52sxq_volkey trick.
+  node (`kernfs_find_and_get(kernel_kobj->sd, "mm")->priv`), the a73xq_volkey trick.
 - `/sys/kernel/mm/vmscan` absent (normal on 6.12): created as a named attribute group, exactly as
   5.4. Present (someone else made it): only the missing files are added with
   `sysfs_add_file_to_group` (no duplicate-name stack dump). `/sys/kernel/mm` missing: created.
@@ -73,5 +73,5 @@ am_app_launch 0/1 only, rmmod removes the directory.
 ## On-phone check (not done)
     ls -lZ /sys/kernel/mm/vmscan/        # cameraserver system 0664 / system system 0664, sysfs_ski_memory_writable
     cat /sys/kernel/mm/vmscan/mem_boost_mode; echo 2 > /sys/kernel/mm/vmscan/mem_boost_mode; cat ...; sleep 6; cat ...   # 0 2 0
-    dmesg | grep -E 'a52sxq_mm_boost|avc.*mem_boost|avc.*am_app_launch'
+    dmesg | grep -E 'a73xq_mm_boost|avc.*mem_boost|avc.*am_app_launch'
 Load point: first stage next to `ufs_sec_sysfs.ko` (first.load ~line 183-187); no dependencies.

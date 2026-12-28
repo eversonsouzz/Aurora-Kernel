@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * a52sxq: IPA v4.11 + GSI + rmnet_ipa for the Qualcomm 6.12 base (yupik.dtsi of
+ * a73xq: IPA v4.11 + GSI + rmnet_ipa for the Qualcomm 6.12 base (yupik.dtsi of
  * kernel.lnx.6.12.r70 has NO IPA nodes). Every value below is the phone's own 5.4 node
- * (downstream-dt/a52sxq-r02.dts, /soc/qcom,ipa@1e00000 and neighbours); only the lines marked
+ * (downstream-dt/a73xq-r02.dts, /soc/qcom,ipa@1e00000 and neighbours); only the lines marked
  * "6.12:" are new. Include from the conn fragment (needs labels rpmhcc, aggre2_noc, gem_noc,
  * mc_virt, cnoc2, apps_smmu, aoss_qmp, qmp_aop, smp2p_ipa_1_out/in, pil_ipa_gsi_mem: all
  * exist in bsp612/devicetree/qcom/yupik.dtsi).
@@ -29,7 +29,7 @@
 	 * 5.4 had a PIL node "qcom,ipa_fws" (qcom,pil-tz-generic, pas-id 0xf, /dev/subsys_yupik_ipa_fws).
 	 * 6.12: PIL is gone; ipam loads the GSI firmware itself (ipa3_pil_load_ipa_fws ->
 	 * qcom_mdt_load + qcom_scm_pas_auth_and_reset) from firmware-names/pas-ids/memory-regions
-	 * on the IPA node. No userspace on the A52s opens /dev/subsys_yupik_ipa_fws (blob
+	 * on the IPA node. No userspace on the A73 opens /dev/subsys_yupik_ipa_fws (blob
 	 * inventory), so no compat node is needed for it.
 	 */
 
@@ -148,7 +148,7 @@
 		};
 
 		/*
-		 * On the phone's 5.4 tree. The A52s has no 11ad radio; if this cb fails to probe on
+		 * On the phone's 5.4 tree. The A73 has no 11ad radio; if this cb fails to probe on
 		 * 6.12 (qcom,shared-cb / qcom,iommu-group handling), delete it and set
 		 * qcom,max_num_smmu_cb = <3> (what the other SM7325 port runs).
 		 */

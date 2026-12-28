@@ -1,1 +1,1 @@
-obj-m := a52sxq_dsp_boot.o
+obj-m := a73xq_dsp_boot.o

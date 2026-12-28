@@ -712,7 +712,7 @@ void wcd_mbhc_report_plug(struct wcd_mbhc *mbhc, int insertion,
 					&mbhc->zl, &mbhc->zr);
 			WCD_MBHC_REG_UPDATE_BITS(WCD_MBHC_FSM_EN,
 						 fsm_en);
-			/* a52sxq: Samsung 5.4 guard, a floating reading is
+			/* a73xq: Samsung 5.4 guard, a floating reading is
 			 * not a line-out */
 			if ((mbhc->zl > mbhc->mbhc_cfg->linein_th &&
 				mbhc->zl < MAX_IMPED) &&

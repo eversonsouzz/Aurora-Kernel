@@ -339,7 +339,7 @@ int is_kek(int engine_id, int kek_type) {
 	return 0;
 }
 
-/* a52sxq 6.12 module unload: drop (and zero) every engine's keys */
+/* a73xq 6.12 module unload: drop (and zero) every engine's keys */
 void kek_pack_exit(void)
 {
 	kek_pack_t *pack, *n;

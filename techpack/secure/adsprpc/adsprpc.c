@@ -234,7 +234,7 @@ enum fastrpc_msg_type {
 	KERNEL_MSG_WITH_ZERO_PID,
 	KERNEL_MSG_WITH_NONZERO_PID,
 	/*
-	 * a52sxq: request from a 32-bit caller. A user request in every way,
+	 * a73xq: request from a 32-bit caller. A user request in every way,
 	 * except that inv->pra was already converted to the native layout
 	 * and is kernel memory (adsprpc_compat.c).
 	 */
@@ -522,7 +522,7 @@ struct fastrpc_channel_ctx {
 	struct hlist_head initmems;
 };
 
-/* a52sxq: restored from the phone's 5.4 driver (qcom,qos-cores latency votes) */
+/* a73xq: restored from the phone's 5.4 driver (qcom,qos-cores latency votes) */
 struct qos_cores {
 	int *coreno;
 	int corecount;
@@ -6460,7 +6460,7 @@ bail:
 	return err;
 }
 
-/* a52sxq: the checks every ioctl starts with, shared with the 32-bit entry */
+/* a73xq: the checks every ioctl starts with, shared with the 32-bit entry */
 static int fastrpc_ioctl_gate(struct fastrpc_file *fl)
 {
 	int err;
@@ -6722,7 +6722,7 @@ static const struct file_operations fops = {
 };
 
 /*
- * a52sxq: Samsung's 5.4 kernel honours qcom,secure-domains only when the
+ * a73xq: Samsung's 5.4 kernel honours qcom,secure-domains only when the
  * bootloader passes signoff=0x2377 (early_param in adsprpc.c); on every
  * other boot all domains stay reachable through /dev/adsprpc-smd. A module
  * can't take an early_param, so the same value is a module parameter:
@@ -6927,7 +6927,7 @@ bail:
 		kfree(gids);
 }
 
-/* a52sxq: restored from the phone's 5.4 driver */
+/* a73xq: restored from the phone's 5.4 driver */
 static void init_qos_cores_list(struct device *dev, char *prop_name,
 						struct qos_cores *silvercores)
 {

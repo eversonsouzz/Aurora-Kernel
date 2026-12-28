@@ -496,7 +496,7 @@ static ssize_t glink_pkt_read(struct file *file,
 	if (skb_queue_empty(&gpdev->queue) && !gpdev->rskb) {
 		if (file->f_flags & O_NONBLOCK) {
 			spin_unlock_irq(&gpdev->queue_lock);
-			/* a52sxq: gpdev->lock was already dropped above; no second unlock */
+			/* a73xq: gpdev->lock was already dropped above; no second unlock */
 			return -EAGAIN;
 		}
 

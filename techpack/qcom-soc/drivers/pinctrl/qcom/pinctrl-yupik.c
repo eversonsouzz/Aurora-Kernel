@@ -1921,7 +1921,7 @@ static const struct msm_gpio_wakeirq_map yupik_pdc_map[] = {
 	{ 174, 167 },
 };
 
-/* a52sxq: not const, probe fills no_wake_gpios from the DT */
+/* a73xq: not const, probe fills no_wake_gpios from the DT */
 static struct msm_pinctrl_soc_data yupik_tlmm = {
 	.pins = yupik_pins,
 	.npins = ARRAY_SIZE(yupik_pins),
@@ -1953,7 +1953,7 @@ static void yupik_tlmm_config_mpm_wake_disable_gpios(void)
 }
 
 /*
- * a52sxq: Samsung's 5.4 yupik_pinctrl_no_wake_probe(): the board DT lists the wakeirq_map GPIOs
+ * a73xq: Samsung's 5.4 yupik_pinctrl_no_wake_probe(): the board DT lists the wakeirq_map GPIOs
  * that must not be routed to the PDC ("wakeup-disabled-gpios"); pinctrl-msm keeps them on the
  * TLMM summary IRQ. Without the property nothing changes.
  */

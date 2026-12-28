@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
- * a52sxq 6.12 port: 5.4 had SOC_SINGLE_MULTI_EXT and snd_soc_info_multi_ext() in the kernel
+ * a73xq 6.12 port: 5.4 had SOC_SINGLE_MULTI_EXT and snd_soc_info_multi_ext() in the kernel
  * (Qualcomm addition to sound/soc.h and soc-ops.c). GKI 6.12 does not; the legacy techpack
  * carries a private copy per file. Same copy (from msm-pcm-voice-v2.c) for the Samsung files.
  */

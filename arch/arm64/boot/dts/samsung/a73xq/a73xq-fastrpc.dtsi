@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * a52sxq: FastRPC nodes for the legacy adsprpc driver (frpc-adsprpc.ko,
+ * a73xq: FastRPC nodes for the legacy adsprpc driver (frpc-adsprpc.ko,
  * drivers612/secure/adsprpc), on the Qualcomm 6.12 yupik base.
  *
- * Source of every value: the phone's own 5.4 tree, downstream-dt/a52sxq-r02.dts
+ * Source of every value: the phone's own 5.4 tree, downstream-dt/a73xq-r02.dts
  * /soc/qcom,msm_fastrpc (16 context banks; SIDs, masks, VMIDs, gids, latency,
  * qos cores copied 1:1; identical on hardware revisions 3 and 4: the node comes
- * from Qualcomm's yupik.dtsi, Samsung's a52sxq overlays do not touch it).
+ * from Qualcomm's yupik.dtsi, Samsung's a73xq overlays do not touch it).
  *
  * What the 6.12 base already has (bsp612/devicetree/qcom/yupik.dtsi), so NOT
  * repeated here: /reserved-memory adsp_mem (12 MiB CMA, same size/alignment as
