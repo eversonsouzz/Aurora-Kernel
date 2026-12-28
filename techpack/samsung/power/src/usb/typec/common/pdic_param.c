@@ -159,7 +159,7 @@ int is_lpcharge_pdic_param(void)
 #if !IS_BUILTIN(CONFIG_PDIC_NOTIFIER)
 	{
 		/*
-		 * a52sxq 6.12: as a module the early_param("androidboot.mode") above is compiled
+		 * a73xq 6.12: as a module the early_param("androidboot.mode") above is compiled
 		 * out and the bootloader passes no pdic_notifier_module.pdic_param_lpcharge=, so
 		 * derive off-mode charging (LPM) from the cmdline ABL writes to /chosen/bootargs
 		 * (it appends "androidboot.mode=charger" and "sec-battery.lpcharge=1"). Cached.

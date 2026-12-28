@@ -1045,7 +1045,7 @@ struct sde_connector_dyn_hdr_metadata *sde_connector_get_dyn_hdr_meta(
 }
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-/* a52sxq FOD: the state being kicked off stages the FOD dim layer (sde_crtc.c) */
+/* a73xq FOD: the state being kicked off stages the FOD dim layer (sde_crtc.c) */
 static bool _sde_connector_fod_layer_active(struct drm_connector *connector)
 {
 	struct drm_crtc *crtc = connector->state ? connector->state->crtc : NULL;
@@ -1057,7 +1057,7 @@ static bool _sde_connector_fod_layer_active(struct drm_connector *connector)
 }
 
 /*
- * a52sxq finger mask safety net (2026-11-22, stuck 547 nit HBM under OneUI).
+ * a73xq finger mask safety net (2026-11-22, stuck 547 nit HBM under OneUI).
  * The mask may only stay on while something holds it: the FOD dim layer, a non-zero
  * "fingerprint_mask" property, or a mask_brightness request that is younger than
  * ICHTHYS_MASK_SYSFS_HOLD_MS. Anything else is dropped after ICHTHYS_MASK_ORPHAN_FRAMES
@@ -1174,7 +1174,7 @@ int sde_connector_pre_kickoff(struct drm_connector *connector)
 			 * vdd->finger_mask_updated=true -> finger_mask brightness_update -> vdd->finger_mask_updated=false -> vrr brightness_update (OK)
 			 */
 			/*
-			 * a52sxq / IchthysOS (5.4 commit 182cea7c38e0, ported onto the S23 block):
+			 * a73xq / IchthysOS (5.4 commit 182cea7c38e0, ported onto the S23 block):
 			 * only an EDGE of the property moves finger_mask, so the mask_brightness
 			 * sysfs path (property constantly 0) keeps working as before; value 1 =
 			 * default mask level (331, what the HAL writes), a value > 1 is the mask
@@ -1191,7 +1191,7 @@ int sde_connector_pre_kickoff(struct drm_connector *connector)
 			 * holds through a property stuck at 1 (no edge).
 			 */
 			/*
-			 * a52sxq: LineageOS 5.4 FOD (5.4 sde_crtc.c:5036-5057 +
+			 * a73xq: LineageOS 5.4 FOD (5.4 sde_crtc.c:5036-5057 +
 			 * sde_connector.c:906 + dsi_display.c:8631). While the committed
 			 * crtc state stages the FOD (UDFPS) dim layer, the mask is on at
 			 * level 331, as 5.4's sde_crtc_fod_atomic_check set it; when the

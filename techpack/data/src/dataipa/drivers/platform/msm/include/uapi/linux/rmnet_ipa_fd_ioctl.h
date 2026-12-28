@@ -38,7 +38,7 @@
 #define WAN_IOCTL_RMV_OFFLOAD_CONNECTION     19
 #define WAN_IOCTL_GET_WAN_MTU                20
 /*
- * a52sxq: 5.4 numbers (vendor ipacm): 21 is NOTIFY_NAT_MOVE_RES and 22 is
+ * a73xq: 5.4 numbers (vendor ipacm): 21 is NOTIFY_NAT_MOVE_RES and 22 is
  * NOTIFY_DUAL_BACKHAUL_INFO (not handled here, reserved). The r30-only
  * SET_DATA_QUOTA_WARNING moved from 21 to 23.
  */

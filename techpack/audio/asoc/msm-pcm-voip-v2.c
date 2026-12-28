@@ -169,7 +169,7 @@ struct voip_drv_info {
 	uint32_t evrc_max_rate;
 };
 
-/* a52sxq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
+/* a73xq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
  * which reports 1 or 2 values whatever xcount says. The 5.4 HAL blobs write these controls as arrays
  * (mixer_ctl_set_array with 3..128 values) and tinyalsa refuses a longer array than the control reports.
  * Use the count-aware info as msm-pcm-voice-v2.c does (5.4: snd_soc_info_multi_ext in soc-ops.c).
@@ -209,7 +209,7 @@ static struct snd_pcm_hardware msm_pcm_hardware = {
 	.rate_max =             48000,
 	.channels_min =         1,
 	.channels_max =         1,
-	/* a52sxq: Samsung 5.4 queue length 2..10 (the ROM's compress_voip asks for fewer than 10 periods) */
+	/* a73xq: Samsung 5.4 queue length 2..10 (the ROM's compress_voip asks for fewer than 10 periods) */
 	.buffer_bytes_max =	sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN,
 	.period_bytes_min =	VOIP_MIN_VOC_PKT_SIZE,
 	.period_bytes_max =	VOIP_MAX_VOC_PKT_SIZE,
@@ -813,7 +813,7 @@ err:
 }
 
 /*
- * a52sxq: the 6.12 donor had the copy callbacks under #if 0 and no .copy in the component driver, so VoIP
+ * a73xq: the 6.12 donor had the copy callbacks under #if 0 and no .copy in the component driver, so VoIP
  * writes/reads went to the DMA area and never through the DSP packet queues. Ported to the 6.12
  * iov_iter copy (returns 0 on success, as copy_user did on 5.4).
  */
@@ -845,7 +845,7 @@ static int msm_pcm_playback_copy(struct snd_pcm_substream *substream, int a,
 	if (ret > 0) {
 		if (fbytes <= VOIP_MAX_VOC_PKT_SIZE) {
 			/*
-			 * a52sxq: the wait also ends on VOIP_STOPPED, which is the state until both directions are
+			 * a73xq: the wait also ends on VOIP_STOPPED, which is the state until both directions are
 			 * prepared: with an empty free queue list_first_entry() would return the list head inside
 			 * voip_info and the copy would overwrite it. Re-check under the lock.
 			 */
@@ -880,7 +880,7 @@ static int msm_pcm_playback_copy(struct snd_pcm_substream *substream, int a,
 					goto put_back;
 				}
 				ret = 0;
-				/* a52sxq: pktlen comes from user space: never beyond the bytes actually copied */
+				/* a73xq: pktlen comes from user space: never beyond the bytes actually copied */
 				if (buf_node->frame.pktlen > fbytes -
 				    (sizeof(buf_node->frame.frm_hdr) + sizeof(buf_node->frame.pktlen)))
 					buf_node->frame.pktlen = fbytes -
@@ -943,7 +943,7 @@ static int msm_pcm_capture_copy(struct snd_pcm_substream *substream,
 
 		if (fbytes <= VOIP_MAX_VOC_PKT_SIZE) {
 			spin_lock_irqsave(&prtd->dsp_ul_lock, dsp_flags);
-			/* a52sxq: as in playback: the wait also ends on VOIP_STOPPED with nothing queued */
+			/* a73xq: as in playback: the wait also ends on VOIP_STOPPED with nothing queued */
 			if (list_empty(&prtd->out_queue)) {
 				spin_unlock_irqrestore(&prtd->dsp_ul_lock, dsp_flags);
 				pr_err_ratelimited("%s: No UL data available (state %d)\n", __func__, prtd->state);
@@ -1067,7 +1067,7 @@ static int msm_pcm_close(struct snd_soc_component *component,
 				list_del(&buf_node->list);
 			}
 			spin_unlock_irqrestore(&prtd->dsp_lock, dsp_flags);
-			/* a52sxq: free with the size hw_params allocated for THIS buffer (periods differ per direction) */
+			/* a73xq: free with the size hw_params allocated for THIS buffer (periods differ per direction) */
 			dma_free_coherent(p_substream->pcm->card->dev,
 				p_dma_buf->bytes, p_dma_buf->area,
 				p_dma_buf->addr);
@@ -1335,7 +1335,7 @@ static int msm_pcm_mmap(struct snd_soc_component *component,
 }
 
 /*
- * a52sxq: hw_params may run more than once per open (ALSA allows it in SETUP/PREPARED). The donor
+ * a73xq: hw_params may run more than once per open (ALSA allows it in SETUP/PREPARED). The donor
  * allocated a new DMA area every time and left the old one (and its nodes) queued: a leak, and with
  * per-call period counts the queues mixed two areas. Unlink this area's nodes and free it first.
  */
@@ -1376,7 +1376,7 @@ static int msm_pcm_hw_params(struct snd_soc_component *component,
 
 	mutex_lock(&voip_info.lock);
 
-	/* a52sxq: Samsung 5.4: use the queue length the HAL asked for */
+	/* a73xq: Samsung 5.4: use the queue length the HAL asked for */
 	periods = params_periods(params);
 	pr_info("%s: periods = %d\n", __func__, periods);
 	runtime->hw.buffer_bytes_max = sizeof(struct voip_buf_node) * periods;

@@ -45,8 +45,8 @@
 #define CONFIG_AUXPCM_DISABLE 1
 #define CONFIG_MSM_EXT_DISPLAY 1
 #define CONFIG_SWRM_VER_1P7 1
-/* a52sxq (Samsung): TI TAS256x smart amp on QUIN MI2S; module in asoc/codecs/tas256x (as on 5.4) */
-/* a52sxq (Samsung): q6audio-adaptation platform (controls hard-coded in the audio HAL) */
+/* a73xq (Samsung): TI TAS256x smart amp on QUIN MI2S; module in asoc/codecs/tas256x (as on 5.4) */
+/* a73xq (Samsung): q6audio-adaptation platform (controls hard-coded in the audio HAL) */
 #define CONFIG_SEC_SND_ADAPTATION 1
 
 /* a73xq (Samsung): Cirrus Logic CS35L41 stereo smart amps on QUAT TDM */

@@ -28,7 +28,7 @@ extern int muic_check_fled_state(int enable, int mode);   /* mode:1 = FLED_MODE_
 extern int sm5714_usbpd_check_fled_state(bool enable, u8 mode);
 
 /*
- * a52sxq 6.12/6.18: the camera techpack (cam_flash_core.c, cam_sysfs_init.c) calls these. Keep
+ * a73xq 6.12/6.18: the camera techpack (cam_flash_core.c, cam_sysfs_init.c) calls these. Keep
  * the prototypes identical to drivers612/camera/work/compat/linux/mfd/sm/sm5714/sm5714.h and
  * drivers612/camera/deps/sm5714-fled-stub, INCLUDING the parameter names: the GKI builds use
  * gendwarfksyms, whose CRC covers the DWARF parameter names, so "flash_data" instead of
@@ -105,7 +105,7 @@ static void fled_print_reg(struct sm5714_fled_data *fled)
 #endif
 
 /*
- * a52sxq 6.12/6.18 (drivers612/camera/FLASH.md): GPIO ownership of FLASH_EN (fen, TLMM 96) and
+ * a73xq 6.12/6.18 (drivers612/camera/FLASH.md): GPIO ownership of FLASH_EN (fen, TLMM 96) and
  * TORCH_EN (men, TLMM 97). The 5.4 code requested one pin per FLASH/TORCH call and freed BOTH in
  * OFF:
  *  - a multi-frame pre-flash calls TORCH once per frame: from the 2nd frame gpio_request() of the
@@ -383,7 +383,7 @@ static int sm5714_fled_close_flash(void)
  */
 
 /*
- * a52sxq (drivers612/camera/FLASH.md): make the charger boost event follow the LED that is
+ * a73xq (drivers612/camera/FLASH.md): make the charger boost event follow the LED that is
  * actually lit. Samsung arms it when the camera PARSES a packet (MAIN_FLASH/TORCH_FLASH from
  * cam_flash_pmic_pkt_parser) and drops it in OFF, which runs when an EARLIER request is APPLIED
  * (cam_flash_off from the CRM at EOF). When the main flash's FIREHIGH is parsed before the
@@ -663,7 +663,7 @@ static int sm5714_fled_parse_dt(struct device *dev, struct sm5714_fled_platform_
 	dev_info(dev, "%s: parse from dtsi file\n", __func__);
 
 	/*
-	 * a52sxq 6.12: the settings live in a child node "sm5714-fled" of the SM5714 MFD node
+	 * a73xq 6.12: the settings live in a child node "sm5714-fled" of the SM5714 MFD node
 	 * (sm5714@49), our parent device. The phone's 5.4 tree has them in an I2C node next to
 	 * the MFD with the same reg (0x49); on 6.12 that node, when enabled, becomes an I2C client
 	 * before the MFD and the fuel gauge/charger never probe, so it stays disabled and is only

@@ -1180,8 +1180,8 @@ static int cam_soc_util_request_gpio_table(
 	}
 	if (gpio_en) {
 		for (i = 0; i < size; i++) {
-			extern int cam_a52_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label);
-			rc = cam_a52_gpio_request_one(gpio_tbl[i].gpio,
+			extern int cam_a73_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label);
+			rc = cam_a73_gpio_request_one(gpio_tbl[i].gpio,
 				gpio_tbl[i].flags, gpio_tbl[i].label);
 			if (rc) {
 				/*
@@ -1194,9 +1194,9 @@ static int cam_soc_util_request_gpio_table(
 			}
 		}
 	} else {
-		extern void cam_a52_gpio_free(unsigned int gpio);
+		extern void cam_a73_gpio_free(unsigned int gpio);
 		for (i = size - 1; i >= 0; i--)
-			cam_a52_gpio_free(gpio_tbl[i].gpio);
+			cam_a73_gpio_free(gpio_tbl[i].gpio);
 	}
 
 	return rc;

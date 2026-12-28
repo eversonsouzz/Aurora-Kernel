@@ -19,7 +19,7 @@ endif
 
 ifeq ($(TARGET_SUPPORT), sa410m)
 	include $(AUDIO_ROOT)/config/sa410mauto.conf
-	# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+	# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 	INCS    +=  -include $(AUDIO_ROOT)/config/sa410mautoconf.h
 endif
 
@@ -67,7 +67,7 @@ else
 		endif
 		ifeq ($(CONFIG_ARCH_TRINKET), y)
 			include $(AUDIO_ROOT)/config/sm6150auto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/sm6150autoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_KONA), y)
@@ -76,22 +76,22 @@ else
 		endif
 		ifeq ($(CONFIG_ARCH_LITO), y)
 			include $(AUDIO_ROOT)/config/litoauto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/litoautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_BENGAL), y)
 			include $(AUDIO_ROOT)/config/bengalauto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/bengalautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_YUPIK), y)
 			include $(AUDIO_ROOT)/config/lahainaauto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_LAHAINA), y)
 			include $(AUDIO_ROOT)/config/lahainaauto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_SDMSHRIKE), y)
@@ -105,7 +105,7 @@ else
 		endif
 		ifeq ($(CONFIG_ARCH_QCS405), y)
 			include $(AUDIO_ROOT)/config/qcs405auto.conf
-			# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+			# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/qcs405autoconf.h
 		endif
 		ifeq ($(CONFIG_QTI_QUIN_GVM), y)
@@ -178,7 +178,7 @@ endif
 ifdef CONFIG_SND_SOC_LAHAINA
 	MACHINE_OBJS += lahaina.o
 	CFLAGS_lahaina.o += -I$(AUDIO_ROOT)/asoc/codecs/cirrus_a73/include
-	# a52sxq (Samsung): /sys/class/audio/earjack callbacks, as 5.4 asoc/Kbuild:207.
+	# a73xq (Samsung): /sys/class/audio/earjack callbacks, as 5.4 asoc/Kbuild:207.
 	# Imports audio_register_*_cb from sec_audio_sysfs.ko (loaded before machine_dlkm).
 	MACHINE_OBJS += sec_wcd_sysfs_cb.o
 	CFLAGS_sec_wcd_sysfs_cb.o += -I$(AUDIO_ROOT)/asoc/codecs/sec_audio/include \

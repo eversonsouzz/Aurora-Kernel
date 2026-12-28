@@ -4126,7 +4126,7 @@ static int ipa3_lcl_mdm_ssr_notifier_cb(struct notifier_block *this,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 14, 0))
 		if (atomic_read(&rmnet_ipa3_ctx->is_initialized)) {
 			/*
-			 * a52sxq: a failed modem start sends BEFORE_POWERUP
+			 * a73xq: a failed modem start sends BEFORE_POWERUP
 			 * then AFTER_SHUTDOWN only (rproc unprepares the
 			 * subdevices). No BEFORE_SHUTDOWN unbound rmnet_ipa,
 			 * so the netdev must stay or it never comes back.

@@ -20,17 +20,17 @@ ifeq ($(KERNEL_BUILD), 0)
 	endif
 	ifeq ($(CONFIG_ARCH_LITO), y)
 		include $(AUDIO_ROOT)/config/litoauto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/litoautoconf.h
 	endif
 	ifeq ($(CONFIG_ARCH_YUPIK), y)
 		include $(AUDIO_ROOT)/config/lahainaauto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 	endif
 	ifeq ($(CONFIG_ARCH_LAHAINA), y)
 		include $(AUDIO_ROOT)/config/lahainaauto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 	endif
 

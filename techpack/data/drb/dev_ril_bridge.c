@@ -262,9 +262,9 @@ static const struct file_operations misc_io_fops = {
 	.read = misc_read,
 };
 
-extern void ss_a52_drb_set_registrar(int (*reg)(struct notifier_block *nb)) __weak;
-static void (*p_ss_a52_drb_set_registrar)(int (*reg)(struct notifier_block *nb)) =
-	ss_a52_drb_set_registrar;
+extern void ss_a73_drb_set_registrar(int (*reg)(struct notifier_block *nb)) __weak;
+static void (*p_ss_a73_drb_set_registrar)(int (*reg)(struct notifier_block *nb)) =
+	ss_a73_drb_set_registrar;
 
 static int __init dev_ril_bridge_init(void)
 {
@@ -296,7 +296,7 @@ static int __init dev_ril_bridge_init(void)
 
 	{
 		void (*bind)(int (*)(struct notifier_block *)) =
-			READ_ONCE(p_ss_a52_drb_set_registrar);
+			READ_ONCE(p_ss_a73_drb_set_registrar);
 		if (bind)
 			bind(register_dev_ril_bridge_event_notifier);
 	}
@@ -315,7 +315,7 @@ out:
 static void __exit dev_ril_bridge_exit(void)
 {
 	void (*bind)(int (*)(struct notifier_block *)) =
-		READ_ONCE(p_ss_a52_drb_set_registrar);
+		READ_ONCE(p_ss_a73_drb_set_registrar);
 
 	drb_info("\n");
 	if (bind)

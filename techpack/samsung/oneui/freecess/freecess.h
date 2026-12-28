@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * Samsung Freecess kernel<->framework protocol. UAPI part (numbers, struct kfreecess_msg_data) is
- * byte-identical to the 5.4 A52s kernel (include/linux/freecess.h) and the S26 6.12 kernel.
+ * byte-identical to the 5.4 A73 kernel (include/linux/freecess.h) and the S26 6.12 kernel.
  */
 #ifndef KFRECESS_H
 #define KFRECESS_H

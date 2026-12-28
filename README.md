@@ -21,7 +21,7 @@ Clean, self-contained **Linux 6.12.97 (ACK `android16-6.12-2026-12_r7` GKI KMI 7
 >
 > Key strict-KMI highlights built into both branches:
 > - Zero `symbol_get()` / `symbol_put()` / `__symbol_get()` calls across `techpack/` modules — replaced with direct/push hooks and arm64-safe weak pointers (`R_AARCH64_ABS64`) while preserving 100% of functionality (dynamic MIPI via `dev_ril_bridge`, touch charger mode via `vbus_notifier`, vibration masking in the accelerometer via `sec_vibrator`, WALT `sched_set_boost`).
-> - Mirrors `/chosen/bootargs` `androidboot.*` parameters into `/firmware/android` early in `a52sxq_dsp_boot.ko`, recovering properties truncated by third-party GKI images with `COMMAND_LINE_SIZE=2048` (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*` firmware selection).
+> - Mirrors `/chosen/bootargs` `androidboot.*` parameters into `/firmware/android` early in `a73xq_dsp_boot.ko`, recovering properties truncated by third-party GKI images with `COMMAND_LINE_SIZE=2048` (`ro.boot.rp`, `ro.boot.em.model`, `ro.boot.bootloader`, Wi-Fi `wpss.*` firmware selection).
 > - Ships **`exfat_aurora.ko`** (out-of-tree KMI-clean exFAT driver with directory readahead + `blk_start_plug`) which replaces the built-in unpatched GKI `exfat` at `first_stage_init`, keeping fast exFAT SD card folder listing on both One UI and AOSP even when using third-party AnyKernel3 GKI `Image` builds.
 > - Stages the matched in-tree GKI 6.12 **`zsmalloc.ko` + `zram.ko`** (`CONFIG_ZRAM_MULTI_COMP=y`, `CONFIG_ZRAM_WRITEBACK=y`, `CONFIG_ZRAM_ANDROID_IOCTL=y`), enabling Linux 6.12 Multi-zRAM (`recomp_algorithm` / `recompress` with `lz4` + `zstd`) and real `backing_dev` / `writeback` (RAM Plus / `mmd`) across all branches.
 > - Automatically runs the strict [`scripts/aurora/check-kmi-modules.py`](scripts/aurora/check-kmi-modules.py) audit in CI and `package-zip.sh` across **every packaged `.ko`** against [`gki/aarch64/abi.stg`](gki/aarch64/abi.stg) (symbols + CRCs in exact `modules.load` order).
@@ -100,7 +100,7 @@ For LineageOS / AOSP device trees, run `FLAVOR=aosp ./build.sh all` to produce b
 │   └── samsung/                 # A73 Samsung drivers (S2MU106, SM5451, Synaptics S3908,
 │                                #   Goodix GW9558X, NXP PN547, vibrator, sensors, compat, oneui)
 ├── docs/                        # Complete bring-up & build guides (EN, PT-BR, ES, DE, HY, AR, ZH, JA)
-├── scripts/aurora/              # Packaging, aosp-fstab.qcom, DTB/thermal fixups, a52boot, ABL libufdt checker
+├── scripts/aurora/              # Packaging, aosp-fstab.qcom, DTB/thermal fixups, a73boot, ABL libufdt checker
 ├── build.sh                     # Unified single-command build script
 └── .github/workflows/build.yml  # Self-contained GitHub Actions CI with per-stage caching
 ```
@@ -126,7 +126,7 @@ Every push to [`oneui`](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui
 
 ## Credits
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G (`a52sxq`) Linux 6.12 bring-up foundation & `a52*` / `a52sxq*` components
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A73 5G (`a73xq`) Linux 6.12 bring-up foundation & `a52*` / `a73xq*` components
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP kernel & UDFPS/HBM adaptations
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 reference
 - [**@utkustnr**](https://github.com/utkustnr) — MCK reference

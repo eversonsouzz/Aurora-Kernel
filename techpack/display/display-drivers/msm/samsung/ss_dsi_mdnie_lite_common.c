@@ -162,7 +162,7 @@ int get_hbm_ce_lux_idx(struct samsung_display_driver_data *vdd)
  * pdate and tx mdnie packet to panel wich vdd is included.
  */
 /*
- * a52sxq: the 5.4 S6E3FC3 panel has none of the S23 HBM-CE tables (DSI_HBM_CE_MDNIE_DIMMING_n,
+ * a73xq: the 5.4 S6E3FC3 panel has none of the S23 HBM-CE tables (DSI_HBM_CE_MDNIE_DIMMING_n,
  * DSI_HBM_CE_MDNIE_SCR_n, dsi_hbm_scr_table, hbm_ce_data); they stay NULL. S23 writes to them
  * unconditionally, also on the plain night-mode path.
  */
@@ -1371,7 +1371,7 @@ static ssize_t hmt_color_temperature_store(struct device *dev,
 	return size;
 }
 
-/* a52sxq: /sys/class/mdnie/mdnie/mode_max is read by the ROM's livedisplay HAL (DisplayModes);
+/* a73xq: /sys/class/mdnie/mdnie/mode_max is read by the ROM's livedisplay HAL (DisplayModes);
  * the 5.4 tree has it, the S23 framework does not. */
 static ssize_t mode_max_show(struct device *dev,
 		struct device_attribute *attr, char *buf)

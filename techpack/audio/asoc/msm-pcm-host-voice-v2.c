@@ -52,7 +52,7 @@
 #define VoMMode2_RX_CAPTURE_DAI_ID  "VoiceMMode2 HOST RX CAPTURE"
 #define VoMMode2_RX_PLAYBACK_DAI_ID "VoiceMMode2 HOST RX PLAYBACK"
 
-/* a52sxq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
+/* a73xq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
  * which reports 1 or 2 values whatever xcount says. The 5.4 HAL blobs write these controls as arrays
  * (mixer_ctl_set_array with 3..128 values) and tinyalsa refuses a longer array than the control reports.
  * Use the count-aware info as msm-pcm-voice-v2.c does (5.4: snd_soc_info_multi_ext in soc-ops.c).

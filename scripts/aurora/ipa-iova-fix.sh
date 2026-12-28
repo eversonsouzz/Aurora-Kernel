@@ -1,5 +1,5 @@
 #!/bin/bash
-# dt/ipa-iova-fix.sh <dtb>: fixes the IPA SMMU IOVA windows of drivers612/conn/data/a52sxq-ipa.dtsi
+# dt/ipa-iova-fix.sh <dtb>: fixes the IPA SMMU IOVA windows of drivers612/conn/data/a73xq-ipa.dtsi
 # in place (idempotent). Used by dt/mkmodemtree.sh and drivers612/realboot/build-realboot.sh
 # (MODEM=1).
 #

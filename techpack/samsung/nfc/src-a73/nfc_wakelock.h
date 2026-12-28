@@ -63,7 +63,7 @@ static inline void nfc_wake_lock_destroy(struct nfc_wake_lock *lock)
 {
 	if (lock->ws)
 		wakeup_source_unregister(lock->ws);
-	lock->ws = NULL;	/* a52sxq 6.12: destroy may run twice on the error paths */
+	lock->ws = NULL;	/* a73xq 6.12: destroy may run twice on the error paths */
 }
 
 static inline void nfc_wake_lock(struct nfc_wake_lock *lock)
@@ -86,7 +86,7 @@ static inline void nfc_wake_unlock(struct nfc_wake_lock *lock)
 
 static inline int nfc_wake_lock_active(struct nfc_wake_lock *lock)
 {
-	/* a52sxq 6.12: 5.4 dereferenced a NULL ws if wakeup_source_register() failed */
+	/* a73xq 6.12: 5.4 dereferenced a NULL ws if wakeup_source_register() failed */
 	return lock->ws ? lock->ws->active : 0;
 }
 

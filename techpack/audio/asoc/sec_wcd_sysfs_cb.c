@@ -4,7 +4,7 @@
  *
  *  Copyright (c) Samsung Electronics
  *
- *  a52sxq: ported from the stock 5.4 techpack (asoc/sec_wcd_sysfs_cb.c).
+ *  a73xq: ported from the stock 5.4 techpack (asoc/sec_wcd_sysfs_cb.c).
  *  Feeds /sys/class/audio/earjack/{state,key_state,mic_adc,headset_state,
  *  l_impedance,r_impedance} from the WCD938x MBHC state. Values as 5.4:
  *  state 1 = headset or headphone plugged, key_state / mic_adc = MBHC button

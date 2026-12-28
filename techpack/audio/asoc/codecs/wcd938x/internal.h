@@ -127,7 +127,7 @@ struct wcd938x_micbias_setting {
 	u8 bias1_cfilt_sel;
 };
 
-/* a52sxq: Samsung's headphone impedance -> extra digital gain table (5.4 CONFIG_SND_SOC_IMPED_SENSING) */
+/* a73xq: Samsung's headphone impedance -> extra digital gain table (5.4 CONFIG_SND_SOC_IMPED_SENSING) */
 #define MAX_IMPEDANCE_TABLE 8
 
 struct wcd938x_gain_table {

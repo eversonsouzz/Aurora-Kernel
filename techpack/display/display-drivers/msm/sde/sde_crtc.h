@@ -565,7 +565,7 @@ struct sde_line_insertion_param {
  * @cont_splash_populated: State was populated as part of cont. splash
  * @param: sde line insertion parameters
  * @hwfence_in_fences_set: input hw fences are configured for the commit
- * @fod_dim_layer: a52sxq/LineageOS 5.4 FOD: NULL, or &fod_dim_layer_cfg while
+ * @fod_dim_layer: a73xq/LineageOS 5.4 FOD: NULL, or &fod_dim_layer_cfg while
  *	a plane of this state carries the FOD (UDFPS) layer; set in atomic_check,
  *	reset on duplicate (never points into another state)
  * @fod_dim_layer_cfg: storage for the FOD dim layer (not counted in num_dim_layers)

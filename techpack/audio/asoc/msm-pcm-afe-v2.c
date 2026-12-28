@@ -510,7 +510,7 @@ static int msm_afe_playback_copy(struct snd_pcm_substream *substream,
 		__func__,
 		runtime->control->appl_ptr, runtime->status->hw_ptr, hwbuf);
 
-	/* a52sxq: iter is the iov_iter itself, not the data; copy_*_iter handles
+	/* a73xq: iter is the iov_iter itself, not the data; copy_*_iter handles
 	 * both user and kernel iterators and returns the byte count. */
 	if (copy_from_iter(hwbuf, fbytes, iter) != fbytes) {
 		pr_err("%s :Failed to copy audio from iter buffer\n",

@@ -58,7 +58,7 @@
 				    SNDRV_PCM_FMTBIT_S24_LE | \
 				    SNDRV_PCM_FMTBIT_S32_LE)
 
-/* a52sxq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
+/* a73xq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
  * which reports 1 or 2 values whatever xcount says. The 5.4 HAL blobs write these controls as arrays
  * (mixer_ctl_set_array with 3..128 values) and tinyalsa refuses a longer array than the control reports.
  * Use the count-aware info as msm-pcm-voice-v2.c does (5.4: snd_soc_info_multi_ext in soc-ops.c).
@@ -88,7 +88,7 @@ enum {
 	ENC_FMT_APTX_AD_SPEECH = ASM_MEDIA_FMT_APTX_AD_SPEECH,
 	DEC_FMT_APTX_AD_SPEECH = ASM_MEDIA_FMT_APTX_AD_SPEECH,
 	ENC_FMT_LC3 = ASM_MEDIA_FMT_LC3,
-	/* a52sxq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:59) */
+	/* a73xq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:59) */
 	ENC_FMT_SBC_SS = ASM_MEDIA_FMT_SBC_SS,
 	ENC_FMT_SSC = ASM_MEDIA_FMT_SSC,
 };
@@ -340,7 +340,7 @@ struct msm_dai_q6_dai_data {
 	union afe_port_config port_config;
 	u16 vi_feed_mono;
 	u32 xt_logging_disable;
-	/* a52sxq (Samsung 5.4 parity): "AFE Dynamic Bitrate" / "SBM Delay" */
+	/* a73xq (Samsung 5.4 parity): "AFE Dynamic Bitrate" / "SBM Delay" */
 	u32 dyn_bitrate;
 	struct asm_sbm_param_t sbm;
 };
@@ -4053,7 +4053,7 @@ static int msm_dai_q6_afe_enc_cfg_put(struct snd_kcontrol *kcontrol,
 				ucontrol->value.bytes.data + format_size,
 				sizeof(struct asm_enc_lc3_cfg_t));
 			break;
-		/* a52sxq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:3644 / 3694): the stock One UI
+		/* a73xq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:3644 / 3694): the stock One UI
 		 * liba2dpoffload.so sends these two formats (configure_sbc_ss_enc_format,
 		 * configure_ssc_enc_format); without the cases the put fails with -EINVAL and the
 		 * A2DP offload session never starts.
@@ -4428,7 +4428,7 @@ static int msm_dai_q6_afe_scrambler_mode_put(
 	return 0;
 }
 
-/* a52sxq (Samsung 5.4 parity, 5.4 asoc/msm-dai-q6-v2.c): A2DP offload run-time controls of
+/* a73xq (Samsung 5.4 parity, 5.4 asoc/msm-dai-q6-v2.c): A2DP offload run-time controls of
  * SLIMBUS_7_RX, used by the vendor liba2dpoffload.so.
  */
 static int msm_dai_q6_afe_sbm_info(struct snd_kcontrol *kcontrol,
@@ -4551,7 +4551,7 @@ static const struct snd_kcontrol_new afe_enc_config_controls[] = {
 	SOC_ENUM_EXT("LC3 Channel Mode", lc3_chs_mode_enum[0],
 			msm_dai_q6_lc3_channel_mode_get,
 			msm_dai_q6_lc3_channel_mode_put),
-	/* [7], [8]: a52sxq, Samsung 5.4 parity (same positions as on 5.4) */
+	/* [7], [8]: a73xq, Samsung 5.4 parity (same positions as on 5.4) */
 	SOC_SINGLE_EXT("AFE Dynamic Bitrate", 0, 0, UINT_MAX, 0,
 		       msm_dai_q6_afe_slimbus_dynamic_bitrate_get,
 		       msm_dai_q6_afe_slimbus_dynamic_bitrate_put),
@@ -4706,7 +4706,7 @@ static int msm_dai_q6_afe_dec_cfg_get(struct snd_kcontrol *kcontrol,
 		break;
 	case ENC_FMT_SBC_SS:
 	case ENC_FMT_SSC:
-		/* a52sxq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:4514): ABR feedback path */
+		/* a73xq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:4514): ABR feedback path */
 		memcpy(ucontrol->value.bytes.data + format_size,
 			&dai_data->dec_config.abr_dec_cfg,
 			sizeof(struct afe_abr_dec_cfg_t));
@@ -4759,7 +4759,7 @@ static int msm_dai_q6_afe_dec_cfg_put(struct snd_kcontrol *kcontrol,
 		break;
 	case ENC_FMT_SBC_SS:
 	case ENC_FMT_SSC:
-		/* a52sxq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:4568): ABR feedback path */
+		/* a73xq (Samsung 5.4 parity, 5.4 msm-dai-q6-v2.c:4568): ABR feedback path */
 		memcpy(&dai_data->dec_config.abr_dec_cfg,
 			ucontrol->value.bytes.data + format_size,
 			sizeof(struct afe_abr_dec_cfg_t));

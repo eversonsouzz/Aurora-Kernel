@@ -879,7 +879,7 @@ static int submit_req(struct qcedev_async_req *qcedev_areq,
 				pr_err("%s: request timed out, req_wait = %d\n",
 						__func__, req_wait);
 				/*
-				 * a52sxq: still WAITING (the condition is re-checked
+				 * a73xq: still WAITING (the condition is re-checked
 				 * under podev->lock), so nothing reached the engine.
 				 * The active request belongs to another submitter,
 				 * who retires it via req_done(): do not clear it.

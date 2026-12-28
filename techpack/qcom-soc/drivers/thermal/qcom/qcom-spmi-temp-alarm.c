@@ -646,7 +646,7 @@ static int qpnp_tm_temp_lite_init(struct qpnp_tm_chip *chip)
  * disable shutdown override.
  */
 /*
- * a52sxq: lowest critical trip of the zone. thermal_zone_get_crit_temp() returns the first
+ * a73xq: lowest critical trip of the zone. thermal_zone_get_crit_temp() returns the first
  * critical trip in DT order, and an overlay merge can reverse the trips (trip2 145 C ahead of
  * trip1 115 C: every stage +10 C). 5.4 had the 115 C trip first; do not depend on the order.
  */

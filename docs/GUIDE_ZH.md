@@ -33,7 +33,7 @@ Galaxy A73 5G 搭载 **Qualcomm Snapdragon 778G（`SM7325` / 代号 `yupik`）**
 
 ### 阶段 2 — 仅施加极简的核心 ACK 补丁（保持 GKI 纯净！）
 在 Aurora Kernel 中，ACK 核心几乎保持完全不动，以维持严格的 `android16-6.12` GKI 兼容性（这也是为什么 **KernelSU LKM** 与第三方 `AnyKernel3` GKI 镜像能够零源码补丁开箱即用！）。Aurora 自己的 `Image` 中仅包含 2 处核心修改：
-1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h)：将 `COMMAND_LINE_SIZE` 设为 **`4096`** —— Samsung ABL 引导程序会追加约 3.2 KiB 的 bootargs，而 Linux 默认的 `2048` 会将其截断。*（对于使用 2048 字节限制的第三方 GKI 镜像，`a52sxq_dsp_boot.ko` 还会将未截断的 `/chosen/bootargs` 镜像到 `/firmware/android`——详见第 13 节。）*
+1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h)：将 `COMMAND_LINE_SIZE` 设为 **`4096`** —— Samsung ABL 引导程序会追加约 3.2 KiB 的 bootargs，而 Linux 默认的 `2048` 会将其截断。*（对于使用 2048 字节限制的第三方 GKI 镜像，`a73xq_dsp_boot.ko` 还会将未截断的 `/chosen/bootargs` 镜像到 `/firmware/android`——详见第 13 节。）*
 2. [`fs/exfat/dir.c`](../fs/exfat/dir.c)：exFAT 目录预读（readahead）+ `blk_start_plug` 优化，提升 Android/Samsung 存储下 SD 卡文件夹遍历速度。*（对于未打补丁的第三方 GKI 镜像，Aurora 还附带了树外 KMI 纯净模块 **`exfat_aurora.ko`**——详见第 13 节。）*
 
 ### 阶段 3 — 构建纯净 GKI（`out/gki`）并暂存组装 `qcom-soc`（`out/lahaina`）
@@ -58,7 +58,7 @@ Galaxy A73 5G 搭载 **Qualcomm Snapdragon 778G（`SM7325` / 代号 `yupik`）**
 ### 阶段 6 — 逐个子系统移植板级驱动（`techpack/`）
 一旦手机能够正常开机并拿到 `dmesg` + `logcat`，即可按以下顺序依次拉起各个子系统：
 1. **显示 + 触控**（视觉输出 + 交互 + VBUS 充电抗干扰）。
-2. **电源 / 电池 / USB**（S2MU106 + SM5451 + `sec-battery` + `a52sxq_usb_glue` extcon → `dwc3-msm`）。
+2. **电源 / 电池 / USB**（S2MU106 + SM5451 + `sec-battery` + `a73xq_usb_glue` extcon → `dwc3-msm`）。
 3. **GPU（`msm_kgsl`）+ 视频（带 `.mdt` 的 `msm-vidc`）+ 音频（Bolero + Cirrus CS35L41）**。
 4. **Wi-Fi / 蓝牙（`qcacld-3.0`、`icnss2`）+ 调制解调器（`dataipa`、`datarmnet`、`dev_ril_bridge`、QRTR SSR ioctl）**。
 5. **相机（Spectra 6.12）+ 光学屏下指纹（Goodix GW9558X）+ NFC（PN547）+ 传感器（ADSP）**。
@@ -105,15 +105,15 @@ flowchart TD
 4. **`dtbs`** — 构建基础 `yupik.dtb`（`DTC_FLAGS=-@`）。
 5. **`collect`** *（以及用于 CI 缓存恢复的 `hydrate`）* — 收集 `Image`、`yupik.dtb`、strip 后的模块与 `out/sdk`。
 6. **`secure`** — `ioncompat` + `securemsm`。
-7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm`（4 款 A73 AMOLED 面板，导出 `ss_a52_drb_set_registrar()`）+ `qfprom-sys` + `msm_kgsl`（Adreno 642L，采用 KMI 纯净的 `kernfs_find_and_get` 访问 devfreq）。
+7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm`（4 款 A73 AMOLED 面板，导出 `ss_a73_drb_set_registrar()`）+ `qfprom-sys` + `msm_kgsl`（Adreno 642L，采用 KMI 纯净的 `kernfs_find_and_get` 访问 devfreq）。
 8. **`touch`** — `sec_core`（启用 `SEC_INPUT_VBUS=1` 与 `sec_input_vbus_bind_ops()`）+ Synaptics S3908（充电抗干扰模式）+ `sec_vibrator` + `dc_vibrator`。
 9. **`wifibt`** — `subsys_compat` + `btpower` + `bt_fm_slim` + WCN6750 `wlan-platform` + `wlan.ko`（为不受支持的国家码如 `SY` → `AE` 提供 5 GHz 监管回退，并解锁 5 GHz Wi-Fi 与移动热点并发使用）。
-10. **`compat`** — `frpc-adsprpc` + `a52sxq_bwcompat` + `a52sxq_dsp_boot`（在内核空间原生应用 [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) 与 [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf)，零 SELinux 拒绝，并在 `first_stage_init` 期间将 `/chosen/bootargs` 中的 `androidboot.*` 镜像到 `/firmware/android`）。
-11. **`power`** — 完整 A73 电源栈（`A73=1`）：`sb-core`、`sec-battery`、`sec-direct-charger`、`s2mu106`（MFD、充电器、功率计、电量计、MUIC、USB-PD、LED）、`sm5451-charger`、`a52sxq_usb_glue`（桥接至 `dwc3-msm` 的 extcon 驱动）、`usb_notify_layer`（向 `sec_common_fn` 推送 VBUS 通知器回调）、`sec_thermistor`（Samsung sysfs + `ap-therm`/`pa-therm`/`wf-therm` 热区）、`s2mpb03`。
+10. **`compat`** — `frpc-adsprpc` + `a73xq_bwcompat` + `a73xq_dsp_boot`（在内核空间原生应用 [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) 与 [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf)，零 SELinux 拒绝，并在 `first_stage_init` 期间将 `/chosen/bootargs` 中的 `androidboot.*` 镜像到 `/firmware/android`）。
+11. **`power`** — 完整 A73 电源栈（`A73=1`）：`sb-core`、`sec-battery`、`sec-direct-charger`、`s2mu106`（MFD、充电器、功率计、电量计、MUIC、USB-PD、LED）、`sm5451-charger`、`a73xq_usb_glue`（桥接至 `dwc3-msm` 的 extcon 驱动）、`usb_notify_layer`（向 `sec_common_fn` 推送 VBUS 通知器回调）、`sec_thermistor`（Samsung sysfs + `ap-therm`/`pa-therm`/`wf-therm` 热区）、`s2mpb03`。
 12. **`audio`** — Bolero + Q6/ADSP + Cirrus Logic CS35L41（`snd-soc-wm-adsp`、`snd-soc-cirrus-amp`、`snd-soc-cs35l41-i2c`）+ `sec_audio_sysfs`。
 13. **`video`** — Venus/iris2 `msm-vidc.ko`（分段 `.mdt` 固件加载器）。
 14. **`fingerprint`** — Goodix GW9558X 光学屏下指纹（UDFPS）。
-15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a52_modem_guard` + `dev_ril_bridge`（向 `msm_drm` 推送 DRB 通知器）。
+15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a73_modem_guard` + `dev_ril_bridge`（向 `msm_drm` 推送 DRB 通知器）。
 16. **`nfc`** — NXP PN547 `nfc_sec.ko`。
 17. **`sensors`** — `adsp_factory_dlkm.ko`（KMI 纯净 VFS 封装 + 直接绑定 `sec_vibrator`）。
 18. **`oneui`** — One UI 兼容模块 + **`exfat_aurora.ko`**（带目录预读 + `blk_start_plug` 的树外 KMI 纯净 exFAT 驱动）+ 原生 Linux 6.12 `ntfs3.ko`。
@@ -134,7 +134,7 @@ flowchart TD
 | `a73xq-audio.dtsi` | Cirrus Logic CS35L41 立体声功放（`18-0040`、`18-0041`）+ Bolero/WCD938x 音频路由。 |
 | `a73xq-camera.dtsi` | 全部 6 颗相机传感器（108MP + OIS + S2MPB03 PMIC）。 |
 | `a73xq-fingerprint.dtsi` | Goodix GW9558X 屏下光学指纹传感器。 |
-| `a73xq-wifibt.dtsi` / `a52sxq-conn-wifibt.dtsi` | WCN6750（`icnss2`）与蓝牙（`bt/bt-node.dtsi`）。 |
+| `a73xq-wifibt.dtsi` / `a73xq-conn-wifibt.dtsi` | WCN6750（`icnss2`）与蓝牙（`bt/bt-node.dtsi`）。 |
 | `a73xq-video.dtsi` / `gpu.dtsi` / `ipa.dtsi` / `fastrpc.dtsi` | Venus V4L2、Adreno 642L、DataIPA、FastRPC/ADSP。 |
 | `a73xq-nfc.dtsi` / `vibrator.dtsi` / `argos.dtsi` | NXP PN547 NFC、直流振动马达、Argos 网络调优。 |
 
@@ -153,14 +153,14 @@ flowchart TD
    - 对 DTBO 进行对齐填充，并运行与 Samsung/Qualcomm ABL 相同的 `libufdt` 覆盖校验器，在刷机前提前拦截损坏的 overlay。
 4. **Vendor 命令行（`vendor-cmdline.txt`）与精简基础 Ramdisk：**
    - 基础 `vendor_boot-base.img` 已**剔除 94 个废弃的 5.4.302 旧模块**（体积从 8.00 MB 缩减至 1004 KB，同时完整保留 `header_version=3`、`first_stage_ramdisk/fstab.qcom` 以及全部 4 套 Synaptics S3908 触控固件）。
-   - 设置 `androidboot.usbcontroller=a600000.dwc3`、`firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`、`androidboot.aurora.flavor=oneui|aosp`、`androidboot.a52sxq.k612vb=1`（One UI `netbpfload.rc` 必需项，用于启用 Tethering APEX 的 `netbpfload` 而非 5.4 时代的 `netbpfload_a52b`，防止 `netd1shot-fail`）、`clk_ignore_unused pd_ignore_unused regulator_ignore_unused`。
+   - 设置 `androidboot.usbcontroller=a600000.dwc3`、`firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`、`androidboot.aurora.flavor=oneui|aosp`、`androidboot.a73xq.k612vb=1`（One UI `netbpfload.rc` 必需项，用于启用 Tethering APEX 的 `netbpfload` 而非 5.4 时代的 `netbpfload_a52b`，防止 `netd1shot-fail`）、`clk_ignore_unused pd_ignore_unused regulator_ignore_unused`。
    - 在 **`aosp`** 分支上还会额外传递 **`androidboot.verifiedbootstate=orange`**，让 `init` 正确识别已解锁设备（覆盖 Samsung ABL 传出的空 `androidboot.verifiedbootstate=`），从而加载 `/debug_ramdisk/adb_debug.prop`（`ro.bpf.kver_override=6.12.97`），修复 LineageOS 24 / Android 17 上的 `netd1shot-fail`。
-5. **第一阶段模块 Ramdisk（`first-stage.py` + `a52boot`）+ 严格 KMI 审计（`check-kmi-modules.py`）：**
+5. **第一阶段模块 Ramdisk（`first-stage.py` + `a73boot`）+ 严格 KMI 审计（`check-kmi-modules.py`）：**
    - 解析第一阶段与第二阶段模块精确的 `depmod`/`modules.load` 加载顺序（确保 `exfat_aurora.ko` 先于 `sdfat.ko` 加载，且 `sec_vibrator.ko` + `dc_vibrator.ko` 先于 `adsp_factory_dlkm.ko` 加载）。
    - 调用 [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py) 按精确的 `modules.load` 顺序，对照 [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg) 审计**每一个打包的 `.ko`**（符号名 + CRC）——只要混入任何一个非 KMI 符号即刻中止构建。
    - 在 **`aosp`** 分支上，将 [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) 打入 `vendor_boot` ramdisk（支持 `ext4`/`f2fs`/`erofs`，无 AVB）。
 6. **直接可刷的 TWRP ZIP（`boot.img` + `vendor_boot.img` + `dtbo.img`）：**
-   - 使用 Rust 编写的 `a52boot` 工具 + `detzip.py`，在 `out-aurora/` 下输出确定性的 TWRP 卡刷包及 `SHA256SUMS`。
+   - 使用 Rust 编写的 `a73boot` 工具 + `detzip.py`，在 `out-aurora/` 下输出确定性的 TWRP 卡刷包及 `SHA256SUMS`。
 
 ---
 
@@ -173,13 +173,13 @@ flowchart TD
 | [`sec_common_fn.c`](../techpack/samsung/touch/src/sec_common_fn.c) | **仅**在 `SPONGE_EVENT_TYPE_SINGLE_TAP` 时发送 `KEY_BLACK_UI_GESTURE`（`0x1c7`），消除在 AOSP/Axion 解锁状态下轻触指纹区域时的误触发震动。 |
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | 在 `ss_panel_off_post()` 中重置 `vdd->finger_mask` 与 `finger_mask_bl_level`，防止熄屏时 HBM 卡死。 |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | 移除 `support_dex_mode;`，避免在 AOSP 上注册 `sec_touchpad`（`INPUT_PROP_POINTER`），消除开机后锁屏出现鼠标指针的问题（`oneui` 上为 DeX 保留）。 |
-| [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf)、[`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | 在 AOSP 上启用 80 ms WALT `input_boost`（小核 `1152000` / 大核 `1228800`）并将 `policy4`/`policy7` 的 `walt/boost` 设为中性的 `0`（One UI 使用 Samsung 自带的 Touch Booster）。 |
+| [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf)、[`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | 在 AOSP 上启用 80 ms WALT `input_boost`（小核 `1152000` / 大核 `1228800`）并将 `policy4`/`policy7` 的 `walt/boost` 设为中性的 `0`（One UI 使用 Samsung 自带的 Touch Booster）。 |
 | [`package-zip.sh`](../scripts/aurora/package-zip.sh)、`vendor_boot-base.img` | 打包 [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) 并设置 `androidboot.verifiedbootstate=orange`，使 `/debug_ramdisk/adb_debug.prop` 生效（`ro.bpf.kver_override=6.12.97`），修复 LineageOS 24 上的 `netd1shot-fail`。 |
 
 ### 双分支（`oneui` 与 `aosp`）共享的内置改进
 - **统一的严格 `android16-6.12` GKI KMI：** 所有厂商模块均通过针对 `gki/aarch64/abi.stg` 的 `check-kmi-modules.py` 审计，可直接替换刷入第三方 `AnyKernel3` GKI 镜像（Google GKI、WildKernels、KernelSU-Next、SUSFS）——详见第 13 节。
 - **`exfat_aurora.ko`：** 带目录预读 + `blk_start_plug` 的树外 KMI 纯净 exFAT 驱动，在 `first_stage_init` 时替换掉内置未打补丁的 GKI `exfat`，确保在 One UI 与 AOSP 上即使搭配第三方 GKI 镜像也能保持高速 SD 卡目录浏览。
-- **`/chosen/bootargs` → `/firmware/android` 镜像（`a52sxq_dsp_boot.ko`）：** 当第三方 GKI 镜像在 `COMMAND_LINE_SIZE=2048` 处截断 `/proc/cmdline` 时，恢复 `ro.boot.em.model`、`ro.boot.rp`、`ro.boot.bootloader` 以及 WPSS Wi-Fi 固件选择。
+- **`/chosen/bootargs` → `/firmware/android` 镜像（`a73xq_dsp_boot.ko`）：** 当第三方 GKI 镜像在 `COMMAND_LINE_SIZE=2048` 处截断 `/proc/cmdline` 时，恢复 `ro.boot.em.model`、`ro.boot.rp`、`ro.boot.bootloader` 以及 WPSS Wi-Fi 固件选择。
 - **调制解调器 SSR QRTR ioctl（[`af_qrtr.c`](../techpack/qcom-soc/net/qrtr/af_qrtr.c)）：** 通过 KMI 导出的 `rproc_report_crash(rproc, RPROC_FATAL_ERROR)` 在 `qcom,yupik-modem-pas` 上实现 Samsung 的 `IPC_SUB_IOCTL_SUBSYS_GET_RESTART`（`0x8024c800`），修复 One UI 格式化数据 / CSC 预配置首次开机时出现 `RADIO_UNAVAILABLE`（IMEI/基带丢失）的问题。
 - **5 GHz Wi-Fi 国家码回退（`qcacld-3.0`）：** [`reg_utils.c`](../techpack/wlan/qca-wifi-host-cmn/umac/regulatory/core/src/reg_utils.c) 与 [`wlan_hdd_regulatory.c`](../techpack/wlan/qcacld-3.0/core/hdd/src/wlan_hdd_regulatory.c) 将不受支持的国家码（例如 `SY`）自动回退至 `AE`，保证 5 GHz Wi-Fi 正常可用。
 - **5 GHz Wi-Fi + 移动热点并发解锁（`qcacld-3.0`）：** [`wlan_scan_ucfg_api.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/dispatcher/src/wlan_scan_ucfg_api.c) 覆盖三星 vendor `WCNSS_qcom_cfg.ini` 中的 `skip_6g_and_indoor_freq_scan=1`（强制 `skip_6g_and_indoor_freq = false`），[`wlan_scan_manager.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/core/src/wlan_scan_manager.c) 在非 DBS 的 WCN6750 上保留并发被动扫描驻留时间（110 ms），确保开启移动热点（SoftAP）时 5 GHz 室内/DFS Wi-Fi 网络依然可见、可连并全速运行。
@@ -187,7 +187,7 @@ flowchart TD
 - **`vendor/a73xq_gki.fragment` 中的 `CONFIG_THERMAL_STATISTICS=y`**（为 Thermal HAL / `dumpsys thermalservice` 提供统计数据）。
 - **标准热区（`ap-therm`、`pa-therm`、`wf-therm`）** 直接注册于 [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c) 内部（零 DTS pinctrl 冲突，且不改动 One UI 原有 sysfs）。
 - **[`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c) 中的 VoIP `VOIP_MAX_Q_LEN`**（`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`、`.periods_min = 2`，按通话动态分配）。
-- **USB/MTP/ADB（`a52sxq_usb_glue`）：** `dwc3-msm` 在插入数据线时（`EXTCON_USB=true`）动态创建 `/sys/class/udc/a600000.dwc3`；未插线时 `/sys/class/udc` 为空属于预期行为。
+- **USB/MTP/ADB（`a73xq_usb_glue`）：** `dwc3-msm` 在插入数据线时（`EXTCON_USB=true`）动态创建 `/sys/class/udc/a600000.dwc3`；未插线时 `/sys/class/udc` 为空属于预期行为。
 - **KernelSU（LKM）：** 由于 `Image` 是未修改的 GKI 6.12.97，可干净开箱即用。
 
 ---
@@ -257,7 +257,7 @@ flowchart TD
     D --> E
     E --> F["3. 跳转进入 Linux 6.12 Image (纯净 GKI 或第三方 AnyKernel3)"]
     F --> G["4. 第一阶段 Init (加载 ramdisk 模块、exfat_aurora.ko、fstab.qcom)"]
-    G --> H["5. a52sxq_dsp_boot 将 /chosen/bootargs 镜像至 /firmware/android; 挂载 /data (ICE 原始密钥)"]
+    G --> H["5. a73xq_dsp_boot 将 /chosen/bootargs 镜像至 /firmware/android; 挂载 /data (ICE 原始密钥)"]
     H --> I["6. 第二阶段 Init (加载 techpack/*.ko + 从 DT 读取 ro.boot.*)"]
     I --> J["7. Android HAL、SurfaceFlinger、Zygote -> 桌面主屏"]
 ```
@@ -268,10 +268,10 @@ flowchart TD
 | 配置项 | 所在位置 | 为何不可或缺 |
 | --- | --- | --- |
 | **PROCA 魔数（偏移 `0x28` 处的 `0xecefecef`）** | 原始 `Image` 头部（`PROCA_MAGIC=1`） | Samsung ABL 会校验 ARM64 内核头部这 4 个字节；缺少它可能导致拒启或启动失败。 |
-| **`options qcom_scm a52_no_shm_bridge=1`** | `modules.options`（`SHM_BRIDGE_OFF=1`） | 5.4 时代的 TrustZone（TZ）固件未实现 6.12 的 SHM Bridge；保持开启会导致 TZ SCM 调用失败甚至崩溃。 |
-| **`options qcom_ice a52_no_hwkm=1` + `options ufshcd_crypto_qti a52_raw_keys=1`** | `modules.options`（`ICE_RAW=1`） | **对 `/data` 至关重要！** 5.4 固件期望的是原始 ICE（Inline Crypto Engine）密钥而非 6.12 的 HWKM；缺少此项会导致 `/data` 解密/挂载失败。 |
-| **`options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | 将音频/ADSP 驱动探测（`qcom,msm-audio-apr`、`q6core-audio`、`adsp-loader`）暂缓至 ADSP 启动完成后执行，避免开机竞态条件。 |
-| **`options governor_msm_adreno_tz a52_busy_up_pct=75`** | `modules.options`（`GPU_BUSY_UP=75`） | 调节 Adreno 642L GPU 的升频负载阈值。 |
+| **`options qcom_scm a73_no_shm_bridge=1`** | `modules.options`（`SHM_BRIDGE_OFF=1`） | 5.4 时代的 TrustZone（TZ）固件未实现 6.12 的 SHM Bridge；保持开启会导致 TZ SCM 调用失败甚至崩溃。 |
+| **`options qcom_ice a73_no_hwkm=1` + `options ufshcd_crypto_qti a73_raw_keys=1`** | `modules.options`（`ICE_RAW=1`） | **对 `/data` 至关重要！** 5.4 固件期望的是原始 ICE（Inline Crypto Engine）密钥而非 6.12 的 HWKM；缺少此项会导致 `/data` 解密/挂载失败。 |
+| **`options a73xq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | 将音频/ADSP 驱动探测（`qcom,msm-audio-apr`、`q6core-audio`、`adsp-loader`）暂缓至 ADSP 启动完成后执行，避免开机竞态条件。 |
+| **`options governor_msm_adreno_tz a73_busy_up_pct=75`** | `modules.options`（`GPU_BUSY_UP=75`） | 调节 Adreno 642L GPU 的升频负载阈值。 |
 
 ### `first-stage.py` 如何生成 Ramdisk 模块加载顺序
 [`scripts/aurora/first-stage.py`](../scripts/aurora/first-stage.py) 会自动解析哪些 `.ko` 模块必须放入 `vendor_boot` ramdisk：
@@ -415,21 +415,21 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 2. **彻底清除 `techpack/` 中的所有 `__symbol_get()` / `__symbol_put()` 调用：**
    - 严格 GKI 内核会裁剪 `__symbol_get` / `__symbol_put`。Aurora 将所有跨模块钩子替换为直接推送注册或 arm64 安全的弱数据初始化指针（`R_AARCH64_ABS64`）：
-     - `msm_drm` ↔ `dev_ril_bridge`：`msm_drm` 导出 `ss_a52_drb_set_registrar()`，由 `dev_ril_bridge_init()` 主动推送 `register_dev_ril_bridge_event_notifier`。
+     - `msm_drm` ↔ `dev_ril_bridge`：`msm_drm` 导出 `ss_a73_drb_set_registrar()`，由 `dev_ril_bridge_init()` 主动推送 `register_dev_ril_bridge_event_notifier`。
      - `sec_common_fn` ↔ `vbus_notifier`：`sec_common_fn` 导出 `sec_input_vbus_bind_ops()`，由 `vbus_notifier_init()` 推送 VBUS 通知器回调（完整保留充电抗干扰模式）。
      - `adsp_factory_dlkm` ↔ `sec_vibrator`：紧邻 `adsp_factory_dlkm.ko` 之前加载 `sec_vibrator.ko` + `dc_vibrator.ko`，实现直接符号绑定。
-     - `a52sxq_bwcompat` / `a52sxq_dsp_boot` / `input_booster` → `sched-walt`：通过弱 `R_AARCH64_ABS64` 指针绑定 `sched_set_boost()`（`sched-walt.ko` 已在第一阶段种子模块中更早加载）。
+     - `a73xq_bwcompat` / `a73xq_dsp_boot` / `input_booster` → `sched-walt`：通过弱 `R_AARCH64_ABS64` 指针绑定 `sched_set_boost()`（`sched-walt.ko` 已在第一阶段种子模块中更早加载）。
 
 3. **替换横跨 7 个模块的剩余全部 15 个非 KMI 符号：**
    - `msm_kgsl.ko`：改用 KMI 导出的 `kernfs_find_and_get()` + `sysfs_ops` 访问 devfreq 的 `governor`/`available_governors`，不再使用 `filp_open`/`kernel_read`/`kernel_write`。
    - `adsp_factory_dlkm.ko`：在 `compat612.h` 中基于 KMI 导出的 `kern_path`/`kern_path_create`/`vfs_create`/`vfs_truncate`/`dentry_open`/`vfs_iter_read`/`vfs_iter_write`/`iov_iter_kvec` 实现 `filp_open`/`vfs_read`/`vfs_write`（并声明 `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)`）。
-   - `a52sxq_bwcompat.ko`、`a52sxq_dsp_boot.ko`、`a52sxq_vrr_state.ko`：内联实现 `kernfs_get()` 与 `kobject_get_unless_zero()`；用 KMI 导出的 `device_release_driver()` + `device_attach()` 替换 `device_reprobe()`。
+   - `a73xq_bwcompat.ko`、`a73xq_dsp_boot.ko`、`a73xq_vrr_state.ko`：内联实现 `kernfs_get()` 与 `kobject_get_unless_zero()`；用 KMI 导出的 `device_release_driver()` + `device_attach()` 替换 `device_reprobe()`。
    - `sdfat.ko`：内联实现 `vfs_parse_fs_param_source()`，并通过 `put_fs_context()` / `module_put()` + `init_fs_context` 构造目标 `fs_context`。
    - `platform_dlkm.ko`：使用 `snd_power_ref`/`unref`/`get_state` 内联实现 `snd_power_wait()`。
 
-4. **面向 2048 字节第三方 GKI 镜像的 Bootargs 镜像机制（[`a52sxq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a52sxq_dsp_boot.c)）：**
-   - Samsung ABL 会在 DTB/vendor cmdline 之后追加约 2.6 KiB 的 `androidboot.*` 参数（总计约 3.6 KiB）。标准第三方 GKI 镜像采用 `COMMAND_LINE_SIZE=2048`，会截断 `/proc/cmdline`，导致丢失 `ro.boot.em.model`、`ro.boot.rp`（`wifi_firmware.rc` 选择 WPSS Wi-Fi 固件所需）以及 `ro.boot.bootloader`（会导致 `sm7325-common` libinit 回退识别成 A52s）。
-   - `a52sxq_dsp_boot.ko` 在 `first_stage_init` 期间读取实时设备树中未被截断的 `/chosen/bootargs`，利用 KMI 导出的 OF API（`of_chosen`、`of_find_node_opts_by_path`、`of_get_property`、`of_get_child_by_name`、`of_add_property`）将每一条 `androidboot.<key>=<val>` 镜像至 `/firmware/android/<key>`，从而让第二阶段 `init` 完整填充所有 `ro.boot.*` 属性。
+4. **面向 2048 字节第三方 GKI 镜像的 Bootargs 镜像机制（[`a73xq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a73xq_dsp_boot.c)）：**
+   - Samsung ABL 会在 DTB/vendor cmdline 之后追加约 2.6 KiB 的 `androidboot.*` 参数（总计约 3.6 KiB）。标准第三方 GKI 镜像采用 `COMMAND_LINE_SIZE=2048`，会截断 `/proc/cmdline`，导致丢失 `ro.boot.em.model`、`ro.boot.rp`（`wifi_firmware.rc` 选择 WPSS Wi-Fi 固件所需）以及 `ro.boot.bootloader`（会导致 `sm7325-common` libinit 回退识别成 A73）。
+   - `a73xq_dsp_boot.ko` 在 `first_stage_init` 期间读取实时设备树中未被截断的 `/chosen/bootargs`，利用 KMI 导出的 OF API（`of_chosen`、`of_find_node_opts_by_path`、`of_get_property`、`of_get_child_by_name`、`of_add_property`）将每一条 `androidboot.<key>=<val>` 镜像至 `/firmware/android/<key>`，从而让第二阶段 `init` 完整填充所有 `ro.boot.*` 属性。
 
 5. **树外 KMI 纯净 exFAT（`exfat_aurora.ko` — [`mk-exfat-aurora.py`](../techpack/samsung/oneui/exfat/mk-exfat-aurora.py)）：**
    - 将 Aurora 打过补丁的 `fs/exfat`（`exfat_dir_readahead` + `blk_start_plug`）打包为 KMI 纯净的厂商模块，在 `first_stage_init` 中先于 `sdfat.ko` 加载。
@@ -460,23 +460,23 @@ llvm-addr2line -e techpack/samsung/power/src/sec_thermistor/sec_thermistor.ko -f
 
 ### 2. One UI 框架兼容模块（`techpack/samsung/oneui/`）
 在 `first_stage_init` 按确定性依赖顺序加载（`aosp` 构建会自动跳过 `ONEUI_ONLY` 模块）：
-- **`freecess.ko`**（One UI 后台冻结器）、**`sdp_dek.ko`**（`vold` 所需的 Knox SDP 接口）、**`sec_argos.ko`**、**`input_booster.ko`**、**`cpufreq_limit.ko`**（配合 `gpu_max_clock` 最近频率匹配，避免 SSRM/HyPer 报错 `-ERANGE`）、**`a52sxq_vrr_state.ko`**（120 Hz VRR）、**`sec-battery.ko`**（`s2mu106` + `sm5451`）、**`ufs_sec_sysfs.ko`**、**`blk_sec_stats.ko`**、**`exfat_aurora.ko` / `sdfat.ko`** 与 **`hid-samsung.ko`**。
+- **`freecess.ko`**（One UI 后台冻结器）、**`sdp_dek.ko`**（`vold` 所需的 Knox SDP 接口）、**`sec_argos.ko`**、**`input_booster.ko`**、**`cpufreq_limit.ko`**（配合 `gpu_max_clock` 最近频率匹配，避免 SSRM/HyPer 报错 `-ERANGE`）、**`a73xq_vrr_state.ko`**（120 Hz VRR）、**`sec-battery.ko`**（`s2mu106` + `sm5451`）、**`ufs_sec_sysfs.ko`**、**`blk_sec_stats.ko`**、**`exfat_aurora.ko` / `sdfat.ko`** 与 **`hid-samsung.ko`**。
 
 ### 3. 光学屏下指纹与 5.4 TrustZone 桥接
 无需修改原厂 TZ 固件，四层协同工作：
-1. **旧版 TZ / TEE 桥接（`techpack/secure/`）：** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`**（将 5.4 TA/HAL 期望的旧版 ION 内存桥接至 Linux 6.12 DMA-BUF heaps）+ `qcom_scm a52_no_shm_bridge=1`。
+1. **旧版 TZ / TEE 桥接（`techpack/secure/`）：** `qseecom_dlkm.ko` + `smcinvoke_dlkm.ko` + **`ioncompat.ko`**（将 5.4 TA/HAL 期望的旧版 ION 内存桥接至 Linux 6.12 DMA-BUF heaps）+ `qcom_scm a73_no_shm_bridge=1`。
 2. **传感器与三星 Sysfs：** `fingerprint.ko`（汇顶 GW9558X）+ `fingerprint_sysfs.ko`（`/sys/class/fingerprint/*`）。
 3. **屏幕 HBM 同步（`techpack/display/`）：** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` 在全部 4 款 AMOLED 面板上同步光学指纹高亮度模式。
-4. **UFS 内联加密（`ICE_RAW=1`）：** `qcom_ice a52_no_hwkm=1` 与 `ufshcd_crypto_qti a52_raw_keys=1` 保持 `/data` FBE 解密正常。
+4. **UFS 内联加密（`ICE_RAW=1`）：** `qcom_ice a73_no_hwkm=1` 与 `ufshcd_crypto_qti a73_raw_keys=1` 保持 `/data` FBE 解密正常。
 
 ### 4. 三星引导、基带与内存适配细节
-- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` 镜像至 `/firmware/android`（`a52sxq_dsp_boot.ko`）、**PROCA 头部魔数（`0xecefecef`）**、QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`**（One UI 首次开机 IMEI 修复）以及原生 **Linux 6.12 Multi-zRAM + Writeback**（GKI 6.12 `zsmalloc.ko` + `zram.ko`）。
+- **`COMMAND_LINE_SIZE=4096`** + `/chosen/bootargs` 镜像至 `/firmware/android`（`a73xq_dsp_boot.ko`）、**PROCA 头部魔数（`0xecefecef`）**、QRTR **`IPC_SUB_IOCTL_SUBSYS_GET_RESTART`**（One UI 首次开机 IMEI 修复）以及原生 **Linux 6.12 Multi-zRAM + Writeback**（GKI 6.12 `zsmalloc.ko` + `zram.ko`）。
 
 ---
 
-## 15. 致谢与鸣谢（`a52s` / `a52sxq` 与 SM7325 基础）
+## 15. 致谢与鸣谢（`a73` / `a73xq` 与 SM7325 基础）
 
-- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A52s 5G（`a52sxq`）Linux 6.12 移植基础及所有 `a52*` / `a52sxq*` 组件。
+- [**@kusti420**](https://github.com/kusti420) — SM7325 / Galaxy A73 5G（`a73xq`）Linux 6.12 移植基础及所有 `a52*` / `a73xq*` 组件。
 - [**@Simon1511**](https://github.com/Simon1511) — LineageOS `sm7325` / `a73xq` AOSP 内核及 UDFPS/HBM 适配。
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Nova-Kernel SM7325 参考实现。
 - [**@utkustnr**](https://github.com/utkustnr) — MCK 参考实现。

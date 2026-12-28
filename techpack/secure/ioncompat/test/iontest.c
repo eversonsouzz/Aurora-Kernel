@@ -2,7 +2,7 @@
 /*
  * iontest - talks to /dev/ion the way a 5.4 vendor blob does: raw ioctls,
  * the structures and numbers of the 5.4 UAPI (ion_abi.h), hard-coded msm
- * heap id masks and flags. Checks the answers against what the A52s 5.4
+ * heap id masks and flags. Checks the answers against what the A73 5.4
  * kernel gives. Static, no libc needed (kernel nolibc), one binary for
  * arm64 and one for 32-bit arm (the compat path).
  *
@@ -209,12 +209,12 @@ static void expect_secure(unsigned long len, __u32 mask, __u32 flags,
 	result(ok, what);
 }
 
-/* the heaps the A52s 5.4 kernel reports, in its order (highest id first) */
+/* the heaps the A73 5.4 kernel reports, in its order (highest id first) */
 static const struct {
 	const char *name;
 	__u32 type;
 	__u32 id;
-} a52sxq_heaps[] = {
+} a73xq_heaps[] = {
 	{ "system",		T_ION_HEAP_TYPE_MSM_SYSTEM,	25 },
 	{ "secure_display",	T_ION_HEAP_TYPE_HYP_CMA,	11 },
 	{ "secure_heap",	T_ION_HEAP_TYPE_SYSTEM_SECURE,	10 },
@@ -223,7 +223,7 @@ static const struct {
 	{ "audio_ml",		T_ION_HEAP_TYPE_DMA,		5 },
 	{ "qsecom_ta",		T_ION_HEAP_TYPE_DMA,		1 },
 };
-#define N_A52SXQ_HEAPS	(sizeof(a52sxq_heaps) / sizeof(a52sxq_heaps[0]))
+#define N_A73XQ_HEAPS	(sizeof(a73xq_heaps) / sizeof(a73xq_heaps[0]))
 
 static void test_query(int verbose)
 {
@@ -234,30 +234,30 @@ static void test_query(int verbose)
 
 	/* libion: first the count (heaps == NULL), then the list */
 	memset(&q, 0, sizeof(q));
-	ok = !ioctl(ion_fd, T_ION_IOC_HEAP_QUERY, &q) && q.cnt == N_A52SXQ_HEAPS;
+	ok = !ioctl(ion_fd, T_ION_IOC_HEAP_QUERY, &q) && q.cnt == N_A73XQ_HEAPS;
 	if (!ok)
 		printf("      cnt %u, want %u (errno %d)\n", q.cnt,
-		       (unsigned int)N_A52SXQ_HEAPS, errno);
+		       (unsigned int)N_A73XQ_HEAPS, errno);
 	result(ok, "HEAP_QUERY count");
 
 	memset(&q, 0, sizeof(q));
 	memset(heaps, 0xff, sizeof(heaps));
 	q.cnt = 32;
 	q.heaps = (__u64)(unsigned long)heaps;
-	ok = !ioctl(ion_fd, T_ION_IOC_HEAP_QUERY, &q) && q.cnt == N_A52SXQ_HEAPS;
-	for (i = 0; ok && i < N_A52SXQ_HEAPS; i++) {
+	ok = !ioctl(ion_fd, T_ION_IOC_HEAP_QUERY, &q) && q.cnt == N_A73XQ_HEAPS;
+	for (i = 0; ok && i < N_A73XQ_HEAPS; i++) {
 		if (verbose)
 			printf("      %2u %-16s type %u\n", heaps[i].heap_id,
 			       heaps[i].name, heaps[i].type);
-		ok = !strcmp(heaps[i].name, a52sxq_heaps[i].name) &&
-		     heaps[i].type == a52sxq_heaps[i].type &&
-		     heaps[i].heap_id == a52sxq_heaps[i].id &&
+		ok = !strcmp(heaps[i].name, a73xq_heaps[i].name) &&
+		     heaps[i].type == a73xq_heaps[i].type &&
+		     heaps[i].heap_id == a73xq_heaps[i].id &&
 		     !heaps[i].reserved0 && !heaps[i].reserved1 && !heaps[i].reserved2;
 		if (!ok)
 			printf("      entry %u: %s type %u id %u\n", i,
 			       heaps[i].name, heaps[i].type, heaps[i].heap_id);
 	}
-	result(ok, "HEAP_QUERY list is the A52s 5.4 list");
+	result(ok, "HEAP_QUERY list is the A73 5.4 list");
 
 	/* a short buffer gets the first entries only */
 	memset(&q, 0, sizeof(q));
@@ -404,10 +404,10 @@ int main(int argc, char **argv)
 	expect_alloc_errno(SZ_4K, 1, 0, ENODEV,
 			   "generic system heap bit 0 (not an msm heap): ENODEV");
 	expect_alloc_errno(SZ_4K, T_ION_AUDIO_HEAP_ID, 0, ENODEV,
-			   "audio heap (not on the A52s): ENODEV");
+			   "audio heap (not on the A73): ENODEV");
 	expect_alloc_errno(SZ_4K, T_ION_SECURE_CARVEOUT_HEAP_ID,
 			   T_ION_FLAG_SECURE | T_ION_FLAG_CP_CDSP, ENODEV,
-			   "secure_carveout (disabled in the A52s DT): ENODEV");
+			   "secure_carveout (disabled in the A73 DT): ENODEV");
 	expect_alloc_errno(SZ_4K, T_ION_SYSTEM_HEAP_ID, T_ION_FLAG_SECURE, EINVAL,
 			   "system with ION_FLAG_SECURE: EINVAL");
 	expect_alloc_errno(SZ_4K, T_ION_SYSTEM_HEAP_ID, T_ION_FLAG_CP_PIXEL, EINVAL,

@@ -4441,7 +4441,7 @@ struct lc3_channel_mode_param_t {
  * @table{weak__asm__sbc__enc__cfg__t}
  */
 #define ASM_MEDIA_FMT_SBC                         0x00010BF2
-/* a52sxq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4487): Samsung SBC with ABR, A2DP offload */
+/* a73xq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4487): Samsung SBC with ABR, A2DP offload */
 #define ASM_MEDIA_FMT_SBC_SS                      0x00010BF5
 
 /* SBC channel Mono mode.*/
@@ -4522,7 +4522,7 @@ struct asm_sbc_enc_cfg_t {
 	uint32_t    sample_rate;
 };
 
-/* a52sxq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4567) */
+/* a73xq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4567) */
 struct asm_ss_sbc_enc_cfg_t {
 	struct asm_sbc_enc_cfg_t custom_config;
 	struct afe_abr_enc_cfg_t abr_config;
@@ -4839,7 +4839,7 @@ struct asm_ldac_enc_cfg_t {
 	struct afe_abr_enc_cfg_t abr_config;
 } __packed;
 
-/* a52sxq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4883): Samsung Scalable Codec (Galaxy Buds),
+/* a73xq (Samsung 5.4 parity, 5.4 apr_audio-v2.h:4883): Samsung Scalable Codec (Galaxy Buds),
  * A2DP offload encoder in the ADSP. FMT ID for SSC.
  */
 #define ASM_MEDIA_FMT_SSC 0x00010BF3
@@ -5054,16 +5054,16 @@ union afe_enc_config_data {
 	struct asm_aptx_ad_enc_cfg_t  aptx_ad_config;
 	struct asm_aptx_ad_speech_enc_cfg_t aptx_ad_speech_config;
 	struct asm_enc_lc3_cfg_t lc3_enc_config;
-	/* a52sxq: Samsung's 5.4 has two more members here, struct asm_ss_sbc_enc_cfg_t
+	/* a73xq: Samsung's 5.4 has two more members here, struct asm_ss_sbc_enc_cfg_t
 	 * ss_sbc_config and struct asm_custom_enc_cfg_ssc_t ssc_config. They are NOT added:
 	 * the module CRCs come from DWARF (gendwarfksyms), a new member would change the CRC of
 	 * afe_open / afe_port_start{,_v2,_v3}. Both are smaller than ldac_config, so the union
-	 * has room; q6afe.c and msm-dai-q6-v2.c reach them through a cast (A52_SS_SBC_CFG /
-	 * A52_SSC_CFG).
+	 * has room; q6afe.c and msm-dai-q6-v2.c reach them through a cast (A73_SS_SBC_CFG /
+	 * A73_SSC_CFG).
 	 */
 };
-#define A52_SS_SBC_CFG(cfg) ((struct asm_ss_sbc_enc_cfg_t *)(cfg))
-#define A52_SSC_CFG(cfg) ((struct asm_custom_enc_cfg_ssc_t *)(cfg))
+#define A73_SS_SBC_CFG(cfg) ((struct asm_ss_sbc_enc_cfg_t *)(cfg))
+#define A73_SSC_CFG(cfg) ((struct asm_custom_enc_cfg_ssc_t *)(cfg))
 
 struct afe_enc_config {
 	u32 format;
@@ -5138,7 +5138,7 @@ struct afe_dec_config {
 	union afe_dec_config_data data;
 };
 
-/* a52sxq (Samsung 5.4 parity): run-time A2DP offload parameters of the AFE encoder on
+/* a73xq (Samsung 5.4 parity): run-time A2DP offload parameters of the AFE encoder on
  * SLIMBUS_7_RX, set by the mixer controls "AFE Dynamic Bitrate" and "SBM Delay".
  */
 #define AVS_ENCODER_PARAM_ID_ENC_BITRATE 0x0001322D

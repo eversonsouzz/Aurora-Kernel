@@ -10,7 +10,7 @@
 
 #define pr_fmt(fmt) "usb_notify: " fmt
 
-#include "a52_usb_lockrestrict.h"
+#include "a73_usb_lockrestrict.h"
 #include <linux/module.h>
 #include <linux/types.h>
 #include <linux/init.h>
@@ -219,7 +219,7 @@ static ssize_t disable_store(
 			ret = param;
 		} else {
 			if (param != -EEXIST) {
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 				udev->first_restrict = false;
 	}
 				udev->set_disable(udev, param);
@@ -880,7 +880,7 @@ static ssize_t whitelist_for_mdm_store(
 	if (sret != 1)
 		goto error1;
 
-	if (a52_usb_lockrestrict() && !strncmp(buf, "VPID:", ALLOWLIST_PREFIX_SIZE)) {
+	if (a73_usb_lockrestrict() && !strncmp(buf, "VPID:", ALLOWLIST_PREFIX_SIZE)) {
 
 		pr_info("allowlist_for_mdm_store VID, PID buf=%s\n", disable);	
 
@@ -1102,7 +1102,7 @@ static ssize_t usb_sl_show(struct device *dev,
 
 	state = LOCK_STATE_NAMES[udev->secure_lock % TOTAL_STATES];
 
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
     pr_info("%s %s (secure_lock = %s(%lu))\n",
              __func__, state, lock_string(udev->secure_lock), udev->secure_lock);
 	} else {	/* aosp: as before */
@@ -1136,7 +1136,7 @@ static ssize_t usb_sl_store(
 		goto error;
 	}
 
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 	pr_info("%s before secure_lock = %s first_restrict = %d +\n",
 		__func__, lock_string(udev->secure_lock), udev->first_restrict);
 	} else {	/* aosp: as before */
@@ -1157,7 +1157,7 @@ static ssize_t usb_sl_store(
 			break;
 		}
 	}
-	if (secure_lock == ~0UL && a52_usb_lockrestrict()) {
+	if (secure_lock == ~0UL && a73_usb_lockrestrict()) {
 		unsigned long val;	/* stock 5.4 (bone 5d4ab0b2b): integers of older frameworks */
 
 		if (!kstrtoul(input_str, 10, &val) && val < VALID_INPUT_CNT)
@@ -1172,7 +1172,7 @@ static ssize_t usb_sl_store(
 	udev->secure_lock = secure_lock;
 	udev->set_lock_state(udev);
 
-	if (a52_usb_lockrestrict()) {	/* a52sxq.userspace=samsung: stock lock-screen USB restriction */
+	if (a73_usb_lockrestrict()) {	/* a73xq.userspace=samsung: stock lock-screen USB restriction */
 	if (prev_secure_lock == USB_NOTIFY_INIT_STATE
 			&& secure_lock == USB_NOTIFY_LOCK_USB_RESTRICT) {
 		if (udev->set_disable) {

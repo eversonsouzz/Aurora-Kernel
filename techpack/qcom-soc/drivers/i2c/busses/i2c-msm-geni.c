@@ -3317,7 +3317,7 @@ static int geni_i2c_probe(struct platform_device *pdev)
 	}
 
 	gi2c->i2c_rsc.dev = dev;
-	gi2c->wrapper_dev = geni_se_common_wrapper_dev(dev);	/* a52sxq: phandle or parent */
+	gi2c->wrapper_dev = geni_se_common_wrapper_dev(dev);	/* a73xq: phandle or parent */
 	gi2c->i2c_rsc.wrapper = gi2c->wrapper_dev ? dev_get_drvdata(gi2c->wrapper_dev) : NULL;
 	gi2c->i2c_rsc.base = gi2c->base;
 

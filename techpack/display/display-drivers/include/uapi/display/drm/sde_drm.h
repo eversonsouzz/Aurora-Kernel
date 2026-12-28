@@ -556,7 +556,7 @@ struct sde_drm_roi_v1 {
 
 /**
  * sde fod dim layer
- * (a52sxq: LineageOS 5.4 FOD; the composer passes the UDFPS layer's z-order
+ * (a73xq: LineageOS 5.4 FOD; the composer passes the UDFPS layer's z-order
  * with this bit set in the plane "zpos" property, see sde_plane.c)
  */
 #define FOD_PRESSED_LAYER_ZORDER	0x20000000u

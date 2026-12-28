@@ -45,7 +45,7 @@
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 /*
- * a52sxq: LineageOS 5.4 FOD dim layer (5.4 dsi_panel.c:44-73): alpha of the
+ * a73xq: LineageOS 5.4 FOD dim layer (5.4 dsi_panel.c:44-73): alpha of the
  * full-screen black dim layer staged under the UDFPS layer, by backlight level.
  */
 struct bda {
@@ -1229,7 +1229,7 @@ int dsi_panel_set_backlight(struct dsi_panel *panel, u32 bl_lvl)
 }
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-/* a52sxq: LineageOS 5.4 FOD (5.4 dsi_panel.c:1105-1137) */
+/* a73xq: LineageOS 5.4 FOD (5.4 dsi_panel.c:1105-1137) */
 static u32 dsi_panel_get_backlight(struct dsi_panel *panel)
 {
 	return READ_ONCE(panel->bl_config.real_bl_level);

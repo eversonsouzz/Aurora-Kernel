@@ -206,7 +206,7 @@ static int invoke_cmd;
 static long smcinvoke_ioctl(struct file *, unsigned int, unsigned long);
 
 /*
- * a52sxq: the 5.4 (SM7325 vendor) UAPI layout. The closed 5.4-era userspace (libminkdescriptor
+ * a73xq: the 5.4 (SM7325 vendor) UAPI layout. The closed 5.4-era userspace (libminkdescriptor
  * and its users) was built against these structures; the ioctl numbers differ from the 6.12 ones
  * because the sizes differ, so both generations are accepted side by side.
  */
@@ -3454,7 +3454,7 @@ static int smcinvoke_probe(struct platform_device *pdev)
 	}
 	smcinvoke_pdev = pdev;
 
-#if 0 /* a52sxq: qseecom_dlkm provides the proxy ops; do not overwrite them with the -EOPNOTSUPP stub (last writer wins) */
+#if 0 /* a73xq: qseecom_dlkm provides the proxy ops; do not overwrite them with the -EOPNOTSUPP stub (last writer wins) */
 	/*If the api fails to get the func ops, print the error and continue
 	* Do not treat it as fatal*/
 	rc = get_qseecom_kernel_fun_ops();

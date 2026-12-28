@@ -98,7 +98,7 @@ static struct sm5714_charger_oper_table_info sm5714_charger_op_mode_table[] = {
 	{ make_OP_STATUS(1, 0, 0, 1, 0, 0),
 					OP_MODE_FLASH_BOOST, BSTOUT_5100mV, OTG_CURRENT_500mA},
 	/*
-	 * a52sxq (drivers612/camera/FLASH.md): VBUS + flash + torch. Missing in Samsung's table (5.4
+	 * a73xq (drivers612/camera/FLASH.md): VBUS + flash + torch. Missing in Samsung's table (5.4
 	 * and donor): the camera configures the main flash (FLASH on) while the pre-flash (TORCH)
 	 * is still held whenever its FIREHIGH packet is parsed before the pre-flash OFF is applied;
 	 * with a cable attached the status 0x26 matched no row, change_op_table() returned -EINVAL,

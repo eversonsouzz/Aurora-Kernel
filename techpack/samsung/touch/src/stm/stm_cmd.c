@@ -1,5 +1,5 @@
 #include "stm_dev.h"
-#include <linux/a52sxq_userspace.h>
+#include <linux/a73xq_userspace.h>
 #include "stm_reg.h"
 
 enum {
@@ -550,10 +550,10 @@ static ssize_t ear_detect_enable_store(struct device *dev,
 
 	if (ts->plat_data->support_ear_detect) {
 		/*
-		 * a52sxq.userspace=samsung (One UI): the mode as written (Samsung's 5.4 behaviour).
+		 * a73xq.userspace=samsung (One UI): the mode as written (Samsung's 5.4 behaviour).
 		 * AOSP userspace: a screen-on write becomes mode 3 (LineageOS/IchthysOS 5.4 behaviour).
 		 */
-		if (a52sxq_userspace_is_samsung() || ts->plat_data->power_state == SEC_INPUT_STATE_LPM)
+		if (a73xq_userspace_is_samsung() || ts->plat_data->power_state == SEC_INPUT_STATE_LPM)
 			ts->plat_data->ed_enable = value;
 		else
 			ts->plat_data->ed_enable = value != 0 ? 3 : 0;
@@ -5931,7 +5931,7 @@ static void fod_enable(void *device_data)
 
 	if (!ts->plat_data->enabled && !ts->plat_data->lowpower_mode && !ts->plat_data->pocket_mode
 			&& !ts->plat_data->ed_enable && !ts->plat_data->fod_lp_mode) {
-		/* a52sxq 6.12: stm_ts_stop_device() now drops the LPM irq wake itself */
+		/* a73xq 6.12: stm_ts_stop_device() now drops the LPM irq wake itself */
 		ts->plat_data->stop_device(ts);
 	} else {
 		stm_ts_set_custom_library(ts);

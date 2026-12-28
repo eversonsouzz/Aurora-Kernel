@@ -7454,7 +7454,7 @@ int dsi_display_restore_bit_clk(struct dsi_display *display, struct dsi_display_
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 	{
 		struct samsung_display_driver_data *vdd = display->panel->panel_private;
-		/* a52sxq: only once a dynamic clock was really set (cached_clk_rate 0 = never) */
+		/* a73xq: only once a dynamic clock was really set (cached_clk_rate 0 = never) */
 		if (vdd->dyn_mipi_clk.is_support && display->cached_clk_rate) {
 			clk_rate_hz = display->cached_clk_rate;
 

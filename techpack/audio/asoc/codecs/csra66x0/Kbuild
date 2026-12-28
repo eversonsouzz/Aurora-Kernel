@@ -17,7 +17,7 @@ endif
 ifeq ($(KERNEL_BUILD), 0)
 	ifeq ($(CONFIG_ARCH_QCS405), y)
 		include $(AUDIO_ROOT)/config/qcs405auto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/qcs405autoconf.h
 	endif
 endif

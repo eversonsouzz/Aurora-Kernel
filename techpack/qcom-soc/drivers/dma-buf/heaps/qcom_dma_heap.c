@@ -46,7 +46,7 @@ static int qcom_dma_heap_probe(struct platform_device *pdev)
 		qcom_secure_system_heap_create("qcom,secure-non-pixel", NULL,
 				       QCOM_DMA_HEAP_FLAG_CP_NON_PIXEL);
 		/*
-		 * a52sxq: the 5.4-era msm_vidc port takes the secure decoder's input,
+		 * a73xq: the 5.4-era msm_vidc port takes the secure decoder's input,
 		 * scratch and persist buffers (and the secure encoder's output) from
 		 * this heap: VMID_CP_BITSTREAM, the venus_sec_bitstream context bank.
 		 * 5.4 served them from the ION secure system heap with

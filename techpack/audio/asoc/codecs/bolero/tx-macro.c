@@ -3641,7 +3641,7 @@ static int tx_macro_probe(struct platform_device *pdev)
 		return -EPROBE_DEFER;
 	}
 
-	/* a52sxq: on 6.12 the board DT lists bolero-clk-rsc-mngr last, so do
+	/* a73xq: on 6.12 the board DT lists bolero-clk-rsc-mngr last, so do
 	 * not rely on child order: the SoundWire master needs its clocks. */
 	if (!bolero_get_rsc_clk_device_ptr(pdev->dev.parent)) {
 		dev_dbg(&pdev->dev,

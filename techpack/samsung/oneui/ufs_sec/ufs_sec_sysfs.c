@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * ufs_sec_sysfs: the Samsung UFS sysfs nodes of the Galaxy A52s 5.4 kernel
- * (A528BXXU5FWK4, 5.4.233-qgki) for the 6.12 GKI + Qualcomm soc-repo ufs-qcom stack,
+ * ufs_sec_sysfs: the Samsung UFS sysfs nodes of the Galaxy A73 5.4 kernel
+ * (A736BXXUAGYH8, 5.4.233-qgki) for the 6.12 GKI + Qualcomm soc-repo ufs-qcom stack,
  * as an add-on module that does not touch the UFS driver itself.
  *
  * Reproduced from the Samsung 5.4 sources (drivers/scsi/ufs/ufs-qcom.c, ufs-sysfs.c):
@@ -19,7 +19,7 @@
  *                       SEC_UFS_fatal_cnt, SEC_UFS_utp_cnt, SEC_UFS_query_cnt,
  *                       SEC_UFS_err_sum, sense_err_count, sense_err_logging} 0444
  *   /sys/class/scsi_host/host0/unique_number 0440 ONLY with legacy_shost_un=1 (5.4 on the
- *                       A52s did NOT have this node; default off).
+ *                       A73 did NOT have this node; default off).
  *
  * Module init never fails and never blocks: it creates the /sys/class/sec/ufs device and
  * schedules a delayed work that waits for the UFS host (platform device 1d84000.ufshc) to
@@ -66,7 +66,7 @@ int ufshcd_query_descriptor_retry(struct ufs_hba *hba, enum query_opcode opcode,
 static bool legacy_shost_un;
 module_param(legacy_shost_un, bool, 0444);
 MODULE_PARM_DESC(legacy_shost_un,
-	"also create /sys/class/scsi_host/host0/unique_number (absent on the A52s 5.4 kernel)");
+	"also create /sys/class/scsi_host/host0/unique_number (absent on the A73 5.4 kernel)");
 
 /* 5.4 struct ufs_vendor_dev_info */
 static struct {

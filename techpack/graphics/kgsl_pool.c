@@ -727,7 +727,7 @@ void kgsl_probe_page_pools(void)
 	kgsl_pool_cache_init();
 
 	/*
-	 * a52sxq: the retry logic (kgsl_pool_alloc_page: "pool_idx > 0" -> kgsl_pools[pool_idx - 1],
+	 * a73xq: the retry logic (kgsl_pool_alloc_page: "pool_idx > 0" -> kgsl_pools[pool_idx - 1],
 	 * kgsl_pool_get_retry_order) assumes kgsl_pools[] in ascending page order. The 6.12 board
 	 * tree lists qcom,gpu-mempool@3..@0 (the overlay merge reverses the children; 5.4 had @0..@3),
 	 * so the 1 MB pool became index 0 and a failed order-8 allocation returned -ENOMEM with no

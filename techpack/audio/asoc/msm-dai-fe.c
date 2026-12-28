@@ -2406,7 +2406,7 @@ static struct snd_soc_dai_driver msm_fe_dais[] = {
 			.rate_max = 384000,
 		},
 		/*
-		 * a52sxq: hw:24 is the Samsung HAL's primary-playback PCM. 5.4 drops
+		 * a73xq: hw:24 is the Samsung HAL's primary-playback PCM. 5.4 drops
 		 * .compress_new here under CONFIG_SEC_SND_PRIMARY (and the machine link
 		 * is MultiMedia11 on msm-pcm-dsp.0), so this must be a PCM front end.
 		 */

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Samsung Knox SDP ("Sensitive Data Protection") kernel side for GKI android16-6.12 as one module.
- * The parts are the 5.4 A52s kernel's security/sdp sources (built in there, four initcalls); here one
+ * The parts are the 5.4 A73 kernel's security/sdp sources (built in there, four initcalls); here one
  * init/exit in the 5.4 link order. See SDP.md for what a module cannot provide (fs/crypto/sdp).
  */
 #include <linux/module.h>

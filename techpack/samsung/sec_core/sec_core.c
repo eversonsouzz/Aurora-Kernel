@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * sec_core: the smallest Samsung platform layer the Galaxy A52s 5G (a52sxq, SM7325) needs
+ * sec_core: the smallest Samsung platform layer the Galaxy A73 5G (a73xq, SM7325) needs
  * on kernel 6.12.
  *
  * 1. /sys/class/sec and sec_device_create(): every Samsung board driver (touch, battery,
@@ -15,7 +15,7 @@
  *
  * Every address and value below is taken from the 5.4 kernel source
  * (kernel/samsung/sm7325 of the ROM tree) or from the phone's device tree
- * (downstream-dt/a52sxq-r02.dts); the comments name the place. Nothing here was run on
+ * (downstream-dt/a73xq-r02.dts); the comments name the place. Nothing here was run on
  * hardware yet.
  */
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
@@ -84,7 +84,7 @@ EXPORT_SYMBOL_GPL(sec_device_destroy);
 
 /*
  * (a) IMEM restart reason: one u32 in the shared "imem" page.
- * DT (a52sxq-r02.dts:2246-2267): qcom,msm-imem@146aa000, child restart_reason@65c,
+ * DT (a73xq-r02.dts:2246-2267): qcom,msm-imem@146aa000, child restart_reason@65c,
  * compatible "qcom,msm-imem-restart_reason", reg <0x65c 4>, i.e. physical 0x146aa65c.
  * Qualcomm's 6.12 yupik.dtsi has the same node. 5.4 finds it by that compatible and maps
  * it with of_iomap() (sec_debug.c:773-780, msm-poweroff.c:545-549); so does this module.
@@ -103,9 +103,9 @@ EXPORT_SYMBOL_GPL(sec_device_destroy);
 
 /*
  * (b) PON restart reason: 7 bits in the PMK8350 SDAM, which survive the PMIC reset.
- * DT (a52sxq-r02.dts:4955-4966): pmk8350 sdam@7100, cell restart@48, reg <0x48 1>,
+ * DT (a73xq-r02.dts:4955-4966): pmk8350 sdam@7100, cell restart@48, reg <0x48 1>,
  * bits <1 7>; consumer node "reboot_reason", compatible "qcom,reboot-reason",
- * nvmem-cell-names "restart_reason" (a52sxq-r02.dts:1951-1956). Qualcomm's 6.12 tree has
+ * nvmem-cell-names "restart_reason" (a73xq-r02.dts:1951-1956). Qualcomm's 6.12 tree has
  * the same cell (pmk8350.dtsi) and consumer node (yupik-pmic-overlay.dtsi).
  *
  * Values: enum pon_restart_reason, include/linux/samsung/debug/sec_debug.h:185-228, and the
@@ -331,5 +331,5 @@ static void __exit sec_core_exit(void)
 module_init(sec_core_init);
 module_exit(sec_core_exit);
 
-MODULE_DESCRIPTION("Samsung sec class and bootloader restart reasons for a52sxq");
+MODULE_DESCRIPTION("Samsung sec class and bootloader restart reasons for a73xq");
 MODULE_LICENSE("GPL");

@@ -1,0 +1,4 @@
+# a73xq.ko: the one runtime switch "which userspace runs on this kernel" (a73xq.userspace=samsung|aosp|auto)
+ccflags-y += -I$(src)/include
+obj-m := a73xq.o
+a73xq-y := a73xq_core.o

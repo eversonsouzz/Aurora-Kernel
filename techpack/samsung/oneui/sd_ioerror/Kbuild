@@ -1,1 +1,1 @@
-obj-m := a52sxq_sd_ioerror.o
+obj-m := a73xq_sd_ioerror.o

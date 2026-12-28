@@ -89,7 +89,7 @@ static void adsp_load_state_notify_cb(enum apr_subsys_state state,
 		if (!adsp_dev)
 			return;
 
-		/* a52sxq: 5.4 did subsystem_restart_dev() here, a real SSR.
+		/* a73xq: 5.4 did subsystem_restart_dev() here, a real SSR.
 		 * rproc_shutdown() only drops one power reference (others are
 		 * held by dsp_boot/subsys_compat), so nothing restarted. The
 		 * crash path ignores the refcount and follows the recovery
@@ -244,7 +244,7 @@ static ssize_t adsp_ssr_store(struct kobject *kobj,
 	dev_err(&pdev->dev, "requesting for ADSP restart\n");
 
 	priv->ssr_triggered = true;
-	/* a52sxq: real SSR as on 5.4 (see adsp_load_state_notify_cb) */
+	/* a73xq: real SSR as on 5.4 (see adsp_load_state_notify_cb) */
 	rproc_report_crash(adsp_dev, RPROC_FATAL_ERROR);
 
 	dev_dbg(&pdev->dev, "%s :: ADSP restarted\n", __func__);

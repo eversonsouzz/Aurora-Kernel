@@ -146,7 +146,7 @@ enum {
 
 #define LSM_FUNCTION_TEXT "LSM Function"
 
-/* a52sxq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
+/* a73xq (5.4 parity): the donor defined SOC_SINGLE_MULTI_EXT here with .info = snd_soc_info_volsw,
  * which reports 1 or 2 values whatever xcount says. The 5.4 HAL blobs write these controls as arrays
  * (mixer_ctl_set_array with 3..128 values) and tinyalsa refuses a longer array than the control reports.
  * Use the count-aware info as msm-pcm-voice-v2.c does (5.4: snd_soc_info_multi_ext in soc-ops.c).
@@ -30392,7 +30392,7 @@ static const struct snd_kcontrol_new proxy_rx_voice_mixer_controls[] = {
 	MSM_BACKEND_DAI_PROXY_RX,
 	MSM_FRONTEND_DAI_VOICEMMODE2, 1, 0, msm_routing_get_voice_mixer,
 	msm_routing_put_voice_mixer),
-	/* a52sxq: Samsung 5.4 control, used by the HAL's mixer_paths.xml */
+	/* a73xq: Samsung 5.4 control, used by the HAL's mixer_paths.xml */
 	SOC_DOUBLE_EXT("Voip", SND_SOC_NOPM,
 	MSM_BACKEND_DAI_PROXY_RX,
 	MSM_FRONTEND_DAI_VOIP, 1, 0, msm_routing_get_voice_mixer,
@@ -31618,7 +31618,7 @@ static const struct snd_kcontrol_new usb_rx_port_mixer_controls[] = {
 	MSM_BACKEND_DAI_USB_RX,
 	MSM_BACKEND_DAI_USB_TX, 1, 0, msm_routing_get_port_mixer,
 	msm_routing_put_port_mixer),
-	/* a52sxq: Samsung 5.4 control, used by the HAL's mixer_paths.xml */
+	/* a73xq: Samsung 5.4 control, used by the HAL's mixer_paths.xml */
 	SOC_DOUBLE_EXT("TX_CDC_DMA_TX_3", SND_SOC_NOPM,
 	MSM_BACKEND_DAI_USB_RX,
 	MSM_BACKEND_DAI_TX_CDC_DMA_TX_3, 1, 0, msm_routing_get_port_mixer,
@@ -37034,7 +37034,7 @@ static const struct snd_soc_dapm_route intercon[] = {
 	{"PROXY_RX_Voice Mixer", "VoiceMMode2", "VOICEMMODE2_DL"},
 	{"PROXY_RX", NULL, "PROXY_RX_Voice Mixer"},
 
-	/* a52sxq: Samsung 5.4 route */
+	/* a73xq: Samsung 5.4 route */
 	{"PROXY_RX_Voice Mixer", "Voip", "VOIP_DL"},
 
 	/* a73xq (Samsung): VoIP and cellular voice routes to QUAT_TDM_RX_0 (CS35L41) */
@@ -37333,7 +37333,7 @@ static const struct snd_soc_dapm_route intercon[] = {
 	{"AFE_PCM_RX Port Mixer", "SLIM_1_TX", "SLIMBUS_1_TX"},
 	{"PCM_RX", NULL, "AFE_PCM_RX Port Mixer"},
 	{"USB_AUDIO_RX Port Mixer", "USB_AUDIO_TX", "USB_AUDIO_TX"},
-	/* a52sxq: Samsung 5.4 route */
+	/* a73xq: Samsung 5.4 route */
 	{"USB_AUDIO_RX Port Mixer", "TX_CDC_DMA_TX_3", "TX_CDC_DMA_TX_3"},
 	{"USB_AUDIO_RX", NULL, "USB_AUDIO_RX Port Mixer"},
 	{"USB_DL_HL", "Switch", "USBAUDIO_DL_HL"},

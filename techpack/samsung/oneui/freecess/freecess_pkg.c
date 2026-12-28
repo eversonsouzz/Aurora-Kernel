@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
  * Freecess MOD_PKG (thaw a frozen uid when TCP data arrives for one of its sockets) and the MOD_CFB
- * request handler. Samsung freecess_pkg.c (5.4 A52s == S26 6.12), as part of the freecess module:
+ * request handler. Samsung freecess_pkg.c (5.4 A73 == S26 6.12), as part of the freecess module:
  *  - netfilter hooks through pernet_operations (Samsung: for_each_net once at init, later namespaces
  *    get none)
  *  - the no-op LOCAL_OUT hooks are dropped

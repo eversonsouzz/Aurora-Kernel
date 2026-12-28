@@ -56,7 +56,7 @@ static void shs_update_cpu_policy(struct work_struct *work)
 		boost = per_cpu_ptr(shs_cpu_boosts.cpu_boosts, i);
 		req = &per_cpu(boost_req, i);
 
-		/* a52sxq: no request for CPUs that had no policy at init */
+		/* a73xq: no request for CPUs that had no policy at init */
 		if (!freq_qos_request_active(req))
 			continue;
 		ret = freq_qos_update_request(req, boost->freq_floor);
@@ -253,7 +253,7 @@ int rmnet_shs_freq_init(void)
 	}
 
 	/*
-	 * a52sxq: init the works first, so an early return below can never
+	 * a73xq: init the works first, so an early return below can never
 	 * leave a work without a function for rmnet_shs_boost_cpus().
 	 */
 	INIT_WORK(&boost_cpu, shs_update_cpu_policy);
@@ -262,7 +262,7 @@ int rmnet_shs_freq_init(void)
 	for_each_possible_cpu(i) {
 		boost = per_cpu_ptr(shs_cpu_boosts.cpu_boosts, i);
 		/*
-		 * a52sxq: an offline CPU has no policy. Skip it instead of
+		 * a73xq: an offline CPU has no policy. Skip it instead of
 		 * stopping halfway, and drop the policy reference that was
 		 * leaked twice per CPU on every init.
 		 */

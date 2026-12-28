@@ -406,8 +406,8 @@
 			qcom,smmu-version = <2>;
 			qcom,smmu-enabled;
 			iommus = <&apps_smmu 0x1801 0x0>;
-			/* a52sxq: the legacy qcom,iommu-dma-addr-pool = <0x10000000 0x10000000> is
-			 * expressed as iommu-addresses in ../a52sxq-audio.dtsi */
+			/* a73xq: the legacy qcom,iommu-dma-addr-pool = <0x10000000 0x10000000> is
+			 * expressed as iommu-addresses in ../a73xq-audio.dtsi */
 		};
 	};
 

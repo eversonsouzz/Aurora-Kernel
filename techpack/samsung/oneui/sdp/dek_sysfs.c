@@ -129,7 +129,7 @@ int get_sdp_sysfs_key_dump(void) {
 }
 #endif
 
-/* a52sxq 6.12 module unload */
+/* a73xq 6.12 module unload */
 void dek_remove_sysfs(struct device *req, struct device *log)
 {
 	device_remove_file(req, &dev_attr_asym_alg);

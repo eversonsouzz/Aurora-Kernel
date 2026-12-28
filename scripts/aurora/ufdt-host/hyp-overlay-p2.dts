@@ -1,5 +1,5 @@
 /*
- * Stand-in for the hypervisor resource manager's overlay(s) that phone 2's ABL (A528BXXS2DWB5)
+ * Stand-in for the hypervisor resource manager's overlay(s) that phone 2's ABL (A736BXXS2DWB5)
  * appends to the dtbo list. Content = what phone 2's live 5.4 tree shows the RM added
  * (testdev-PHONE2/live.dtb: /hypervisor, wdt status, timer always-on). Total size of the
  * real list = 0x4f8 bytes, measured from the ABL crash registers (out buffer 0xa1d86 = rb5 main

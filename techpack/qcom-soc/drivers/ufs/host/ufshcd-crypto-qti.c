@@ -19,7 +19,7 @@
 #include <crypto/skcipher.h>
 
 /*
- * a52 (Galaxy A52s, 2026-11-21): standard (raw) keys in the ICE are only used after a boot-time
+ * a52 (Galaxy A73, 2026-11-21): standard (raw) keys in the ICE are only used after a boot-time
  * known-answer test proved that this TrustZone programs them right: a random AES-256-XTS key with a
  * DUN above 2^32 decrypts 8 KiB of sda (READ ONLY, nothing is written) through the ICE, the kernel's
  * software xts(aes) decrypts the same raw sectors, both must match. Until the test passed every other
@@ -27,17 +27,17 @@
  * blk-crypto-fallback on the CPU, the stock 6.12 behaviour) and keys that already got a native profile
  * fail with -EIO instead of ever writing wrongly encrypted data.
  */
-static int a52_kat_fail;
-module_param(a52_kat_fail, int, 0444);
-MODULE_PARM_DESC(a52_kat_fail, "a52 test only: 1 = corrupt the software reference, 2 = every standard key program fails (a TZ that rejects raw keys)");
-static int a52_kat_state;		/* 0 = not run / running, 1 = pass, -1 = fail */
-module_param(a52_kat_state, int, 0444);
-static DECLARE_COMPLETION(a52_kat_done);
-static struct blk_crypto_key a52_kat_key;
-static struct ufs_hba *a52_kat_hba;
-static struct work_struct a52_kat_wk;
+static int a73_kat_fail;
+module_param(a73_kat_fail, int, 0444);
+MODULE_PARM_DESC(a73_kat_fail, "a73 test only: 1 = corrupt the software reference, 2 = every standard key program fails (a TZ that rejects raw keys)");
+static int a73_kat_state;		/* 0 = not run / running, 1 = pass, -1 = fail */
+module_param(a73_kat_state, int, 0444);
+static DECLARE_COMPLETION(a73_kat_done);
+static struct blk_crypto_key a73_kat_key;
+static struct ufs_hba *a73_kat_hba;
+static struct work_struct a73_kat_wk;
 
-static int a52_kat_read(struct block_device *bdev, sector_t sec, struct page **pg, int n,
+static int a73_kat_read(struct block_device *bdev, sector_t sec, struct page **pg, int n,
 			const struct blk_crypto_key *key, u64 dun)
 {
 	u64 d[BLK_CRYPTO_DUN_ARRAY_SIZE] = { dun };
@@ -56,7 +56,7 @@ static int a52_kat_read(struct block_device *bdev, sector_t sec, struct page **p
 	return ret;
 }
 
-static void a52_kat_fn(struct work_struct *w)
+static void a73_kat_fn(struct work_struct *w)
 {
 	const u64 dun0 = 0x123456789ULL;
 	const sector_t sec = 8192;		/* 4 MiB into sda, read only */
@@ -80,7 +80,7 @@ static void a52_kat_fn(struct work_struct *w)
 		goto out;
 	bdev = file_bdev(f);
 	why = "sda is not on this UFS host";
-	if (bdev_get_queue(bdev)->crypto_profile != &a52_kat_hba->crypto_profile)
+	if (bdev_get_queue(bdev)->crypto_profile != &a73_kat_hba->crypto_profile)
 		goto out;
 	why = "allocation";
 	for (i = 0; i < 2; i++) {
@@ -94,14 +94,14 @@ static void a52_kat_fn(struct work_struct *w)
 		goto out;
 	get_random_bytes(key, sizeof(key));
 	why = "blk_crypto_init_key";
-	ret = blk_crypto_init_key(&a52_kat_key, key, sizeof(key), BLK_CRYPTO_KEY_TYPE_STANDARD,
+	ret = blk_crypto_init_key(&a73_kat_key, key, sizeof(key), BLK_CRYPTO_KEY_TYPE_STANDARD,
 				  BLK_ENCRYPTION_MODE_AES_256_XTS, 8, PAGE_SIZE);
 	if (ret)
 		goto out;
 	why = "standard keys not native on sda";
 	ret = -EOPNOTSUPP;
 	{	/* blk_crypto_config_supported_natively() is not exported: the same test on this host's profile */
-		struct blk_crypto_profile *pr = &a52_kat_hba->crypto_profile;
+		struct blk_crypto_profile *pr = &a73_kat_hba->crypto_profile;
 
 		if (!(pr->key_types_supported & BLK_CRYPTO_KEY_TYPE_STANDARD) ||
 		    !(pr->modes_supported[BLK_ENCRYPTION_MODE_AES_256_XTS] & PAGE_SIZE) ||
@@ -109,12 +109,12 @@ static void a52_kat_fn(struct work_struct *w)
 			goto out;
 	}
 	why = "raw read";
-	ret = a52_kat_read(bdev, sec, raw, 2, NULL, 0);
+	ret = a73_kat_read(bdev, sec, raw, 2, NULL, 0);
 	if (ret)
 		goto out;
 	why = "ICE read";
-	ret = a52_kat_read(bdev, sec, dec, 2, &a52_kat_key, dun0);
-	blk_crypto_evict_key(bdev, &a52_kat_key);
+	ret = a73_kat_read(bdev, sec, dec, 2, &a73_kat_key, dun0);
+	blk_crypto_evict_key(bdev, &a73_kat_key);
 	if (ret)
 		goto out;
 	why = "xts(aes)";
@@ -142,7 +142,7 @@ static void a52_kat_fn(struct work_struct *w)
 		ret = crypto_wait_req(crypto_skcipher_decrypt(req), &wait);
 		if (ret)
 			goto out;
-		if (a52_kat_fail == 1)
+		if (a73_kat_fail == 1)
 			ref[17] ^= 0x5a;
 		why = "ICE output differs from the AES-256-XTS reference";
 		ret = -EBADMSG;
@@ -152,16 +152,16 @@ static void a52_kat_fn(struct work_struct *w)
 	ret = 0;
 out:
 	memzero_explicit(key, sizeof(key));
-	memzero_explicit(&a52_kat_key, sizeof(a52_kat_key));
+	memzero_explicit(&a73_kat_key, sizeof(a73_kat_key));
 	if (ret) {
-		WRITE_ONCE(a52_kat_hba->crypto_profile.key_types_supported, BLK_CRYPTO_KEY_TYPE_HW_WRAPPED);
-		WRITE_ONCE(a52_kat_state, -1);
-		dev_err(a52_kat_hba->dev, "a52: ICE known-answer test FAILED (%s, %d): standard keys stay on the CPU fallback\n", why, ret);
+		WRITE_ONCE(a73_kat_hba->crypto_profile.key_types_supported, BLK_CRYPTO_KEY_TYPE_HW_WRAPPED);
+		WRITE_ONCE(a73_kat_state, -1);
+		dev_err(a73_kat_hba->dev, "a73: ICE known-answer test FAILED (%s, %d): standard keys stay on the CPU fallback\n", why, ret);
 	} else {
-		WRITE_ONCE(a52_kat_state, 1);
-		dev_info(a52_kat_hba->dev, "a52: ICE known-answer test passed (8 KiB, AES-256-XTS, 64-bit DUN): standard keys in the ICE\n");
+		WRITE_ONCE(a73_kat_state, 1);
+		dev_info(a73_kat_hba->dev, "a73: ICE known-answer test passed (8 KiB, AES-256-XTS, 64-bit DUN): standard keys in the ICE\n");
 	}
-	complete_all(&a52_kat_done);
+	complete_all(&a73_kat_done);
 	skcipher_request_free(req);
 	if (tfm)
 		crypto_free_skcipher(tfm);
@@ -205,8 +205,8 @@ static int ufshcd_qti_crypto_keyslot_program(struct blk_crypto_profile *profile,
 	u8 ice_key_size;
 
 	/* a52: standard keys only after the ICE known-answer test passed (the test's own key goes first) */
-	if (key->crypto_cfg.key_type == BLK_CRYPTO_KEY_TYPE_STANDARD && key != &a52_kat_key &&
-	    (!wait_for_completion_timeout(&a52_kat_done, 30 * HZ) || READ_ONCE(a52_kat_state) != 1))
+	if (key->crypto_cfg.key_type == BLK_CRYPTO_KEY_TYPE_STANDARD && key != &a73_kat_key &&
+	    (!wait_for_completion_timeout(&a73_kat_done, 30 * HZ) || READ_ONCE(a73_kat_state) != 1))
 		return -EIO;
 
 	BUILD_BUG_ON(UFS_CRYPTO_KEY_SIZE_INVALID != 0);
@@ -254,7 +254,7 @@ static int ufshcd_qti_crypto_keyslot_program(struct blk_crypto_profile *profile,
 						QCOM_ICE_CRYPTO_ALG_AES_XTS,
 						ice_key_size, key,
 						cfg.data_unit_size, slot);
-	else if (a52_kat_fail == 2)	/* a52 test: a TrustZone that rejects raw keys */
+	else if (a73_kat_fail == 2)	/* a52 test: a TrustZone that rejects raw keys */
 		err = -EINVAL;
 	else	/* a52: raw keys through the SCM ICE call (upstream ufs-qcom path; the hwkm call ignores them) */
 		err = qcom_ice_program_key(host->ice, QCOM_ICE_CRYPTO_ALG_AES_XTS,
@@ -342,10 +342,10 @@ ufshcd_find_blk_crypto_mode(union ufs_crypto_cap_entry cap)
  *
  * Return: 0 if crypto was initialized or is not supported, else a -errno value.
  */
-/* a52 (Galaxy A52s, 2026-11-21): advertise standard keys when ICE is in legacy mode */
-static bool a52_raw_keys;
-module_param(a52_raw_keys, bool, 0444);
-MODULE_PARM_DESC(a52_raw_keys, "a52: native inline crypto for standard (raw) keys when ICE is in legacy mode (default 0)");
+/* a52 (Galaxy A73, 2026-11-21): advertise standard keys when ICE is in legacy mode */
+static bool a73_raw_keys;
+module_param(a73_raw_keys, bool, 0444);
+MODULE_PARM_DESC(a73_raw_keys, "a73: native inline crypto for standard (raw) keys when ICE is in legacy mode (default 0)");
 
 int ufshcd_qti_hba_init_crypto_capabilities(struct ufs_hba *hba)
 {
@@ -390,12 +390,12 @@ int ufshcd_qti_hba_init_crypto_capabilities(struct ufs_hba *hba)
 	hba->crypto_profile.max_dun_bytes_supported = 8;
 	hba->crypto_profile.key_types_supported = BLK_CRYPTO_KEY_TYPE_HW_WRAPPED;
 	/* a52: standard (raw) keys natively when ICE runs in legacy mode, as on 5.4 (else blk-crypto-fallback) */
-	if (a52_raw_keys && host->ice && !qcom_ice_hwkm_supported(host->ice)) {
+	if (a73_raw_keys && host->ice && !qcom_ice_hwkm_supported(host->ice)) {
 		hba->crypto_profile.key_types_supported = BLK_CRYPTO_KEY_TYPE_STANDARD;
-		dev_info(hba->dev, "a52: inline crypto for standard (raw) keys (ICE legacy mode), known-answer test queued\n");
-		a52_kat_hba = hba;
-		INIT_WORK(&a52_kat_wk, a52_kat_fn);
-		queue_work(system_unbound_wq, &a52_kat_wk);
+		dev_info(hba->dev, "a73: inline crypto for standard (raw) keys (ICE legacy mode), known-answer test queued\n");
+		a73_kat_hba = hba;
+		INIT_WORK(&a73_kat_wk, a73_kat_fn);
+		queue_work(system_unbound_wq, &a73_kat_wk);
 	}
 	hba->crypto_profile.dev = hba->dev;
 
