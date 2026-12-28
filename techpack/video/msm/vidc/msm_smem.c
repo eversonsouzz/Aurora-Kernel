@@ -272,13 +272,14 @@ int msm_smem_map_dma_buf(struct msm_vidc_inst *inst, struct msm_smem *smem)
 		goto fail_map_dma_buf;
 	}
 	temp = (u32)iova;
-	if ((dma_addr_t)temp != iova) {
-		s_vpr_e(inst->sid, "iova(%pa) truncated to %#x", &iova, temp);
+	if ((dma_addr_t)temp != iova || smem->offset > U32_MAX - temp) {
+		s_vpr_e(inst->sid, "iova(%pa) + offset(%#x) overflows 32-bit\n",
+			&iova, smem->offset);
 		rc = -EINVAL;
 		goto fail_iova_truncation;
 	}
 
-	smem->device_addr = (u32)iova + smem->offset;
+	smem->device_addr = temp + smem->offset;
 
 	smem->refcount++;
 	return 0;
