@@ -12,11 +12,11 @@
  *                    NOT_CHARGING and the full-capacity logic is skipped. Cleared on cable removal (and in
  *                    slate mode); off at boot.
  *                    It does NOT use Samsung's sb_pass_through.c (sec-direct-charger) mode
- *                    SEC_BAT_CHG_MODE_PASS_THROUGH / PASS_THROUGH_MODE charger writes: the a52sxq DT has no
+ *                    SEC_BAT_CHG_MODE_PASS_THROUGH / PASS_THROUGH_MODE charger writes: the a73xq DT has no
  *                    "pass-through" node and the sm5714 charger has no such mode.
  *
  *  sub_bat_temp_raw  5.4 sec_battery_sysfs.c: the sub-battery thermistor without LR adjustment when its
- *                    source is the ADC, else 0. a52sxq has a single cell and no battery,sub_bat_thermal_source
+ *                    source is the ADC, else 0. a73xq has a single cell and no battery,sub_bat_thermal_source
  *                    (source NONE), so it reads 0, as on 5.4. Read by the Samsung thermal HAL.
  *
  * The state lives here (not in struct sb_full_soc / struct sec_battery_info) so no structure reachable

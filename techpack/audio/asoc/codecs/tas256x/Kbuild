@@ -1,4 +1,4 @@
-# TI TAS256x smart amplifier (Samsung A52s 5.4 techpack/audio/asoc/codecs/tas256x), out-of-tree for 6.12.
+# TI TAS256x smart amplifier (Samsung A73 5.4 techpack/audio/asoc/codecs/tas256x), out-of-tree for 6.12.
 # Module name kept as on 5.4: tas256x_dlkm.ko. Config set = techpack config/lahaina_a52s.conf.
 # AUDIO_ROOT: the 6.12 legacy audio techpack (for <dsp/apr_audio-v2.h>).
 AUDIO_ROOT ?= $(abspath $(src)/../../audio-kernel)

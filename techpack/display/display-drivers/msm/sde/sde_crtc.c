@@ -2025,7 +2025,7 @@ static void _sde_crtc_blend_setup_mixer(struct drm_crtc *crtc,
 				_sde_crtc_setup_dim_layer_cfg(crtc, sde_crtc,
 						mixer, &cstate->dim_layer[i]);
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-			/* a52sxq: LineageOS 5.4 FOD dim layer (5.4 sde_crtc.c:1567) */
+			/* a73xq: LineageOS 5.4 FOD dim layer (5.4 sde_crtc.c:1567) */
 			if (cstate->fod_dim_layer)
 				_sde_crtc_setup_dim_layer_cfg(crtc, sde_crtc,
 						mixer, cstate->fod_dim_layer);
@@ -5188,7 +5188,7 @@ static struct drm_crtc_state *sde_crtc_duplicate_state(struct drm_crtc *crtc)
 	sde_cp_duplicate_state_info(&old_cstate->base, &cstate->base);
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
-	/* a52sxq FOD: recomputed by atomic_check; never point into old_cstate */
+	/* a73xq FOD: recomputed by atomic_check; never point into old_cstate */
 	cstate->fod_dim_layer = NULL;
 #endif
 
@@ -6213,7 +6213,7 @@ static int _sde_crtc_check_zpos(struct drm_crtc_state *state,
 
 #if IS_ENABLED(CONFIG_DISPLAY_SAMSUNG)
 /*
- * a52sxq: LineageOS 5.4 FOD (fingerprint-on-display), 5.4 sde_crtc.c:4961-5058
+ * a73xq: LineageOS 5.4 FOD (fingerprint-on-display), 5.4 sde_crtc.c:4961-5058
  * (kernel/samsung/sm7325 58af9aab0070^). LineageOS's SurfaceFlinger marks the
  * UDFPS layer by FOD_PRESSED_LAYER_ZORDER in its z-order; sde_plane turns that
  * into the "fod" plane property. While such a plane is staged, a full-screen

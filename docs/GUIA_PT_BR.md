@@ -33,7 +33,7 @@ Se você quiser aprender a **trazer o Linux 6.12 para um aparelho Qualcomm/Samsu
 
 ### Fase 2 — Patches mínimos no núcleo ACK (mantenha o GKI limpo!)
 No Aurora Kernel, quase todo o núcleo ACK fica **intocado** para preservar a compatibilidade estrita com o GKI `android16-6.12` (é por isso que **KernelSU LKM** e imagens GKI `AnyKernel3` de terceiros funcionam nativamente sem patch in-tree!). Apenas 2 ajustes entram no `Image` próprio do Aurora:
-1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h): mudar `COMMAND_LINE_SIZE` para **`4096`** — o bootloader Samsung (ABL) anexa ~3,2 KiB de parâmetros de boot; com o padrão `2048`, a cmdline é cortada. *(Para imagens GKI de terceiros com 2048 bytes, o `a52sxq_dsp_boot.ko` também espelha `/chosen/bootargs` intacto para `/firmware/android` — veja a Seção 13.)*
+1. [`arch/arm64/include/uapi/asm/setup.h`](../arch/arm64/include/uapi/asm/setup.h): mudar `COMMAND_LINE_SIZE` para **`4096`** — o bootloader Samsung (ABL) anexa ~3,2 KiB de parâmetros de boot; com o padrão `2048`, a cmdline é cortada. *(Para imagens GKI de terceiros com 2048 bytes, o `a73xq_dsp_boot.ko` também espelha `/chosen/bootargs` intacto para `/firmware/android` — veja a Seção 13.)*
 2. [`fs/exfat/dir.c`](../fs/exfat/dir.c): otimização de readahead de diretórios + `blk_start_plug` no exFAT para listagem rápida de pastas no cartão SD em armazenamento Android/Samsung. *(Para imagens GKI de terceiros sem esse patch, o Aurora também embarca o módulo out-of-tree limpo na KMI **`exfat_aurora.ko`** — veja a Seção 13.)*
 
 ### Fase 3 — Compilar o GKI (`out/gki`) + Staging do `qcom-soc` (`out/lahaina`)
@@ -58,7 +58,7 @@ No Aurora Kernel, quase todo o núcleo ACK fica **intocado** para preservar a co
 ### Fase 6 — Portar Drivers da Placa (`techpack/`) Um Subsistema por Vez
 Assim que o celular bootar e você tiver `dmesg` + `logcat`, traga os subsistemas nesta ordem:
 1. **Display + Touch** (vídeo na tela + interação + rejeição de ruído de carregador via VBUS).
-2. **Energia / Bateria / USB** (S2MU106 + SM5451 + `sec-battery` + `a52sxq_usb_glue` extcon → `dwc3-msm`).
+2. **Energia / Bateria / USB** (S2MU106 + SM5451 + `sec-battery` + `a73xq_usb_glue` extcon → `dwc3-msm`).
 3. **GPU (`msm_kgsl`) + Vídeo (`msm-vidc` com `.mdt`) + Áudio (Bolero + Cirrus CS35L41)**.
 4. **Wi-Fi / BT (`qcacld-3.0`, `icnss2`) + Modem (`dataipa`, `datarmnet`, `dev_ril_bridge`, ioctl QRTR SSR)**.
 5. **Câmera (Spectra 6.12) + Digital Óptica (Goodix GW9558X) + NFC (PN547) + Sensores (ADSP)**.
@@ -105,15 +105,15 @@ flowchart TD
 4. **`dtbs`** — Compila o `yupik.dtb` base (`DTC_FLAGS=-@`).
 5. **`collect`** *(e `hydrate` para CI com cache)* — Coleta `Image`, `yupik.dtb`, módulos stripados e `out/sdk`.
 6. **`secure`** — `ioncompat` + `securemsm`.
-7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm` (4 painéis AMOLED do A73, exporta `ss_a52_drb_set_registrar()`) + `qfprom-sys` + `msm_kgsl` (Adreno 642L, acesso devfreq limpo na KMI via `kernfs_find_and_get`).
+7. **`display`** — `mm-drivers` + `lcd` + `sec_panel_notifier_v2` + `msm_drm` (4 painéis AMOLED do A73, exporta `ss_a73_drb_set_registrar()`) + `qfprom-sys` + `msm_kgsl` (Adreno 642L, acesso devfreq limpo na KMI via `kernfs_find_and_get`).
 8. **`touch`** — `sec_core` (com `SEC_INPUT_VBUS=1` e `sec_input_vbus_bind_ops()`) + Synaptics S3908 (modo de rejeição de ruído de carregador) + `sec_vibrator` + `dc_vibrator`.
 9. **`wifibt`** — `subsys_compat` + `btpower` + `bt_fm_slim` + `wlan-platform` WCN6750 + `wlan.ko` (com fallback regulatório de 5 GHz para códigos de país sem suporte, ex.: `SY` → `AE`, e concorrência desbloqueada de Wi-Fi 5 GHz + Hotspot Móvel).
-10. **`compat`** — `frpc-adsprpc` + `a52sxq_bwcompat` + `a52sxq_dsp_boot` (aplica [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) e [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf) nativamente no kernel sem negações SELinux, e espelha `/chosen/bootargs` `androidboot.*` em `/firmware/android` no `first_stage_init`).
-11. **`power`** — Pilha de energia completa do A73 (`A73=1`): `sb-core`, `sec-battery`, `sec-direct-charger`, `s2mu106` (MFD, carregador, pmeter, fuelgauge, MUIC, USB-PD, LEDs), `sm5451-charger`, `a52sxq_usb_glue` (ponte extcon para `dwc3-msm`), `usb_notify_layer` (registra ops do notificador VBUS em `sec_common_fn`), `sec_thermistor` (sysfs Samsung + zonas térmicas `ap-therm`/`pa-therm`/`wf-therm`), `s2mpb03`.
+10. **`compat`** — `frpc-adsprpc` + `a73xq_bwcompat` + `a73xq_dsp_boot` (aplica [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) e [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf) nativamente no kernel sem negações SELinux, e espelha `/chosen/bootargs` `androidboot.*` em `/firmware/android` no `first_stage_init`).
+11. **`power`** — Pilha de energia completa do A73 (`A73=1`): `sb-core`, `sec-battery`, `sec-direct-charger`, `s2mu106` (MFD, carregador, pmeter, fuelgauge, MUIC, USB-PD, LEDs), `sm5451-charger`, `a73xq_usb_glue` (ponte extcon para `dwc3-msm`), `usb_notify_layer` (registra ops do notificador VBUS em `sec_common_fn`), `sec_thermistor` (sysfs Samsung + zonas térmicas `ap-therm`/`pa-therm`/`wf-therm`), `s2mpb03`.
 12. **`audio`** — Bolero + Q6/ADSP + Cirrus Logic CS35L41 (`snd-soc-wm-adsp`, `snd-soc-cirrus-amp`, `snd-soc-cs35l41-i2c`) + `sec_audio_sysfs`.
 13. **`video`** — Venus/iris2 `msm-vidc.ko` (carregador de firmware dividido `.mdt`).
 14. **`fingerprint`** — Sensor óptico sob a tela Goodix GW9558X.
-15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a52_modem_guard` + `dev_ril_bridge` (envia notificador DRB para `msm_drm`).
+15. **`modem`** — `dataipa` + `datarmnet` + `datarmnet-ext` + `a73_modem_guard` + `dev_ril_bridge` (envia notificador DRB para `msm_drm`).
 16. **`nfc`** — NXP PN547 `nfc_sec.ko`.
 17. **`sensors`** — `adsp_factory_dlkm.ko` (wrapper VFS limpo na KMI + vínculo direto com `sec_vibrator`).
 18. **`oneui`** — Módulos de compatibilidade One UI + **`exfat_aurora.ko`** (driver exFAT out-of-tree limpo na KMI com readahead de diretórios + `blk_start_plug`) + `ntfs3.ko` nativo do Linux 6.12.
@@ -134,7 +134,7 @@ flowchart TD
 | `a73xq-audio.dtsi` | Amplificadores estéreo Cirrus Logic CS35L41 (`18-0040`, `18-0041`) + roteamento Bolero/WCD938x. |
 | `a73xq-camera.dtsi` | Todos os 6 sensores de câmera (108MP + OIS + PMIC S2MPB03). |
 | `a73xq-fingerprint.dtsi` | Sensor óptico sob a tela Goodix GW9558X. |
-| `a73xq-wifibt.dtsi` / `a52sxq-conn-wifibt.dtsi` | WCN6750 (`icnss2`) e Bluetooth (`bt/bt-node.dtsi`). |
+| `a73xq-wifibt.dtsi` / `a73xq-conn-wifibt.dtsi` | WCN6750 (`icnss2`) e Bluetooth (`bt/bt-node.dtsi`). |
 | `a73xq-video.dtsi` / `gpu.dtsi` / `ipa.dtsi` / `fastrpc.dtsi` | Venus V4L2, Adreno 642L, DataIPA e FastRPC/ADSP. |
 | `a73xq-nfc.dtsi` / `vibrator.dtsi` / `argos.dtsi` | NFC NXP PN547, motor háptico DC e ajustes de rede Argos. |
 
@@ -153,14 +153,14 @@ flowchart TD
    - Aplica padding no DTBO e executa o mesmo verificador `libufdt` usado pelo ABL da Samsung/Qualcomm para detectar overlays quebrados antes do flash.
 4. **Cmdline vendor (`vendor-cmdline.txt`) e Ramdisk Base Limpo:**
    - O `vendor_boot-base.img` teve **94 módulos mortos legados do 5.4.302 removidos** (reduzindo de 8,00 MB para 1004 KB enquanto preserva `header_version=3`, `first_stage_ramdisk/fstab.qcom` e todos os 4 firmwares do touch Synaptics S3908).
-   - Define `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a52sxq.k612vb=1` (exigido pelo `netbpfload.rc` da One UI para usar o `netbpfload` do Tethering APEX em vez do `netbpfload_a52b` do 5.4, evitando `netd1shot-fail`), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`.
+   - Define `androidboot.usbcontroller=a600000.dwc3`, `firmware_class.path=/vendor/firmware_mnt/image,/vendor/firmware,/vendor/firmware/cirrus,/vendor/firmware-modem/image`, `androidboot.aurora.flavor=oneui|aosp`, `androidboot.a73xq.k612vb=1` (exigido pelo `netbpfload.rc` da One UI para usar o `netbpfload` do Tethering APEX em vez do `netbpfload_a52b` do 5.4, evitando `netd1shot-fail`), `clk_ignore_unused pd_ignore_unused regulator_ignore_unused`.
    - Na branch **`aosp`**, também passa **`androidboot.verifiedbootstate=orange`** para o `init` reconhecer o aparelho desbloqueado (sobrescrevendo o `androidboot.verifiedbootstate=` vazio do ABL da Samsung) e carregar `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.97`), corrigindo `netd1shot-fail` no LineageOS 24 / Android 17.
-5. **Ramdisk de módulos de 1º estágio (`first-stage.py` + `a52boot`) + Auditoria KMI Estrita (`check-kmi-modules.py`):**
+5. **Ramdisk de módulos de 1º estágio (`first-stage.py` + `a73boot`) + Auditoria KMI Estrita (`check-kmi-modules.py`):**
    - Resolve a ordem exata de `depmod`/`modules.load` para 1º e 2º estágios (carregando `exfat_aurora.ko` antes de `sdfat.ko`, e `sec_vibrator.ko` + `dc_vibrator.ko` antes de `adsp_factory_dlkm.ko`).
    - Executa [`scripts/aurora/check-kmi-modules.py`](../scripts/aurora/check-kmi-modules.py) em **cada `.ko` empacotado** contra [`gki/aarch64/abi.stg`](../gki/aarch64/abi.stg) (símbolos + CRCs na ordem exata de `modules.load`) — falhando o build na hora se qualquer símbolo fora da KMI entrar.
    - Na branch **`aosp`**, empacota [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) dentro do ramdisk de `vendor_boot` (`ext4`/`f2fs`/`erofs`, sem AVB).
 6. **ZIP TWRP Direto (`boot.img` + `vendor_boot.img` + `dtbo.img`):**
-   - Usa a ferramenta Rust `a52boot` + `detzip.py` para gerar um ZIP TWRP determinístico e flasheável em `out-aurora/` + `SHA256SUMS`.
+   - Usa a ferramenta Rust `a73boot` + `detzip.py` para gerar um ZIP TWRP determinístico e flasheável em `out-aurora/` + `SHA256SUMS`.
 
 ---
 
@@ -173,13 +173,13 @@ flowchart TD
 | [`sec_common_fn.c`](../techpack/samsung/touch/src/sec_common_fn.c) | Emite `KEY_BLACK_UI_GESTURE` (`0x1c7`) **apenas** para `SPONGE_EVENT_TYPE_SINGLE_TAP`, eliminando vibrações hápticas indesejadas ao tocar na área da digital com o aparelho desbloqueado no AOSP/Axion. |
 | [`ss_dsi_panel_common.c`](../techpack/display/display-drivers/msm/samsung/ss_dsi_panel_common.c) | Zera `vdd->finger_mask` e `finger_mask_bl_level` em `ss_panel_off_post()` para o HBM nunca travar ao desligar a tela. |
 | [`a73xq-touch.dtsi`](../arch/arm64/boot/dts/samsung/a73xq/a73xq-touch.dtsi) | Remove `support_dex_mode;` para não registrar `sec_touchpad` (`INPUT_PROP_POINTER`) no AOSP, eliminando o ponteiro de mouse na tela de bloqueio (mantido na `oneui` para o DeX). |
-| [`a52sxq-walt.conf`](../techpack/samsung/compat/configs/a52sxq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Habilita `input_boost` WALT de 80 ms (`1152000` silver / `1228800` gold) e `walt/boost = 0` neutro em `policy4`/`policy7` no AOSP (a One UI usa o Touch Booster da Samsung). |
+| [`a73xq-walt.conf`](../techpack/samsung/compat/configs/a73xq-walt.conf), [`aurora-tune.conf`](../techpack/samsung/compat/configs/aurora-tune.conf) | Habilita `input_boost` WALT de 80 ms (`1152000` silver / `1228800` gold) e `walt/boost = 0` neutro em `policy4`/`policy7` no AOSP (a One UI usa o Touch Booster da Samsung). |
 | [`package-zip.sh`](../scripts/aurora/package-zip.sh), `vendor_boot-base.img` | Empacota [`aosp-fstab.qcom`](../scripts/aurora/aosp-fstab.qcom) e passa `androidboot.verifiedbootstate=orange` para carregar `/debug_ramdisk/adb_debug.prop` (`ro.bpf.kver_override=6.12.97`), corrigindo `netd1shot-fail` no LineageOS 24. |
 
 ### Melhorias compartilhadas em ambas as branches (`oneui` e `aosp`)
 - **KMI GKI `android16-6.12` estrita unificada:** todos os módulos vendor passam no `check-kmi-modules.py` contra `gki/aarch64/abi.stg`, permitindo usar imagens GKI `AnyKernel3` de terceiros (Google GKI, WildKernels, KernelSU-Next, SUSFS) diretamente — veja a Seção 13 para todos os detalhes.
 - **`exfat_aurora.ko`:** driver exFAT out-of-tree limpo na KMI com readahead de diretórios + `blk_start_plug`, substituindo o `exfat` embutido sem patch do GKI no `first_stage_init` para manter a navegação em cartões SD rápida na One UI e no AOSP mesmo com imagens GKI de terceiros.
-- **Espelhamento `/chosen/bootargs` → `/firmware/android` (`a52sxq_dsp_boot.ko`):** recupera `ro.boot.em.model`, `ro.boot.rp`, `ro.boot.bootloader` e a seleção de firmware Wi-Fi WPSS quando imagens GKI de terceiros cortam `/proc/cmdline` em `COMMAND_LINE_SIZE=2048`.
+- **Espelhamento `/chosen/bootargs` → `/firmware/android` (`a73xq_dsp_boot.ko`):** recupera `ro.boot.em.model`, `ro.boot.rp`, `ro.boot.bootloader` e a seleção de firmware Wi-Fi WPSS quando imagens GKI de terceiros cortam `/proc/cmdline` em `COMMAND_LINE_SIZE=2048`.
 - **Ioctl QRTR de SSR do modem ([`af_qrtr.c`](../techpack/qcom-soc/net/qrtr/af_qrtr.c)):** implementa o `IPC_SUB_IOCTL_SUBSYS_GET_RESTART` (`0x8024c800`) da Samsung usando `rproc_report_crash(rproc, RPROC_FATAL_ERROR)` exportado na KMI sobre `qcom,yupik-modem-pas`, corrigindo `RADIO_UNAVAILABLE` (sem IMEI/baseband) no primeiro boot da One UI após Format Data / pré-configuração de CSC.
 - **Fallback de código de país para Wi-Fi 5 GHz (`qcacld-3.0`):** [`reg_utils.c`](../techpack/wlan/qca-wifi-host-cmn/umac/regulatory/core/src/reg_utils.c) e [`wlan_hdd_regulatory.c`](../techpack/wlan/qcacld-3.0/core/hdd/src/wlan_hdd_regulatory.c) redirecionam códigos de país não suportados (como `SY`) para `AE`, mantendo o Wi-Fi de 5 GHz ativo.
 - **Concorrência Wi-Fi 5 GHz + Hotspot Móvel (`qcacld-3.0`):** [`wlan_scan_ucfg_api.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/dispatcher/src/wlan_scan_ucfg_api.c) ignora o `skip_6g_and_indoor_freq_scan=1` do `WCNSS_qcom_cfg.ini` de fábrica (`skip_6g_and_indoor_freq = false`) e [`wlan_scan_manager.c`](../techpack/wlan/qca-wifi-host-cmn/umac/scan/core/src/wlan_scan_manager.c) preserva o `dwell_time_passive` concorrente (110 ms) no WCN6750 não-DBS, mantendo redes Wi-Fi 5 GHz indoor/DFS visíveis, conectáveis e utilizáveis em velocidade máxima com o Hotspot (SoftAP) ligado.
@@ -187,7 +187,7 @@ flowchart TD
 - **`CONFIG_THERMAL_STATISTICS=y`** em `vendor/a73xq_gki.fragment` (estatísticas para Thermal HAL / `dumpsys thermalservice`).
 - **Zonas térmicas padrão (`ap-therm`, `pa-therm`, `wf-therm`)** registradas direto no [`sec_thermistor.c`](../techpack/samsung/power/src/sec_thermistor/sec_thermistor.c) (zero conflito de pinctrl no DTS, sysfs da One UI intacto).
 - **VoIP `VOIP_MAX_Q_LEN`** em [`msm-pcm-voip-v2.c`](../techpack/audio/asoc/msm-pcm-voip-v2.c) (`.buffer_bytes_max = sizeof(struct voip_buf_node) * VOIP_MAX_Q_LEN`, `.periods_min = 2`, alocação dinâmica por chamada).
-- **USB/MTP/ADB (`a52sxq_usb_glue`):** o `dwc3-msm` cria `/sys/class/udc/a600000.dwc3` dinamicamente ao conectar o cabo (`EXTCON_USB=true`); `/sys/class/udc` vazio fora do cabo é comportamento esperado.
+- **USB/MTP/ADB (`a73xq_usb_glue`):** o `dwc3-msm` cria `/sys/class/udc/a600000.dwc3` dinamicamente ao conectar o cabo (`EXTCON_USB=true`); `/sys/class/udc` vazio fora do cabo é comportamento esperado.
 - **KernelSU (LKM):** funciona de fábrica porque o `Image` é GKI 6.12.97 limpo.
 
 ---
@@ -257,7 +257,7 @@ flowchart TD
     D --> E
     E --> F["3. Salta para o Image Linux 6.12 (GKI limpo ou AnyKernel3 de terceiros)"]
     F --> G["4. First-Stage Init (carrega módulos do ramdisk, exfat_aurora.ko, fstab.qcom)"]
-    G --> H["5. a52sxq_dsp_boot espelha /chosen/bootargs -> /firmware/android; monta /data (chaves ICE raw)"]
+    G --> H["5. a73xq_dsp_boot espelha /chosen/bootargs -> /firmware/android; monta /data (chaves ICE raw)"]
     H --> I["6. Second-Stage Init (carrega techpack/*.ko + lê ro.boot.* do DT)"]
     I --> J["7. HALs do Android, SurfaceFlinger, Zygote -> Tela Inicial"]
 ```
@@ -268,10 +268,10 @@ Configurados em [`scripts/aurora/package-zip.sh`](../scripts/aurora/package-zip.
 | Configuração | Onde fica | Por que é obrigatória |
 | --- | --- | --- |
 | **PROCA Magic (`0xecefecef` no offset `0x28`)** | Cabeçalho do `Image` cru (`PROCA_MAGIC=1`) | O ABL da Samsung verifica esses 4 bytes no cabeçalho ARM64 do kernel; sem eles pode rejeitar ou travar o boot. |
-| **`options qcom_scm a52_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | O firmware TrustZone (TZ) da era 5.4 não implementa o SHM Bridge do 6.12; deixar ativo causa falhas SCM e panics no TZ. |
-| **`options qcom_ice a52_no_hwkm=1` + `options ufshcd_crypto_qti a52_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **Crítico para `/data`!** O firmware 5.4 espera chaves ICE (Inline Crypto Engine) brutas em vez do HWKM do 6.12. Sem isso, `/data` não descriptografa/monta. |
-| **`options a52sxq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | Segura o probe dos drivers de áudio/ADSP (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) até o ADSP terminar de subir, evitando condições de corrida no boot. |
-| **`options governor_msm_adreno_tz a52_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | Ajusta o limiar de subida de frequência da GPU Adreno 642L. |
+| **`options qcom_scm a73_no_shm_bridge=1`** | `modules.options` (`SHM_BRIDGE_OFF=1`) | O firmware TrustZone (TZ) da era 5.4 não implementa o SHM Bridge do 6.12; deixar ativo causa falhas SCM e panics no TZ. |
+| **`options qcom_ice a73_no_hwkm=1` + `options ufshcd_crypto_qti a73_raw_keys=1`** | `modules.options` (`ICE_RAW=1`) | **Crítico para `/data`!** O firmware 5.4 espera chaves ICE (Inline Crypto Engine) brutas em vez do HWKM do 6.12. Sem isso, `/data` não descriptografa/monta. |
+| **`options a73xq_dsp_boot rescan_after_adsp=1 hold_until_adsp=...`** | `modules.options` | Segura o probe dos drivers de áudio/ADSP (`qcom,msm-audio-apr`, `q6core-audio`, `adsp-loader`) até o ADSP terminar de subir, evitando condições de corrida no boot. |
+| **`options governor_msm_adreno_tz a73_busy_up_pct=75`** | `modules.options` (`GPU_BUSY_UP=75`) | Ajusta o limiar de subida de frequência da GPU Adreno 642L. |
 
 ### Como o `first-stage.py` monta a ordem dos módulos do ramdisk
 O [`scripts/aurora/first-stage.py`](../scripts/aurora/first-stage.py) resolve automaticamente quais `.ko` entram no ramdisk de `vendor_boot`:
@@ -415,21 +415,21 @@ A partir do **Aurora Kernel v1.9**, tanto a branch **`oneui`** quanto a **`aosp`
 
 2. **Eliminação de todas as chamadas `__symbol_get()` / `__symbol_put()` em `techpack/`:**
    - `__symbol_get` / `__symbol_put` são removidos em kernels GKI estritos. O Aurora substituiu cada gancho entre módulos por registro direto (push) ou ponteiros fracos em inicializador de dados seguros para arm64 (`R_AARCH64_ABS64`):
-     - `msm_drm` ↔ `dev_ril_bridge`: `msm_drm` exporta `ss_a52_drb_set_registrar()`, e `dev_ril_bridge_init()` envia `register_dev_ril_bridge_event_notifier`.
+     - `msm_drm` ↔ `dev_ril_bridge`: `msm_drm` exporta `ss_a73_drb_set_registrar()`, e `dev_ril_bridge_init()` envia `register_dev_ril_bridge_event_notifier`.
      - `sec_common_fn` ↔ `vbus_notifier`: `sec_common_fn` exporta `sec_input_vbus_bind_ops()`, e `vbus_notifier_init()` envia as operações do notificador VBUS (mantendo o modo de rejeição de ruído do carregador).
      - `adsp_factory_dlkm` ↔ `sec_vibrator`: carrega `sec_vibrator.ko` + `dc_vibrator.ko` logo antes de `adsp_factory_dlkm.ko` para vínculo direto.
-     - `a52sxq_bwcompat` / `a52sxq_dsp_boot` / `input_booster` → `sched-walt`: vincula `sched_set_boost()` via ponteiro fraco `R_AARCH64_ABS64` (`sched-walt.ko` sobe antes nos seeds de 1º estágio).
+     - `a73xq_bwcompat` / `a73xq_dsp_boot` / `input_booster` → `sched-walt`: vincula `sched_set_boost()` via ponteiro fraco `R_AARCH64_ABS64` (`sched-walt.ko` sobe antes nos seeds de 1º estágio).
 
 3. **Substituição dos últimos 15 símbolos fora da KMI em 7 módulos:**
    - `msm_kgsl.ko`: acessa `governor`/`available_governors` do devfreq via `kernfs_find_and_get()` + `sysfs_ops` exportados na KMI em vez de `filp_open`/`kernel_read`/`kernel_write`.
    - `adsp_factory_dlkm.ko`: implementa `filp_open`/`vfs_read`/`vfs_write` em `compat612.h` usando `kern_path`/`kern_path_create`/`vfs_create`/`vfs_truncate`/`dentry_open`/`vfs_iter_read`/`vfs_iter_write`/`iov_iter_kvec` exportados na KMI (com `MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver)`).
-   - `a52sxq_bwcompat.ko`, `a52sxq_dsp_boot.ko`, `a52sxq_vrr_state.ko`: faz inline de `kernfs_get()` e `kobject_get_unless_zero()`; troca `device_reprobe()` por `device_release_driver()` + `device_attach()` exportados na KMI.
+   - `a73xq_bwcompat.ko`, `a73xq_dsp_boot.ko`, `a73xq_vrr_state.ko`: faz inline de `kernfs_get()` e `kobject_get_unless_zero()`; troca `device_reprobe()` por `device_release_driver()` + `device_attach()` exportados na KMI.
    - `sdfat.ko`: faz inline de `vfs_parse_fs_param_source()` e monta o `fs_context` de destino usando `put_fs_context()` / `module_put()` + `init_fs_context`.
    - `platform_dlkm.ko`: faz inline de `snd_power_wait()` usando `snd_power_ref`/`unref`/`get_state`.
 
-4. **Espelhamento de Bootargs para Imagens GKI de Terceiros com 2048 bytes ([`a52sxq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a52sxq_dsp_boot.c)):**
-   - O ABL da Samsung anexa ~2,6 KiB de parâmetros `androidboot.*` após a cmdline do DTB e do `vendor_boot` (~3,6 KiB ao todo). Imagens GKI padrão de terceiros usam `COMMAND_LINE_SIZE=2048` e cortam `/proc/cmdline`, perdendo `ro.boot.em.model`, `ro.boot.rp` (necessário para `wifi_firmware.rc` montar o firmware WPSS do Wi-Fi) e `ro.boot.bootloader` (fazendo o `libinit` do `sm7325-common` cair para A52s).
-   - O `a52sxq_dsp_boot.ko` lê o `/chosen/bootargs` intacto direto da Device Tree viva durante o `first_stage_init` e espelha cada `androidboot.<chave>=<valor>` em `/firmware/android/<chave>` usando APIs OF exportadas na KMI (`of_chosen`, `of_find_node_opts_by_path`, `of_get_property`, `of_get_child_by_name`, `of_add_property`), garantindo que o `init` de segundo estágio popule todas as propriedades `ro.boot.*` corretamente.
+4. **Espelhamento de Bootargs para Imagens GKI de Terceiros com 2048 bytes ([`a73xq_dsp_boot.c`](../techpack/samsung/compat/dspboot/a73xq_dsp_boot.c)):**
+   - O ABL da Samsung anexa ~2,6 KiB de parâmetros `androidboot.*` após a cmdline do DTB e do `vendor_boot` (~3,6 KiB ao todo). Imagens GKI padrão de terceiros usam `COMMAND_LINE_SIZE=2048` e cortam `/proc/cmdline`, perdendo `ro.boot.em.model`, `ro.boot.rp` (necessário para `wifi_firmware.rc` montar o firmware WPSS do Wi-Fi) e `ro.boot.bootloader` (fazendo o `libinit` do `sm7325-common` cair para A73).
+   - O `a73xq_dsp_boot.ko` lê o `/chosen/bootargs` intacto direto da Device Tree viva durante o `first_stage_init` e espelha cada `androidboot.<chave>=<valor>` em `/firmware/android/<chave>` usando APIs OF exportadas na KMI (`of_chosen`, `of_find_node_opts_by_path`, `of_get_property`, `of_get_child_by_name`, `of_add_property`), garantindo que o `init` de segundo estágio popule todas as propriedades `ro.boot.*` corretamente.
 
 5. **Driver exFAT Out-of-Tree Limpo na KMI (`exfat_aurora.ko` — [`mk-exfat-aurora.py`](../techpack/samsung/oneui/exfat/mk-exfat-aurora.py)):**
    - Empacota o `fs/exfat` corrigido do Aurora (`exfat_dir_readahead` + `blk_start_plug`) como módulo vendor limpo na KMI carregado antes do `sdfat.ko` no `first_stage_init`.
@@ -463,26 +463,26 @@ O `system_server`, o `vold` e o SSRM/HyPer da One UI exigem interfaces específi
 - **`freecess.ko`** — congelador de processos usado pelo gerenciamento de segundo plano da One UI.
 - **`sdp_dek.ko`** — interface Knox Sensitive Data Protection (SDP) esperada pelo `vold` / armazenamento.
 - **`sec_argos.ko`, `input_booster.ko`, `cpufreq_limit.ko`** — afinidade de IRQ/rede, boost de toque e limites térmicos/DVFS (combinados com correspondência da frequência mais próxima em `gpu_max_clock` para que escritas legadas do SSRM/HyPer nunca falhem com `-ERANGE`).
-- **`a52sxq_vrr_state.ko`, `sec-battery.ko` (`s2mu106` + `sm5451`), `ufs_sec_sysfs.ko`, `blk_sec_stats.ko`, `exfat_aurora.ko` / `sdfat.ko`, `hid-samsung.ko`** — estado de 120 Hz VRR, telemetria completa de bateria/carga rápida, saúde do UFS e exFAT rápido.
+- **`a73xq_vrr_state.ko`, `sec-battery.ko` (`s2mu106` + `sm5451`), `ufs_sec_sysfs.ko`, `blk_sec_stats.ko`, `exfat_aurora.ko` / `sdfat.ko`, `hid-samsung.ko`** — estado de 120 Hz VRR, telemetria completa de bateria/carga rápida, saúde do UFS e exFAT rápido.
 
 ### 3. Biometria Óptica sob a Tela e Ponte com a TrustZone 5.4
 A biometria quase nunca falha só pelo driver do sensor — 4 camadas precisam alinhar juntas:
-1. **Ponte com a TrustZone / TEE antiga (`techpack/secure/`):** o firmware original da TZ não é modificado; o Aurora conecta o Linux 6.12 à ABI 5.4 da TZ via **`qseecom_dlkm.ko`**, **`smcinvoke_dlkm.ko`**, **`ioncompat.ko`** (traduzindo alocações ION antigas esperadas pelos TAs/HALs 5.4 para os heaps DMA-BUF do 6.12) e **`qcom_scm a52_no_shm_bridge=1`** (desativando SHM Bridge não suportado pela TZ 5.4), além de bloquear módulos incompatíveis (`tz_log_dlkm`, `smmu_proxy_dlkm`).
+1. **Ponte com a TrustZone / TEE antiga (`techpack/secure/`):** o firmware original da TZ não é modificado; o Aurora conecta o Linux 6.12 à ABI 5.4 da TZ via **`qseecom_dlkm.ko`**, **`smcinvoke_dlkm.ko`**, **`ioncompat.ko`** (traduzindo alocações ION antigas esperadas pelos TAs/HALs 5.4 para os heaps DMA-BUF do 6.12) e **`qcom_scm a73_no_shm_bridge=1`** (desativando SHM Bridge não suportado pela TZ 5.4), além de bloquear módulos incompatíveis (`tz_log_dlkm`, `smmu_proxy_dlkm`).
 2. **Sensor + Sysfs Samsung (`techpack/samsung/fingerprint/`):** **`fingerprint.ko`** (Goodix GW9558X SPI/GPIO/reguladores) + **`fingerprint_sysfs.ko`** expondo `/sys/class/fingerprint/*` para o HAL de biometria.
 3. **Display HBM & Máscara Óptica (`techpack/display/`):** `msm_drm.ko` + `lcd.ko` + `sec_panel_notifier_v2.ko` sincronizam o modo de alto brilho (HBM) do leitor óptico nos 4 painéis AMOLED do A73.
-4. **Criptografia Inline do UFS (`ICE_RAW=1`):** `qcom_ice a52_no_hwkm=1` e `ufshcd_crypto_qti a52_raw_keys=1` mantêm a criptografia FBE do `/data` funcionando com a TZ 5.4 sem exigir HWKM.
+4. **Criptografia Inline do UFS (`ICE_RAW=1`):** `qcom_ice a73_no_hwkm=1` e `ufshcd_crypto_qti a73_raw_keys=1` mantêm a criptografia FBE do `/data` funcionando com a TZ 5.4 sem exigir HWKM.
 
 ### 4. Quirks de Bootloader Samsung, RIL e Memória
-- **`COMMAND_LINE_SIZE=4096` + espelhamento de `/chosen/bootargs`:** evita o corte dos ~3,2 KiB de cmdline do ABL da Samsung (e o `a52sxq_dsp_boot.ko` espelha `androidboot.*` em `/firmware/android` até em imagens GKI de terceiros com limite de 2048 bytes).
+- **`COMMAND_LINE_SIZE=4096` + espelhamento de `/chosen/bootargs`:** evita o corte dos ~3,2 KiB de cmdline do ABL da Samsung (e o `a73xq_dsp_boot.ko` espelha `androidboot.*` em `/firmware/android` até em imagens GKI de terceiros com limite de 2048 bytes).
 - **Magic do PROCA (`0xecefecef` em `Image+0x28`):** compatibilidade com a checagem de cabeçalho do boot Samsung.
 - **Correção de IMEI no 1º boot da One UI:** ioctl `IPC_SUB_IOCTL_SUBSYS_GET_RESTART` portado no `af_qrtr.c` para handshake completo do modem.
 - **Multi-zRAM + Writeback do Linux 6.12:** empacota o par nativo GKI 6.12 `zsmalloc.ko` + `zram.ko` (`CONFIG_ZRAM_MULTI_COMP=y`, `CONFIG_ZRAM_WRITEBACK=y`, `CONFIG_ZRAM_ANDROID_IOCTL=y`) no lugar da cópia legada do `qcom-soc`.
 
 ---
 
-## 15. Créditos e Reconhecimentos (Base `a52s` / `a52sxq` e SM7325)
+## 15. Créditos e Reconhecimentos (Base `a73` / `a73xq` e SM7325)
 
-- [**@kusti420**](https://github.com/kusti420) — Fundação do bring-up Linux 6.12 no SM7325 / Galaxy A52s 5G (`a52sxq`) e todos os componentes `a52*` / `a52sxq*`.
+- [**@kusti420**](https://github.com/kusti420) — Fundação do bring-up Linux 6.12 no SM7325 / Galaxy A73 5G (`a73xq`) e todos os componentes `a52*` / `a73xq*`.
 - [**@Simon1511**](https://github.com/Simon1511) — Kernel AOSP LineageOS `sm7325` / `a73xq` e adaptações de UDFPS/HBM.
 - [**@OmarAlsmehan**](https://github.com/OmarAlsmehan) — Referência Nova-Kernel SM7325.
 - [**@utkustnr**](https://github.com/utkustnr) — Referência MCK.

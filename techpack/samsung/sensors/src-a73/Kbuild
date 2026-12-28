@@ -16,11 +16,11 @@ ccflags-y += -DCONFIG_ADSP_FACTORY -DCONFIG_VBUS_NOTIFIER -DCONFIG_SEC_A73XQ_PRO
 	-DCONFIG_SEC_VIB_NOTIFIER
 ccflags-y += -include $(src)/compat612.h
 ccflags-y += -Wno-error -Wno-unused-function -Wno-missing-prototypes -Wno-unused-variable -Wno-format
-CFLAGS_sensors_core.o += -DA52_OBJ=sensors_core
-CFLAGS_adsp_factory.o += -DA52_OBJ=adsp_factory
-CFLAGS_ssc_core.o += -DA52_OBJ=ssc_core
-CFLAGS_icm4x6xx_accel.o += -DA52_OBJ=icm4x6xx_accel
-CFLAGS_icm4x6xx_gyro.o += -DA52_OBJ=icm4x6xx_gyro
-CFLAGS_ak09918_mag.o += -DA52_OBJ=ak09918_mag
-CFLAGS_stk3a9x_prox.o += -DA52_OBJ=stk3a9x_prox
-CFLAGS_stk3a9x_light.o += -DA52_OBJ=stk3a9x_light
+CFLAGS_sensors_core.o += -DA73_OBJ=sensors_core
+CFLAGS_adsp_factory.o += -DA73_OBJ=adsp_factory
+CFLAGS_ssc_core.o += -DA73_OBJ=ssc_core
+CFLAGS_icm4x6xx_accel.o += -DA73_OBJ=icm4x6xx_accel
+CFLAGS_icm4x6xx_gyro.o += -DA73_OBJ=icm4x6xx_gyro
+CFLAGS_ak09918_mag.o += -DA73_OBJ=ak09918_mag
+CFLAGS_stk3a9x_prox.o += -DA73_OBJ=stk3a9x_prox
+CFLAGS_stk3a9x_light.o += -DA73_OBJ=stk3a9x_light

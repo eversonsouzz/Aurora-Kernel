@@ -510,7 +510,7 @@ static int kgsl_mem_entry_attach_to_process(struct kgsl_device *device,
 		ret = kgsl_mmu_get_gpuaddr(pagetable, memdesc);
 		if (ret) {
 			kgsl_process_private_put(process);
-#ifdef A52_KGSL_ERRNO_DEBUG
+#ifdef A73_KGSL_ERRNO_DEBUG
 			/* a52 debug: GPU VA allocation failed -> ENOSPC (28), visible in userspace logs */
 			if (ret == -ENOMEM)
 				ret = -ENOSPC;
@@ -564,7 +564,7 @@ static int kgsl_mem_entry_attach_and_map(struct kgsl_device *device,
 
 		if (ret) {
 			kgsl_mem_entry_detach_process(entry);
-#ifdef A52_KGSL_ERRNO_DEBUG
+#ifdef A73_KGSL_ERRNO_DEBUG
 			/* a52 debug: IOMMU map (page tables / guard page) failed -> ENOBUFS (105) */
 			if (ret == -ENOMEM)
 				ret = -ENOBUFS;

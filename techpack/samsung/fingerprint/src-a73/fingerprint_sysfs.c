@@ -37,7 +37,7 @@ int fingerprint_register(struct device **devp, void *drvdata,
 	int ret = 0;
 	struct device *dev;
 
-	/* a52sxq 6.12: the 5.4 code assigned the new device to its by-value
+	/* a73xq 6.12: the 5.4 code assigned the new device to its by-value
 	 * parameter, so the caller never got it and the device was never
 	 * destroyed: after rmmod of the sensor driver the sysfs files pointed
 	 * at freed driver data and a second insmod failed (name exists). The

@@ -2,7 +2,7 @@
 /*
  * Freecess kernel hooks for GKI android16-6.12 without an Image patch.
  *
- * Samsung patches binder.c, binder_alloc.c and signal.c (5.4 A52s and S26 6.12 alike). Here the same
+ * Samsung patches binder.c, binder_alloc.c and signal.c (5.4 A73 and S26 6.12 alike). Here the same
  * reports hang on Android vendor hooks that sit at the same places:
  *
  *   Samsung call site                                  GKI 6.12 hook

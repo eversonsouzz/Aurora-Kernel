@@ -606,7 +606,7 @@ int stm_ts_fw_update_on_probe(struct stm_ts_data *ts)
 		input_err(true, &ts->client->dev,
 				"%s: Firmware image %s not available\n", __func__,
 				fw_path);
-		/* a52sxq 6.12: first-stage probe, no /vendor/firmware yet: re-check once it is mounted */
+		/* a73xq 6.12: first-stage probe, no /vendor/firmware yet: re-check once it is mounted */
 		if (retval == -ENOENT)
 			ts->fw_bin_missing = true;
 		retval = STM_TS_NOT_ERROR;
@@ -930,7 +930,7 @@ int stm_ts_fw_update_on_hidden_menu(struct stm_ts_data *ts, int update_type)
 EXPORT_SYMBOL(stm_ts_fw_update_on_hidden_menu);
 
 /*
- * a52sxq 6.12: stm_ts is loaded by first-stage init, before /vendor/firmware is mounted, so
+ * a73xq 6.12: stm_ts is loaded by first-stage init, before /vendor/firmware is mounted, so
  * the request_firmware() in stm_ts_fw_update_on_probe() fails with -ENOENT (on 5.4 the module
  * was loaded after the mount). This runs once, 60 s after a successful probe: it reads the
  * bin header, fills the *_of_bin versions and, only if the IC is older than the bin (same

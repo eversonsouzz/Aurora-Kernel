@@ -2286,7 +2286,7 @@
  * enable_self_bss_roam - enable/disable roaming to self bss
  * @Min: 0
  * @Max: 1
- * @Default: 0 (a52sxq; upstream 1)
+ * @Default: 0 (a73xq; upstream 1)
  *
  * This INI is used to enable/disable roaming to already connected BSSID
  *
@@ -2299,7 +2299,7 @@
  * </ini>
  */
 /*
- * a52sxq (2026-11-24, WIFI-09): default 0 as in the ROM's 5.4 qcacld (upstream 2.0.9: 1; not set in the
+ * a73xq (2026-11-24, WIFI-09): default 0 as in the ROM's 5.4 qcacld (upstream 2.0.9: 1; not set in the
  * phone's ini). Most WLAN suspend timeouts on the daily phone came right after a WoW NACK with reason 7
  * (firmware roam module busy); roaming to the connected BSS is extra roam work 5.4 never asked for.
  * An ini value overrides.

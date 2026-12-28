@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /*
- * Samsung /sys/wifi interface, ported from the SM-A528B 5.4 kernel
+ * Samsung /sys/wifi interface, ported from the SM-A736B 5.4 kernel
  * (drivers/soc/qcom/icnss2/main.c, CONFIG_SEC_SS_CNSS_FEATURE_SYSFS).
  *
  * The closed vendor "macloader" reads /mnt/vendor/efs/wifi/.mac.info and
@@ -152,7 +152,7 @@ static ssize_t ant_store(struct kobject *kobj, struct kobj_attribute *attr,
 }
 
 /*
- * RF test cable detection. The A52s device tree has no "samsung,rome_cable"
+ * RF test cable detection. The A73 device tree has no "samsung,rome_cable"
  * node, so this reads as empty there, as on 5.4.
  */
 static ssize_t wificable_show(struct kobject *kobj,

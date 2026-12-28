@@ -9,7 +9,7 @@ $B ifconfig lo 127.0.0.1 up; r "lo rc=$?"
 $B mkdir /cg2; $B mount -t cgroup2 none /cg2; r "cgroup2 mount rc=$?"
 $B mkdir /cg2/t; echo 1 > /cg2/t/cgroup.freeze; r "cgroup2 frozen child rc=$?"
 r "v2 controllers=[$($B cat /cg2/cgroup.controllers)]"
-# the ROM's cgroup v1 freezer hierarchy (init.a52sxq.rc mount + init.rc mkdirs)
+# the ROM's cgroup v1 freezer hierarchy (init.a73xq.rc mount + init.rc mkdirs)
 $B mkdir /dev/freezer; $B mount -t cgroup -o freezer none /dev/freezer; r "v1 freezer mount rc=$?"
 for g in frozen olaf abnormal; do $B mkdir /dev/freezer/$g; done
 echo FROZEN > /dev/freezer/frozen/freezer.state; r "v1 frozen FROZEN rc=$? state=$($B cat /dev/freezer/frozen/freezer.state)"

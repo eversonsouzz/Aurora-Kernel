@@ -1,9 +1,9 @@
 # cpufreq_limit (Samsung 5.4 CPU_FREQ_LIMIT as a 6.12 module)
 
-Source: Samsung A52s 5.4 `drivers/cpufreq/cpufreq_limit.c` + `include/linux/cpufreq_limit.h`
+Source: Samsung A73 5.4 `drivers/cpufreq/cpufreq_limit.c` + `include/linux/cpufreq_limit.h`
 (`$ANDROID_TREE/kernel/samsung/sm7325`), structure cross-checked with the S26 6.12 donor
 (`donors/samsung-s26-6.12/.../soc-repo/drivers/cpufreq/cpufreq_limit.c`, which moved the nodes to
-`/sys/devices/system/cpu/cpufreq_limit` and uses a DT virtual table: NOT what the A52s OneUI vendor
+`/sys/devices/system/cpu/cpufreq_limit` and uses a DT virtual table: NOT what the A73 OneUI vendor
 reads). Build: `EXTRA_SYMVERS=<sched-walt symvers> drivers612/samsung-oneui/build.sh drivers612/samsung-oneui/cpufreq_limit`
 (the symvers comes from `ko2symvers.py OUT sched-walt.ko` of the ramdisk). Depends: sched-walt.
 
@@ -34,7 +34,7 @@ userspace/touch interplay unchanged. WALT CONSERVATIVE sched boost while the pri
 (sched_set_boost(2) / (-2), refcounted, as 5.4).
 
 ## Differences from 5.4 (module on GKI)
-- /sys/power kobject from kernfs (power_kobj is not exported), as a52sxq_volkey.
+- /sys/power kobject from kernfs (power_kobj is not exported), as a73xq_volkey.
 - Tables from policy->freq_table of cpu0/cpu7 (5.4: hook in qcom-cpufreq-hw).
 - One freq QoS request per cluster policy and id (5.4: one per CPU; only the first CPU of a cluster ever got a
   non-default value, so the aggregated limits are identical).
@@ -43,7 +43,7 @@ userspace/touch interplay unchanged. WALT CONSERVATIVE sched boost while the pri
 - `store_one` (silver_min_lock, sched_boost_type) returns the count (5.4 set the value and returned -EINVAL).
 - The per-decision pr_info lines of 5.4 are pr_debug (they fired several times per touch).
 
-## SELinux / init (OneUI 9 port, stock A528B vendor)
+## SELinux / init (OneUI 9 port, stock A736B vendor)
 vendor_sepolicy.cil genfscon already labels them by path: cpufreq_min_limit, cpufreq_max_limit, cpufreq_table,
 over_limit = sysfs_power; limit_stat = sysfs_ski_power_readable. init.samsung.rc:229-238 chowns them radio:system
 and sets 664/444/664/664. No OneUI-side change needed. /sys/devices/system/cpu/cflm has no genfscon (sysfs_devices_system_cpu;

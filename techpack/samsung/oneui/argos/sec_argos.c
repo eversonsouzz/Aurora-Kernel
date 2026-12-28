@@ -11,7 +11,7 @@
  *  option) any later version.
  *
  * ---------------------------------------------------------------------------------------------
- * 6.12 module port for the Galaxy A52s (a52sxq) OneUI port. Sources: 5.4
+ * 6.12 module port for the Galaxy A73 (a73xq) OneUI port. Sources: 5.4
  * drivers/samsung/misc/sec_argos.c, include/linux/samsung/sec_argos.h and the
  * PM_QOS_NETWORK_THROUGHPUT class of kernel/power/qos.c (CONFIG_ARGOS) in
  * $ANDROID_TREE/kernel/samsung/sm7325. Differences, all forced by GKI 6.12 or a module build:
@@ -24,7 +24,7 @@
  *  - New: when the last request is gone (argosd died), all argos locks are released
  *    (5.4 kept the last level).
  *  - The per-interface tables come from the 5.4 DT node /soc/argos
- *    (a52sxq_kor_single_w00_r0{0,1,2}.dts, identical in all three) as a built-in C table. If
+ *    (a73xq_kor_single_w00_r0{0,1,2}.dts, identical in all three) as a built-in C table. If
  *    the running tree has a "samsung,argos" node, it is parsed instead. Device index = the
  *    unit address N of boot_device@N minus 1, which is what argosd sends
  *    (value = Mbps << 4 | N); 5.4 used the DT child order.
@@ -34,7 +34,7 @@
  *    (platform driver, probe only takes the path). Without the node: no DDR vote.
  *  - Task / IRQ affinity and hmp boost: same code as 5.4. The lists are only filled by other
  *    kernel drivers through argos_{task,irq}_affinity_setup_label(); no driver did that on the
- *    5.4 A52s, so they stay empty (no-op), as on 5.4. Exported GPL here for a 6.12 opt-in.
+ *    5.4 A73, so they stay empty (no-op), as on 5.4. Exported GPL here for a 6.12 opt-in.
  *  - Bug fixes: device index check (5.4 accepted type == ndevice), tables[-1] address taken
  *    on unlock, devices with an empty table.
  *  - Silent by default: the 5.4 pr_info lines are printed only with debug=1.
@@ -178,8 +178,8 @@ static int boost_unlock_freq[BOOST_MAX] = {
 static struct icc_path *path_argos_bw;
 
 /* ----------------------------------------------------------------------------------------- */
-/* Built-in copy of the 5.4 DT node (arch/arm64/boot/dts/samsung/a52/a52sxq/                  */
-/* a52sxq_kor_single_w00_r02.dts fragment@84 "argos"; r00 and r01 are identical).             */
+/* Built-in copy of the 5.4 DT node (arch/arm64/boot/dts/samsung/a52/a73xq/                  */
+/* a73xq_kor_single_w00_r02.dts fragment@84 "argos"; r00 and r01 are identical).             */
 /* Row: THRESHOLD(Mbps) BIG_MIN BIG_MAX LITTLE_MIN LITTLE_MAX (kHz, cpufreq_limit virtual      */
 /* table) DDR(MHz) RESERVED TASK_AFF IRQ_AFF SCHED_BOOST. Index = N - 1 of boot_device@N.     */
 /* ----------------------------------------------------------------------------------------- */
@@ -191,7 +191,7 @@ struct argos_builtin {
 	struct boost_table tables[2];
 };
 
-static const struct argos_builtin argos_a52sxq[] = {
+static const struct argos_builtin argos_a73xq[] = {
 	/* boot_device@1 */
 	{ "WIFI TX", "wlan0", NULL, 2, {
 		{ { 20, 0, 0, 576000, 0, 1017, 0, 0, 0, 0 } },
@@ -1008,7 +1008,7 @@ err_out:
 
 static int argos_builtin_tables(struct argos_platform_data *pdata)
 {
-	int i, n = ARRAY_SIZE(argos_a52sxq);
+	int i, n = ARRAY_SIZE(argos_a73xq);
 
 	pdata->devices = kcalloc(n, sizeof(*pdata->devices), GFP_KERNEL);
 	if (!pdata->devices)
@@ -1019,9 +1019,9 @@ static int argos_builtin_tables(struct argos_platform_data *pdata)
 		struct argos *cnode = &pdata->devices[i];
 
 		argos_init_cnode(cnode);
-		cnode->desc = argos_a52sxq[i].label;
-		cnode->tables = argos_a52sxq[i].tables;
-		cnode->ntables = argos_a52sxq[i].ntables;
+		cnode->desc = argos_a73xq[i].label;
+		cnode->tables = argos_a73xq[i].tables;
+		cnode->ntables = argos_a73xq[i].ntables;
 	}
 	return 0;
 }
@@ -1137,7 +1137,7 @@ static int __init argos_init(void)
 		ret = argos_parse_dt(pdata, np);
 		of_node_put(np);
 		if (ret)
-			pr_warn("DT node unusable (%d), using the built-in A52s table\n", ret);
+			pr_warn("DT node unusable (%d), using the built-in A73 table\n", ret);
 	}
 	if (!pdata->devices && argos_builtin_tables(pdata))
 		goto fail;

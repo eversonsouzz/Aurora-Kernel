@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Samsung /sys/wifi interface for macloader (from the SM-A528B 5.4 icnss2). */
+/* Samsung /sys/wifi interface for macloader (from the SM-A736B 5.4 icnss2). */
 #ifndef _ICNSS_SEC_WIFI_SYSFS_H
 #define _ICNSS_SEC_WIFI_SYSFS_H
 

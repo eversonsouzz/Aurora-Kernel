@@ -10,7 +10,7 @@
  * it under the terms of the GNU General Public License version 2 as
  * published by the Free Software Foundation.
  *
- * a52sxq 6.12 module port: the request ids of the 5.4 header (include/linux/cpufreq_limit.h).
+ * a73xq 6.12 module port: the request ids of the 5.4 header (include/linux/cpufreq_limit.h).
  */
 #ifndef __LINUX_CPUFREQ_LIMIT_H__
 #define __LINUX_CPUFREQ_LIMIT_H__

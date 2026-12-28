@@ -1,6 +1,6 @@
-# input_booster.ko: Samsung SEC input booster for the a52sxq 6.12 kernel line
+# input_booster.ko: Samsung SEC input booster for the a73xq 6.12 kernel line
 
-This is a port of the Galaxy A52s 5.4 driver. It exposes the same `/sys/class/input_booster` tree
+This is a port of the Galaxy A73 5.4 driver. It exposes the same `/sys/class/input_booster` tree
 as 5.4 and gives a real CPU boost on every touch and key press. It has been tested offline in QEMU
 only (`qemu-test/run.sh`: PASS). **It has never been loaded on a phone.**
 
@@ -11,13 +11,13 @@ no GOT relocations, and that every undefined symbol is a GKI export.
 
 ## 5.4 sources
 `$ANDROID_TREE/kernel/samsung/sm7325/drivers/input/input_boost/{evdev_booster.c,input_booster.c,
-input_booster_qc.c}` and `include/linux/input/input_booster.h`. The A52s 5.4 build used
-`SEC_INPUT_BOOSTER=y`, `_QC=y`, with `_MODE` and `_HANDLER` off (from `lineage-a52sxq_defconfig`). The
+input_booster_qc.c}` and `include/linux/input/input_booster.h`. The A73 5.4 build used
+`SEC_INPUT_BOOSTER=y`, `_QC=y`, with `_MODE` and `_HANDLER` off (from `lineage-a73xq_defconfig`). The
 5.4 driver was hooked into `evdev_events()` in evdev.c.
 
 The boost table comes from the 5.4 DT node `input_booster` in
-`arch/arm64/boot/dts/samsung/a52/a52sxq/a52sxq_kor_single_w00_r02.dts`. It is built into the module
-because the 6.12 DT has no such node. The 5.4 A52s boot dmesg in
+`arch/arm64/boot/dts/samsung/a52/a73xq/a73xq_kor_single_w00_r02.dts`. It is built into the module
+because the 6.12 DT has no such node. The 5.4 A73 boot dmesg in
 `research/blob-uapi-evidence/dmesg_boot.txt` confirms the touch row: `set_freq_limit: cflm: id(1)
 freq(1324800)`, Tail_Time(300).
 
@@ -41,7 +41,7 @@ also has `cpu_cluster_policy "7,4,0"`, which 5.4 never used either.
   (`sendevent` is `"%d\n"`). A write parses one integer. Only `debug_level` does anything: it turns
   on the per-event `[Input Booster]` messages. The other two are stored only, as on 5.4.
 - `/sys/class/input_booster/ib_mode_state`: 0644, `"%u\n"`, stored only. **This node did not exist
-  on the 5.4 A52s** (`research/blob-uapi-evidence/sysclass_detail.txt` does not list it). I added it
+  on the 5.4 A73** (`research/blob-uapi-evidence/sysclass_detail.txt` does not list it). I added it
   because the ROM's `init.rc` chowns and chmods it and HYPER's `config_vendor.json` names it
   (`IB_MODE`). With one mode table, Samsung's MODE driver falls back to mode 0, so storing the value
   without acting on it is the same behaviour.

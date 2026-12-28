@@ -434,53 +434,53 @@ static bool __cam_res_mgr_find_if_gpio_is_shared(uint gpio)
 
 
 
-/* a52sxq 6.12: free only GPIOs this driver requested successfully (see port612.py) */
+/* a73xq 6.12: free only GPIOs this driver requested successfully (see port612.py) */
 #include <linux/moduleparam.h>
-#define A52_GPIO_TRACK_MAX 96
-int cam_a52_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label);
-void cam_a52_gpio_free(unsigned int gpio);
-static DEFINE_MUTEX(a52_gpio_lock);
-static unsigned int a52_gpio_req[A52_GPIO_TRACK_MAX];
-static int a52_gpio_nreq;
-static unsigned int a52_gpio_free_skipped;
-module_param_named(a52_gpio_free_skipped, a52_gpio_free_skipped, uint, 0444);
-module_param_named(a52_gpio_held, a52_gpio_nreq, int, 0444);
+#define A73_GPIO_TRACK_MAX 96
+int cam_a73_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label);
+void cam_a73_gpio_free(unsigned int gpio);
+static DEFINE_MUTEX(a73_gpio_lock);
+static unsigned int a73_gpio_req[A73_GPIO_TRACK_MAX];
+static int a73_gpio_nreq;
+static unsigned int a73_gpio_free_skipped;
+module_param_named(a73_gpio_free_skipped, a73_gpio_free_skipped, uint, 0444);
+module_param_named(a73_gpio_held, a73_gpio_nreq, int, 0444);
 
-int cam_a52_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label)
+int cam_a73_gpio_request_one(unsigned int gpio, unsigned long flags, const char *label)
 {
 	int rc = gpio_request_one(gpio, flags, label);
 
 	if (rc)
 		return rc;
-	mutex_lock(&a52_gpio_lock);
-	if (a52_gpio_nreq < A52_GPIO_TRACK_MAX)
-		a52_gpio_req[a52_gpio_nreq++] = gpio;
+	mutex_lock(&a73_gpio_lock);
+	if (a73_gpio_nreq < A73_GPIO_TRACK_MAX)
+		a73_gpio_req[a73_gpio_nreq++] = gpio;
 	else
-		pr_warn_once("a52sxq-camera: gpio track table full, gpio %u stays requested\n", gpio);
-	mutex_unlock(&a52_gpio_lock);
+		pr_warn_once("a73xq-camera: gpio track table full, gpio %u stays requested\n", gpio);
+	mutex_unlock(&a73_gpio_lock);
 	return 0;
 }
 
-void cam_a52_gpio_free(unsigned int gpio)
+void cam_a73_gpio_free(unsigned int gpio)
 {
 	bool found = false;
 	int i;
 
-	mutex_lock(&a52_gpio_lock);
-	for (i = 0; i < a52_gpio_nreq; i++) {
-		if (a52_gpio_req[i] == gpio) {
-			a52_gpio_req[i] = a52_gpio_req[--a52_gpio_nreq];
+	mutex_lock(&a73_gpio_lock);
+	for (i = 0; i < a73_gpio_nreq; i++) {
+		if (a73_gpio_req[i] == gpio) {
+			a73_gpio_req[i] = a73_gpio_req[--a73_gpio_nreq];
 			found = true;
 			break;
 		}
 	}
 	if (!found)
-		a52_gpio_free_skipped++;
-	mutex_unlock(&a52_gpio_lock);
+		a73_gpio_free_skipped++;
+	mutex_unlock(&a73_gpio_lock);
 	if (found)
 		(gpio_free)(gpio);	/* parenthesised: the edit below replaces the plain call text */
 	else
-		pr_info_once("a52sxq-camera: gpio %u not requested by the camera driver (request failed or freed twice): not freed\n", gpio);
+		pr_info_once("a73xq-camera: gpio %u not requested by the camera driver (request failed or freed twice): not freed\n", gpio);
 }
 
 int cam_res_mgr_gpio_request(struct device *dev, uint gpio,
@@ -510,7 +510,7 @@ int cam_res_mgr_gpio_request(struct device *dev, uint gpio,
 	 */
 	if (!gpio_found) {
 		CAM_DBG(CAM_RES, "gpio: %u not found in gpio_res list", gpio);
-		rc = cam_a52_gpio_request_one(gpio, flags, label);
+		rc = cam_a73_gpio_request_one(gpio, flags, label);
 		if (rc) {
 			CAM_ERR(CAM_RES, "gpio %d:%s request fails rc = %d",
 				gpio, label, rc);
@@ -689,7 +689,7 @@ static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
 		}
 
 		CAM_DBG(CAM_RES, "freeing gpio: %u", gpio);
-		cam_a52_gpio_free(gpio);
+		cam_a73_gpio_free(gpio);
 	}
 
 	mutex_unlock(&cam_res->gpio_res_lock);

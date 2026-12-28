@@ -20,7 +20,7 @@ endif
 
 ifeq ($(TARGET_SUPPORT), sa410m)
 	include $(AUDIO_ROOT)/config/sa410mauto.conf
-	# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+	# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 	INCS    +=  -include $(AUDIO_ROOT)/config/sa410mautoconf.h
 endif
 
@@ -72,22 +72,22 @@ else
 		endif
 		ifeq ($(CONFIG_ARCH_LITO), y)
 			include $(AUDIO_ROOT)/config/litoauto.conf
-			# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+			# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/litoautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_BENGAL), y)
 			include $(AUDIO_ROOT)/config/bengalauto.conf
-			# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+			# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/bengalautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_YUPIK), y)
 			include $(AUDIO_ROOT)/config/lahainaauto.conf
-			# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+			# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_LAHAINA), y)
 			include $(AUDIO_ROOT)/config/lahainaauto.conf
-			# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+			# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/lahainaautoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_SM8150), y)
@@ -101,7 +101,7 @@ else
 		endif
 		ifeq ($(CONFIG_ARCH_QCS405), y)
 			include $(AUDIO_ROOT)/config/qcs405auto.conf
-			# export (a52sxq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
+			# export (a73xq: export-all breaks GNU make 4.4 here; the .conf lines export themselves)
 			INCS    +=  -include $(AUDIO_ROOT)/config/qcs405autoconf.h
 		endif
 		ifeq ($(CONFIG_ARCH_SDMSHRIKE), y)

@@ -2,7 +2,7 @@
 DATAIPADRVTOP = $(srctree)/techpack/dataipa/drivers/platform/msm
 
 #MSMs - GKI
-# a52sxq: lahaina on KERNEL.PLATFORM.5.0 (GKI 6.12 + soc-repo) is built out of tree like the
+# a73xq: lahaina on KERNEL.PLATFORM.5.0 (GKI 6.12 + soc-repo) is built out of tree like the
 # vendor-SI targets; the 5.4 in-tree path $(srctree)/techpack/dataipa and the QGKI config do
 # not exist there. Same headers/config the bazel perf variant uses (perf_config_headers +
 # perf_defconfig = dataipa_vendor.h + dataipa_GKI.conf); ipatestm is consolidate-only in bazel.

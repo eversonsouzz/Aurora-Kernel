@@ -332,7 +332,7 @@ static int sec_hw_rev_setup(char *p)
 	return 0;
 }
 /*
- * a52sxq 6.12: a module has no early_param(). The bootloader's arguments are in /chosen/bootargs
+ * a73xq 6.12: a module has no early_param(). The bootloader's arguments are in /chosen/bootargs
  * of the booted tree (the ABL appends androidboot.revision=N there), so parse them on first use.
  */
 static unsigned int sec_hw_rev(void)
@@ -907,7 +907,7 @@ static int __init core_factory_init(void)
 #if defined(CONFIG_VBUS_NOTIFIER)
 	struct adsp_data *data = adsp_ssc_core_register(MSG_SSC_CORE, core_attrs);
 
-	/* a52sxq 6.12: vbus_notifier_register() moved to the end of this function. It calls the
+	/* a73xq 6.12: vbus_notifier_register() moved to the end of this function. It calls the
 	 * notifier at once when the VBUS state is already known (module load after the charger
 	 * stack), and ssc_core_vbus_notifier() uses pdata_ssc_charge, allocated below: NULL
 	 * dereference at init (rehearsal rh612p2a58, 2026-11-19). */

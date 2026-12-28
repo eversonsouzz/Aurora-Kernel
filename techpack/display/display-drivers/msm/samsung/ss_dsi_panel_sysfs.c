@@ -1089,7 +1089,7 @@ static ssize_t ss_temperature_show(struct device *dev,
 		LCD_INFO(vdd, "cur temperature : %d, temperature_table : (%d) %s\n",
 			vdd->br_info.temperature, vdd->temp_table.size, buf);
 	} else {
-		/* a52sxq: the 5.4 panel DT has no samsung,temperature_table(_str). 5.4 printed the
+		/* a73xq: the 5.4 panel DT has no samsung,temperature_table(_str). 5.4 printed the
 		 * thresholds from elvss_interpolation_temperature, comma separated; an empty read
 		 * here left the framework without the table (SPEC/01 gap 10).
 		 */
@@ -4604,26 +4604,26 @@ end:
 	return size;
 }
 
-/* a52sxq: mask_brightness writes act as on/off requests only after a 0 was written (see store) */
+/* a73xq: mask_brightness writes act as on/off requests only after a 0 was written (see store) */
 static bool ss_mask_sysfs_trigger_armed;
 
 /*
- * a52sxq.ko (drivers612/samsung-oneui/a52sxq_core): tell the userspace-flavour switch what the
+ * a73xq.ko (drivers612/samsung-oneui/a73xq_core): tell the userspace-flavour switch what the
  * first mask_brightness write looked like. Soft weak binding (KMI-safe, no __symbol_get):
- * resolves to NULL when a52sxq.ko is absent. Address taken only in static data initializer
+ * resolves to NULL when a73xq.ko is absent. Address taken only in static data initializer
  * (R_AARCH64_ABS64) and read via READ_ONCE to avoid GOT relocations on arm64.
- * Values: enum a52sxq_userspace in <linux/a52sxq_userspace.h>, 1 = AOSP, 2 = Samsung.
+ * Values: enum a73xq_userspace in <linux/a73xq_userspace.h>, 1 = AOSP, 2 = Samsung.
  */
-extern void a52sxq_userspace_hint(int us, const char *why) __weak;
-static void (*p_a52sxq_userspace_hint)(int us, const char *why) = a52sxq_userspace_hint;
-static void ss_a52sxq_userspace_hint(int us, const char *why)
+extern void a73xq_userspace_hint(int us, const char *why) __weak;
+static void (*p_a73xq_userspace_hint)(int us, const char *why) = a73xq_userspace_hint;
+static void ss_a73xq_userspace_hint(int us, const char *why)
 {
 	static unsigned long hinted;
 	void (*hint)(int us, const char *why);
 
 	if (test_and_set_bit(0, &hinted))
 		return;
-	hint = READ_ONCE(p_a52sxq_userspace_hint);
+	hint = READ_ONCE(p_a73xq_userspace_hint);
 	if (!hint)
 		return;
 	hint(us, why);
@@ -4646,7 +4646,7 @@ static ssize_t ss_finger_hbm_store(struct device *dev,
 		return size;
 
 	LCD_INFO(vdd,"mask_bl_level value : %d\n", value);
-	/* a52sxq / IchthysOS 5.4 semantics: a write switches the finger mask on (value > 0) or
+	/* a73xq / IchthysOS 5.4 semantics: a write switches the finger mask on (value > 0) or
 	 * off at the next kickoff (sde_connector_pre_kickoff). The level is set there, at the
 	 * transition, so a write cannot disturb a mask that is being held.
 	 *
@@ -4660,10 +4660,10 @@ static ssize_t ss_finger_hbm_store(struct device *dev,
 	 * is configuration only (stock 5.4 body: nothing but the level is recorded). */
 	if (value <= 0) {
 		WRITE_ONCE(ss_mask_sysfs_trigger_armed, true);
-		ss_a52sxq_userspace_hint(1, "mask_brightness-0-first");
+		ss_a73xq_userspace_hint(1, "mask_brightness-0-first");
 	} else if (!READ_ONCE(ss_mask_sysfs_trigger_armed)) {
 		LCD_INFO(vdd, "[FINGER_MASK] mask_brightness %d = level only (stock semantics, no 0 written yet)\n", value);
-		ss_a52sxq_userspace_hint(2, "mask_brightness-level-first");
+		ss_a73xq_userspace_hint(2, "mask_brightness-level-first");
 		return size;
 	}
 	WRITE_ONCE(vdd->ichthys_sysfs_mask_req, value > 0 ? value + 1 : 1);

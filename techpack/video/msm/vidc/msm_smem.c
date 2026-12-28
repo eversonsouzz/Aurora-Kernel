@@ -179,7 +179,7 @@ static int vidc_dma_buf_flags(struct dma_buf *dbuf, unsigned long *flags)
 	else if (!strncmp(dbuf->exp_name, "qcom,secure-", 12) ||
 		 !strncmp(dbuf->exp_name, "qcom,cp-display-", 16))
 		/*
-		 * a52sxq: modules/ioncompat serves the 5.4 HYP_CMA heap
+		 * a73xq: modules/ioncompat serves the 5.4 HYP_CMA heap
 		 * (Codec2 secure input, mask 0xc00) from "qcom,cp-display-<vm>"
 		 */
 		*flags = QCOM_DMA_HEAP_FLAG_SECURE;
@@ -421,7 +421,7 @@ static int alloc_dma_mem(size_t size, u32 align, u32 flags,
 	trace_msm_smem_buffer_dma_op_start("ALLOC", (u32)buffer_type,
 		0, size, align, flags, map_kernel);
 	heap = dma_heap_find(heap_name);
-	/* a52sxq: the upstream heap names, for a kernel without the qcom heaps */
+	/* a73xq: the upstream heap names, for a kernel without the qcom heaps */
 	if (!heap && !strcmp(heap_name, "qcom,system"))
 		heap = dma_heap_find(heap_name = "system");
 	else if (!heap && !strcmp(heap_name, "qcom,system-uncached"))
@@ -597,7 +597,7 @@ int msm_smem_cache_operations(struct dma_buf *dbuf,
 	case SMEM_CACHE_INVALIDATE:
 #if (KERNEL_VERSION(6, 1, 0) <= LINUX_VERSION_CODE)
 		/*
-		 * a52sxq 6.12 port: since 6.1 arm64's arch_sync_dma_for_device()
+		 * a73xq 6.12 port: since 6.1 arm64's arch_sync_dma_for_device()
 		 * only CLEANS, whatever the direction; the 5.4 idiom below
 		 * (end_cpu_access with DMA_FROM_DEVICE -> sync_for_device ->
 		 * clean + invalidate) invalidates nothing any more, so a CPU

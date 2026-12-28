@@ -17,7 +17,7 @@ vmlinux, `mem_buf_dev` or `secure_buffer`). **Never loaded on 6.12.** The DT fra
 | `include/uapi/linux/{ion,msm_ion,msm_ion_ids}.h` | byte-identical 5.4 UAPI headers |
 | `include/linux/{ion,msm_ion}.h` | in-kernel face for forward-ported 5.4 drivers |
 | `Kbuild`, `build.sh` | build against `bsp612/out/lahaina` (reads bsp612 only) |
-| `a52sxq-dma-heaps.dtsi` | overlay fragment: region sizes of the phone, heaps to disable |
+| `a73xq-dma-heaps.dtsi` | overlay fragment: region sizes of the phone, heaps to disable |
 | `test/` | `abi_check.c` (static asserts, 64/32-bit), `iontest.c` (static nolibc; `build/iontest64`, `build/iontest32`) |
 
 ## Build
@@ -79,7 +79,7 @@ Heap ids are the phone's (`msm_ion_ids.h`, DT `qcom,ion-heap@N reg`): the id is 
 | 6 (0x40) | user_contig / DMA | | `qcom,user-contig` (16 MiB) | direct |
 | 5 (0x20) | audio_ml / DMA | | `qcom,audio-ml` (28 MiB) | direct |
 | 7, 1, 6, 5 | | secure flag | - | `-ENOMEM` as 5.4 |
-| 15 (0x8000) | secure_carveout | one CP flag | `qcom,secure-cdsp` | off on the A52s (`enabled_heaps`), as in its DT |
+| 15 (0x8000) | secure_carveout | one CP flag | `qcom,secure-cdsp` | off on the A73 (`enabled_heaps`), as in its DT |
 | 17, 16, 8, 4, 3 | audio_carveout, tui_carveout, audio, adsp, display | | `qcom,audio-carveout`, `qcom,tui`, `qcom,audio`, `qcom,adsp`, `qcom,display` | off: not on the phone |
 | 30, 14, 9 | camera_heap, spss, mm | | none | off: not on the phone |
 
@@ -127,11 +127,11 @@ without our header compiles and then treats secure buffers as normal memory. Inc
 `linux/msm_ion.h` from this directory in every such driver, or call the `ion_compat_*` function.
 The VMID query works for any Qualcomm heap buffer, also ones allocated through `/dev/dma_heap`.
 
-## DT (`a52sxq-dma-heaps.dtsi`)
+## DT (`a73xq-dma-heaps.dtsi`)
 
 The 6.12 base already has `qcom,dma-heaps`, `qcom-secure-buffer`, `qcom-mem-buf` and all CMA
 regions with the phone's sizes, with three differences the fragment corrects from
-`downstream-dt/a52sxq-r02.dts`: `qseecom_region` 20 -> 28 MiB; `cdsp_secure_heap@81800000` and its
+`downstream-dt/a73xq-r02.dts`: `qseecom_region` 20 -> 28 MiB; `cdsp_secure_heap@81800000` and its
 `qcom,secure-cdsp` heap disabled (disabled on the phone); `non_secure_display_region` (100 MiB)
 and its `qcom,display` heap disabled (do not exist on the phone). The table is in the file's
 header. Nothing in it depends on the hardware revision (r02..r04 share the memory map; checked

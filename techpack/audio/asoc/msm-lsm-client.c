@@ -32,7 +32,7 @@
 #include <linux/file.h>
 
 /*
- * a52sxq: vendor (magic 'U') ioctls on the PCM fd without a kernel image change.
+ * a73xq: vendor (magic 'U') ioctls on the PCM fd without a kernel image change.
  * The GKI PCM core (sound/core/pcm_native.c snd_pcm_ioctl, pcm_compat.c snd_pcm_ioctl_compat)
  * answers -ENOTTY for every ioctl whose magic is not 'A' and has no vendor hook there; the 5.4
  * QGKI kernel handed magic 'U' (SNDRV_LSM_*, SNDRV_VOICE_IOCTL_LCH) to the driver, and the
@@ -42,30 +42,30 @@
  * core's handler. The struct file is found from a driver callback that runs inside the
  * caller's ioctl syscall (hw_params / prepare): the fd of current->files that is this PCM
  * device node and whose snd_pcm_file points at this substream. Only files of PCMs whose driver calls
- * a52_pcm_vendor_ioctl_enable() are touched. Modules of this line are never unloaded.
+ * a73_pcm_vendor_ioctl_enable() are touched. Modules of this line are never unloaded.
  */
 #include <linux/fdtable.h>
 #include <linux/sched.h>
 
-#define A52_VFOPS_MAX 4
-static struct a52_vfops {
+#define A73_VFOPS_MAX 4
+static struct a73_vfops {
 	const struct file_operations *orig;
 	struct file_operations fops;
-} a52_vfops[A52_VFOPS_MAX];
-static DEFINE_SPINLOCK(a52_vfops_lock);
+} a73_vfops[A73_VFOPS_MAX];
+static DEFINE_SPINLOCK(a73_vfops_lock);
 
-static struct a52_vfops *a52_vfops_of(struct file *file)
+static struct a73_vfops *a73_vfops_of(struct file *file)
 {
 	const struct file_operations *f = file->f_op;
 	int i;
 
-	for (i = 0; i < A52_VFOPS_MAX; i++)
-		if (f == &a52_vfops[i].fops)
-			return &a52_vfops[i];
+	for (i = 0; i < A73_VFOPS_MAX; i++)
+		if (f == &a73_vfops[i].fops)
+			return &a73_vfops[i];
 	return NULL;
 }
 
-static inline int a52_kmi_snd_power_wait(struct snd_card *card)
+static inline int a73_kmi_snd_power_wait(struct snd_card *card)
 {
 #ifdef CONFIG_PM
 	int ret;
@@ -87,7 +87,7 @@ static inline int a52_kmi_snd_power_wait(struct snd_card *card)
 #endif
 }
 
-static long a52_pcm_vendor_call(struct file *file, unsigned int cmd, void __user *arg)
+static long a73_pcm_vendor_call(struct file *file, unsigned int cmd, void __user *arg)
 {
 	struct snd_pcm_file *pcm_file = file->private_data;
 	struct snd_pcm_substream *substream = pcm_file ? pcm_file->substream : NULL;
@@ -97,30 +97,30 @@ static long a52_pcm_vendor_call(struct file *file, unsigned int cmd, void __user
 		return -ENXIO;
 	if (!substream->ops || !substream->ops->ioctl)
 		return -ENOTTY;
-	res = a52_kmi_snd_power_wait(substream->pcm->card);
+	res = a73_kmi_snd_power_wait(substream->pcm->card);
 	if (res < 0)
 		return res;
 	return substream->ops->ioctl(substream, cmd, arg);
 }
 
-static long a52_pcm_unlocked_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+static long a73_pcm_unlocked_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
-	struct a52_vfops *v = a52_vfops_of(file);
+	struct a73_vfops *v = a73_vfops_of(file);
 
 	if (_IOC_TYPE(cmd) == 'U')
-		return a52_pcm_vendor_call(file, cmd, (void __user *)arg);
+		return a73_pcm_vendor_call(file, cmd, (void __user *)arg);
 	if (!v || !v->orig->unlocked_ioctl)
 		return -ENOTTY;
 	return v->orig->unlocked_ioctl(file, cmd, arg);
 }
 
 #ifdef CONFIG_COMPAT
-static long a52_pcm_compat_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
+static long a73_pcm_compat_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 {
-	struct a52_vfops *v = a52_vfops_of(file);
+	struct a73_vfops *v = a73_vfops_of(file);
 
 	if (_IOC_TYPE(cmd) == 'U')
-		return a52_pcm_vendor_call(file, cmd, compat_ptr(arg));
+		return a73_pcm_vendor_call(file, cmd, compat_ptr(arg));
 	if (!v || !v->orig->compat_ioctl)
 		return -ENOIOCTLCMD;
 	return v->orig->compat_ioctl(file, cmd, arg);
@@ -128,10 +128,10 @@ static long a52_pcm_compat_ioctl(struct file *file, unsigned int cmd, unsigned l
 #endif
 
 /* called by iterate_fd() under files->file_lock: no sleeping */
-static int a52_pcm_vendor_fd(const void *want, struct file *file, unsigned int fd)
+static int a73_pcm_vendor_fd(const void *want, struct file *file, unsigned int fd)
 {
 	const struct file_operations *orig = file->f_op;
-	struct a52_vfops *v = NULL;
+	struct a73_vfops *v = NULL;
 	unsigned long flags;
 	int i;
 
@@ -145,49 +145,49 @@ static int a52_pcm_vendor_fd(const void *want, struct file *file, unsigned int f
 	pcm_file = file->private_data;
 	if (!pcm_file || pcm_file->substream != substream)
 		return 0;
-	if (a52_vfops_of(file))
+	if (a73_vfops_of(file))
 		return fd + 1;		/* already ours */
 	if (!orig || !orig->unlocked_ioctl)
 		return -1;
-	spin_lock_irqsave(&a52_vfops_lock, flags);
-	for (i = 0; i < A52_VFOPS_MAX; i++) {
-		if (a52_vfops[i].orig == orig) {
-			v = &a52_vfops[i];
+	spin_lock_irqsave(&a73_vfops_lock, flags);
+	for (i = 0; i < A73_VFOPS_MAX; i++) {
+		if (a73_vfops[i].orig == orig) {
+			v = &a73_vfops[i];
 			break;
 		}
-		if (!a52_vfops[i].orig) {
-			v = &a52_vfops[i];
+		if (!a73_vfops[i].orig) {
+			v = &a73_vfops[i];
 			v->fops = *orig;
-			v->fops.unlocked_ioctl = a52_pcm_unlocked_ioctl;
+			v->fops.unlocked_ioctl = a73_pcm_unlocked_ioctl;
 #ifdef CONFIG_COMPAT
-			v->fops.compat_ioctl = a52_pcm_compat_ioctl;
+			v->fops.compat_ioctl = a73_pcm_compat_ioctl;
 #endif
-			/* published last: a52_vfops_of() readers match on &fops only after f_op is set */
+			/* published last: a73_vfops_of() readers match on &fops only after f_op is set */
 			smp_store_release(&v->orig, orig);
 			break;
 		}
 	}
-	spin_unlock_irqrestore(&a52_vfops_lock, flags);
+	spin_unlock_irqrestore(&a73_vfops_lock, flags);
 	if (!v)
 		return -1;
 	file->f_op = &v->fops;
 	return -(int)(fd + 2);		/* swapped now */
 }
 
-void a52_pcm_vendor_ioctl_enable(struct snd_pcm_substream *substream)
+void a73_pcm_vendor_ioctl_enable(struct snd_pcm_substream *substream)
 {
 	int r;
 
 	if (!substream || !substream->pstr || !substream->pstr->dev || !current->files ||
 	    (current->flags & PF_KTHREAD))
 		return;
-	r = iterate_fd(current->files, 0, a52_pcm_vendor_fd, substream);
+	r = iterate_fd(current->files, 0, a73_pcm_vendor_fd, substream);
 	if (r < -1)
-		pr_info("a52sxq: vendor 'U' ioctls enabled on PCM %s (fd %d of %s[%d])\n",
+		pr_info("a73xq: vendor 'U' ioctls enabled on PCM %s (fd %d of %s[%d])\n",
 			substream->pcm ? substream->pcm->id : "?", -r - 2, current->comm,
 			task_tgid_nr(current));
 	else if (r == -1)
-		pr_warn_once("a52sxq: vendor 'U' ioctl enable failed on PCM %s\n",
+		pr_warn_once("a73xq: vendor 'U' ioctl enable failed on PCM %s\n",
 			     substream->pcm ? substream->pcm->id : "?");
 }
 
@@ -2257,7 +2257,7 @@ enum {
 		_IOWR('U', 0x14, struct lsm_params_get_info_32),
 };
 
-/* a52sxq: built without CONFIG_AUDIO_QGKI too. The phone's sound trigger HAL lives in the 32-bit audio HAL
+/* a73xq: built without CONFIG_AUDIO_QGKI too. The phone's sound trigger HAL lives in the 32-bit audio HAL
  * process and drives LSM with SNDRV_LSM_* ioctls on the PCM fd (5.4 UAPI). GKI has no snd_pcm_ops.compat_ioctl,
  * so msm_lsm_ioctl() dispatches here by in_compat_syscall(). Needs the PCM core to pass magic-'U' ioctls
  * (patches/kernel-needed/0001-ALSA-pcm-pass-vendor-U-ioctls-to-the-driver.patch).
@@ -2272,7 +2272,7 @@ static int msm_lsm_ioctl_compat(struct snd_pcm_substream *substream,
 	int err = 0;
 	u32 size = 0;
 
-	/* a52sxq: PCM_RUNTIME_CHECK is private to sound/core on GKI */
+	/* a73xq: PCM_RUNTIME_CHECK is private to sound/core on GKI */
 	if (!substream || !substream->runtime)
 		return -ENXIO;
 
@@ -2772,7 +2772,7 @@ done:
 	mutex_unlock(&prtd->lsm_api_lock);
 	return err;
 }
-#endif /* a52sxq: was CONFIG_AUDIO_QGKI */
+#endif /* a73xq: was CONFIG_AUDIO_QGKI */
 #endif
 
 static int msm_lsm_ioctl(struct snd_soc_component *component, struct snd_pcm_substream *substream,
@@ -3451,7 +3451,7 @@ static int msm_lsm_prepare(struct snd_soc_component *component, struct snd_pcm_s
 	struct snd_soc_pcm_runtime *rtd;
 	int ret = 0;
 
-	a52_pcm_vendor_ioctl_enable(substream);
+	a73_pcm_vendor_ioctl_enable(substream);
 
 	if (!substream->private_data) {
 		pr_err("%s: Invalid private_data", __func__);
@@ -3673,7 +3673,7 @@ static int msm_lsm_hw_params(struct snd_soc_component *component,
 	struct snd_soc_pcm_runtime *rtd;
 	struct lsm_char_dev *lsm_dev = NULL;
 
-	a52_pcm_vendor_ioctl_enable(substream);
+	a73_pcm_vendor_ioctl_enable(substream);
 
 	if (!substream->private_data) {
 		pr_err("%s: Invalid private_data", __func__);

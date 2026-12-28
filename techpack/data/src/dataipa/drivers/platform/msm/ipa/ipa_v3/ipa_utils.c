@@ -6693,7 +6693,7 @@ static struct ipa3_mem_partition ipa_4_9_mem_part = {
 };
 
 /*
- * a52sxq: NAT/PDN/quota/tethering/FnR offsets are the 5.4 values (the SRAM
+ * a73xq: NAT/PDN/quota/tethering/FnR offsets are the 5.4 values (the SRAM
  * map the deployed MPSS was validated with), not the r30 ones.
  */
 static struct ipa3_mem_partition ipa_4_11_mem_part = {

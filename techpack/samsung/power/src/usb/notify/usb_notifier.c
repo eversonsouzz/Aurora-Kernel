@@ -518,7 +518,7 @@ static int __maybe_unused get_support_reverse_bypass_en(void *data)
 
 static struct otg_notify sec_otg_notify = {
 	.vbus_drive	= otg_accessory_power,
-	/* a52sxq: reverse bypass is S26-only; not in the physwizz usb_notify core used here */
+	/* a73xq: reverse bypass is S26-only; not in the physwizz usb_notify core used here */
 	.set_host = qcom_set_host,
 	.set_peripheral	= qcom_set_peripheral,
 	.get_gadget_speed = qcom_get_gadget_speed,

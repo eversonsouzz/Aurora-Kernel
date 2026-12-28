@@ -1,5 +1,5 @@
 # Legacy FastRPC driver (5.4 ABI: /dev/adsprpc-smd, /dev/adsprpc-smd-secure) for
-# the Qualcomm 6.12 BSP. Base: redwood-6.12 modules/adsprpc; a52sxq changes in NOTES.md.
+# the Qualcomm 6.12 BSP. Base: redwood-6.12 modules/adsprpc; a73xq changes in NOTES.md.
 # SOCINCLUDE = -I<soc-repo>/include -I<soc-repo>/include/uapi (build.sh sets it):
 # the soc-repo headers must come before the ACK ones.
 LINUXINCLUDE := $(SOCINCLUDE) $(LINUXINCLUDE)

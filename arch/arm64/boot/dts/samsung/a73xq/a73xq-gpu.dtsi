@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Samsung Galaxy A52s 5G (a52sxq, SM7325 yupik): Adreno 642L / KGSL for Qualcomm's 6.12 base
+ * Samsung Galaxy A73 5G (a73xq, SM7325 yupik): Adreno 642L / KGSL for Qualcomm's 6.12 base
  * (bsp612/out/dist/dtb/yupik.dtb, downstream 6.12 bindings).
  *
  * WHY THE WHOLE GPU IS HERE: the 6.12 yupik base only has an empty stub
@@ -13,7 +13,7 @@
  *
  * SOURCE OF VALUES: structure = Qualcomm's 6.12 yupik-gpu.dtsi + yupik-gpu-pwrlevels.dtsi (as
  * carried by the redwood-6.12 SM7325 port); every number was then compared with the node the
- * phone boots on 5.4 (downstream-dt/a52sxq-r02.dts) by ./dt-verify.sh: registers, interrupt,
+ * phone boots on 5.4 (downstream-dt/a73xq-r02.dts) by ./dt-verify.sh: registers, interrupt,
  * clocks, chipid, bus tables, all 5 speed bins / power levels / ACD levels, mempools, iommu
  * SIDs, GMU, zap memory region are identical. Samsung does not override anything inside the
  * GPU node (revisions r00..r04 all take Qualcomm's yupik-gpu.dtsi unchanged; the Samsung
@@ -38,7 +38,7 @@
  *
  * Needs: dt-bindings gcc-sc7280, gpucc-sc7280, interconnect qcom,yupik, arm-gic,
  * rpmh-regulator-levels (all already included by yupik.dtsi). ./dt-verify.sh also writes a
- * preprocessed, literal-number copy (out/a52sxq-gpu.pp.dtso) for a plain-dtc overlay build.
+ * preprocessed, literal-number copy (out/a73xq-gpu.pp.dtso) for a plain-dtc overlay build.
  */
 
 #define MHZ_TO_KBPS(mhz, w) ((mhz * 1000000 * w) / (1024))

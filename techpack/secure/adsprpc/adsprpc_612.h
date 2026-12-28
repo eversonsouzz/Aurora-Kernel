@@ -33,7 +33,7 @@
 #define SERVREG_NOTIF_SERVICE_STATE_UNINIT_V01	SERVREG_SERVICE_STATE_UNINIT
 
 /*
- * a52sxq: the 5.4 driver read ION_FLAG_SECURE from the ION buffer to route a
+ * a73xq: the 5.4 driver read ION_FLAG_SECURE from the ION buffer to route a
  * secure buffer to the secure SMMU context bank. The 6.12 qcom heaps have no
  * get_flags op (dma_buf_get_flags() then returns 0 flags), but every qcom
  * heap buffer carries its VM permission list in mem-buf: a buffer that HLOS

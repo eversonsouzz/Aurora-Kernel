@@ -12,7 +12,7 @@ static struct task_struct *adci_task;
 static void wait_to_die(void)
 {
 	for (;;) {
-		/* a52sxq: TASK_IDLE, not TASK_UNINTERRUPTIBLE: this finished thread parks here until
+		/* a73xq: TASK_IDLE, not TASK_UNINTERRUPTIBLE: this finished thread parks here until
 		 * kthread_stop(), possibly forever; uninterruptible it trips hung_task_panic (6.12 run
 		 * ab-s66) and counts towards the load average. Same semantics otherwise. */
 		set_current_state(TASK_IDLE);

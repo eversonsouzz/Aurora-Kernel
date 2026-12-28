@@ -17,7 +17,7 @@
 #include <asoc/wcdcal-hwdep.h>
 
 /*
- * a52sxq: the calibration hwdep (/dev/snd/hwC0D1000, WCD9XXX_CODEC_HWDEP_NODE)
+ * a73xq: the calibration hwdep (/dev/snd/hwC0D1000, WCD9XXX_CODEC_HWDEP_NODE)
  * is built unconditionally, as on the stock 5.4 kernel (CONFIG_AUDIO_QGKI=y
  * there). The donor compiled it out without CONFIG_AUDIO_QGKI, so the audio
  * HAL's hw_util_open() failed with ENOENT on 6.12.

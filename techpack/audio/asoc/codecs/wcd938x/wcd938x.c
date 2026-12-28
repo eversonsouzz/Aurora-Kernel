@@ -3670,7 +3670,7 @@ static const struct snd_soc_dapm_widget wcd938x_dapm_widgets[] = {
 };
 
 /*
- * a52sxq: the analog mics feed the ADCs directly again, as in the 5.4 driver. The 6.12 driver
+ * a73xq: the analog mics feed the ADCs directly again, as in the 5.4 driver. The 6.12 driver
  * put AMICn_MIXER switches (for VA capture) in that path; the phone's 5.4 mixer_paths.xml never
  * sets them, so capture got no data (2026-11-14, rec-main-mic loop on TX_CODEC_DMA_TX_3).
  */
@@ -4352,7 +4352,7 @@ struct wcd938x_pdata *wcd938x_populate_dt_data(struct device *dev)
 
 	wcd938x_dt_parse_micbias_info(dev, &pdata->micbias);
 
-	/* a52sxq: Samsung imp-table (DT `imp-table` + `#list-imp-cells`, else Samsung's defaults) */
+	/* a73xq: Samsung imp-table (DT `imp-table` + `#list-imp-cells`, else Samsung's defaults) */
 	{
 		static const struct wcd938x_gain_table default_table[MAX_IMPEDANCE_TABLE] = {
 			{    0,       0, 6},
@@ -4692,7 +4692,7 @@ err_lock_init:
 	mutex_destroy(&wcd938x->micb_lock);
 	mutex_destroy(&wcd938x->wakeup_lock);
 err:
-	/* a52sxq: every path here comes after the static supply enable. The
+	/* a73xq: every path here comes after the static supply enable. The
 	 * supplies are devm; leaving them enabled makes regulator_put WARN and
 	 * leaks one enable per probe deferral. */
 	msm_cdc_disable_static_supplies(dev, wcd938x->supplies,

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Samsung ARGOS node for the a52sxq 6.12 board tree (OneUI vendor argosd + sec_argos.ko).
+ * Samsung ARGOS node for the a73xq 6.12 board tree (OneUI vendor argosd + sec_argos.ko).
  *
- * Content = 5.4 arch/arm64/boot/dts/samsung/a52/a52sxq/a52sxq_kor_single_w00_r02.dts
+ * Content = 5.4 arch/arm64/boot/dts/samsung/a52/a73xq/a73xq_kor_single_w00_r02.dts
  * fragment@84 (r00 and r01 identical), in source order boot_device@1..@7.
  *
  * WHY IT IS NEEDED: the stock /vendor/bin/argosd opendir()s /proc/device-tree/soc/argos first

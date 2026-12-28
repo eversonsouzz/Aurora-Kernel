@@ -1,5 +1,5 @@
 #!/bin/bash
-# Offline QEMU smoke test (bsp612 GKI Image, QEMU virt, no phone) of a52sxq_vrr_state.ko (vrr_state + panel_vcom_type).
+# Offline QEMU smoke test (bsp612 GKI Image, QEMU virt, no phone) of a73xq_vrr_state.ko (vrr_state + panel_vcom_type).
 # QEMU has no panel: the phone's lcd.ko (from the rbich45 plan) + fakepanel.ko (lcd_device_register("panel"))
 # stand in for msm_drm's ss_create_sysfs(). Checks load without a panel (retry), late attach, "\n" content,
 # 0444 + write refused, rmmod while attached, panel removed first, existing vrr_state left alone, give-up,
@@ -14,7 +14,7 @@ python3 "$S/ko2symvers.py" "$Q/fakepanel/lcd.symvers" "$LCD" >/dev/null
 EXTRA_SYMVERS="$Q/fakepanel/lcd.symvers" "$S/build.sh" "$Q/fakepanel" >/dev/null
 ( cd "$WORK" && zcat "$TOP/pmos-kodiak/binaries/initramfs.cpio.gz" | cpio -id --quiet bin/busybox lib/ld-musl-aarch64.so.1 2>/dev/null )
 cp "$WORK/bin/busybox" "$WORK/rd/bin/"; cp "$WORK/lib/ld-musl-aarch64.so.1" "$WORK/rd/lib/"
-cp "$V/out/a52sxq_vrr_state.ko" "$Q/fakepanel/out/fakepanel.ko" "$WORK/rd/"; cp "$LCD" "$WORK/rd/lcd.ko"
+cp "$V/out/a73xq_vrr_state.ko" "$Q/fakepanel/out/fakepanel.ko" "$WORK/rd/"; cp "$LCD" "$WORK/rd/lcd.ko"
 cp "$Q/init.sh" "$WORK/rd/init"; chmod +x "$WORK/rd/init" "$WORK/rd/bin/"*
 ( cd "$WORK/rd" && find . | cpio -o -H newc -R 0:0 --quiet | gzip -9 ) > "$WORK/rd.cpio.gz"
 QM=(qemu-system-aarch64 -machine virt,virtualization=on,gic-version=3 -cpu max -smp 4 -m 2G -nographic -no-reboot)
@@ -29,15 +29,15 @@ chk "SMK: tries-before-panel: 1" "retry message once"
 chk "SMK: fakepanel rc=0" "lcd.ko + fake panel load"
 chk "SMK: ls -r--r--r-- .* /sys/class/lcd/panel/vrr_state" "vrr_state 0444"
 chk "SMK: readlink /sys/devices/virtual/lcd/panel" "panel device at /sys/devices/virtual/lcd/panel"
-chk "SMK: bytes=1 od=\[ \\\\n\]" "content is exactly \"\\n\" (stock A528BXXU5FWK4)"
+chk "SMK: bytes=1 od=\[ \\\\n\]" "content is exactly \"\\n\" (stock A736BXXUAGYH8)"
 chk "SMK: write rc=1" "write refused"
 chk "SMK: ls -r--r--r-- .* /sys/class/lcd/panel/panel_vcom_type" "panel_vcom_type 0444"
-chk "SMK: vcom bytes=2 od=\[ 0 \\\\n\]" "panel_vcom_type is exactly \"0\\n\" (stock A528BXXU5FWK4)"
+chk "SMK: vcom bytes=2 od=\[ 0 \\\\n\]" "panel_vcom_type is exactly \"0\\n\" (stock A736BXXUAGYH8)"
 chk "SMK: vcom write rc=1 after=\[0\]" "panel_vcom_type write refused"
 chk "SMK: bytes after write=1" "content unchanged after write"
 chk "SMK: init-like chmod/chown rc=0 bytes=1" "init's chown/chmod 0440 works"
-chk "a52sxq_vrr_state: added /sys/class/lcd/panel/panel_vcom_type \(after [0-9]+ lookups\)" "late attach logged"
-chk "a52sxq_vrr_state: added /sys/class/lcd/panel/vrr_state \(after [0-9]+ lookups\)" "late attach logged (vrr_state)"
+chk "a73xq_vrr_state: added /sys/class/lcd/panel/panel_vcom_type \(after [0-9]+ lookups\)" "late attach logged"
+chk "a73xq_vrr_state: added /sys/class/lcd/panel/vrr_state \(after [0-9]+ lookups\)" "late attach logged (vrr_state)"
 chk "SMK: rmmod1 rc=0 present=0" "rmmod removes both nodes"
 chk "SMK: present2=2 bytes=1" "attach with panel already present"
 chk "SMK: rmmod panel-first rc=0" "panel unregistered while attached"

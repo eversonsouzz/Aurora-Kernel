@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /*
  * Kernel API that changed between 5.4 (msm-5.4 QGKI) and the Qualcomm 6.12
- * BSP under the A52s camera techpack. Force-included into every camera
+ * BSP under the A73 camera techpack. Force-included into every camera
  * source file by Kbuild. What cannot be expressed here is done by
  * port612.py.
  */
@@ -123,7 +123,7 @@ static inline void cam_dma_buf_vunmap(struct dma_buf *buf, void *vaddr)
 }
 
 /*
- * The A52s has an AMOLED panel and no SPMI WLED; the flash is the SM5714.
+ * The A73 has an AMOLED panel and no SPMI WLED; the flash is the SM5714.
  * The 6.12 WLED driver does not offer wled_flash_led_prepare() to modules.
  */
 #define wled_flash_led_prepare(trigger, options, max_current) (-ENODEV)

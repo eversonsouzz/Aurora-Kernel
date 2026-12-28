@@ -83,7 +83,7 @@ struct msm_pinctrl {
 	DECLARE_BITMAP(dual_edge_irqs, MAX_NR_GPIO);
 	DECLARE_BITMAP(enabled_irqs, MAX_NR_GPIO);
 	DECLARE_BITMAP(skip_wake_irqs, MAX_NR_GPIO);
-	/* a52sxq: wakeirq_map GPIOs the board DT took off the wakeup parent (soc->no_wake_gpios) */
+	/* a73xq: wakeirq_map GPIOs the board DT took off the wakeup parent (soc->no_wake_gpios) */
 	DECLARE_BITMAP(no_wake_irqs, MAX_NR_GPIO);
 	DECLARE_BITMAP(disabled_for_mux, MAX_NR_GPIO);
 	DECLARE_BITMAP(ever_gpio, MAX_NR_GPIO);
@@ -1659,7 +1659,7 @@ static void msm_gpio_irq_handler(struct irq_desc *desc)
 }
 
 /*
- * a52sxq: honour soc->no_wake_gpios (yupik: the board DT's "wakeup-disabled-gpios") as the
+ * a73xq: honour soc->no_wake_gpios (yupik: the board DT's "wakeup-disabled-gpios") as the
  * 5.4 pinctrl-msm did. 0 = Qualcomm 6.12 behaviour (every wakeirq_map GPIO goes to the PDC).
  * Read once at probe.
  */
@@ -1682,7 +1682,7 @@ static int msm_gpio_wakeirq(struct gpio_chip *gc,
 	*parent = GPIO_NO_WAKE_IRQ;
 	*parent_type = IRQ_TYPE_EDGE_RISING;
 
-	/* a52sxq: like a GPIO without a wakeirq_map entry: TLMM summary IRQ only */
+	/* a73xq: like a GPIO without a wakeirq_map entry: TLMM summary IRQ only */
 	if (test_bit(child, pctrl->no_wake_irqs))
 		return 0;
 
@@ -1789,7 +1789,7 @@ static int msm_gpio_init(struct msm_pinctrl *pctrl)
 			set_bit(gpio, pctrl->skip_wake_irqs);
 		}
 		/*
-		 * a52sxq: as 5.4 msm_gpio_init(): GPIOs on the SoC driver's no-wake list stay on
+		 * a73xq: as 5.4 msm_gpio_init(): GPIOs on the SoC driver's no-wake list stay on
 		 * the TLMM summary IRQ and are not wakeup capable through the PDC.
 		 */
 		for (i = 0; skip && no_wake_gpios && i < pctrl->soc->n_no_wake_gpios; i++) {
@@ -2135,7 +2135,7 @@ int msm_gpio_mpm_wake_set(unsigned int gpio, bool enable)
 	raw_spin_lock_irqsave(&msm_pinctrl_data->lock, flags);
 
 	/*
-	 * a52sxq: only SoCs with a wakeup-present bit keep the wake enable in the GPIO's own
+	 * a73xq: only SoCs with a wakeup-present bit keep the wake enable in the GPIO's own
 	 * INTR_CFG. Without one (yupik: bit 0 = INTR_ENABLE) the test below read the per-GPIO
 	 * register for nothing: on a TZ-owned GPIO (qcom,gpios-reserved 48-51, 56-59, four of
 	 * them on Samsung's wakeup-disabled-gpios list) that read resets the SoC, and on an

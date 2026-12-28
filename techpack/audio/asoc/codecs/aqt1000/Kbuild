@@ -19,19 +19,19 @@ ifeq ($(KERNEL_BUILD), 0)
 
 	ifeq ($(CONFIG_ARCH_SDM670), y)
 		include $(AUDIO_ROOT)/config/sdm670auto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/sdm670autoconf.h
 	endif
 
 	ifeq ($(CONFIG_ARCH_SM8150), y)
 		include $(AUDIO_ROOT)/config/sm8150auto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/sm8150autoconf.h
 	endif
 
 	ifeq ($(CONFIG_ARCH_SDMSHRIKE), y)
 		include $(AUDIO_ROOT)/config/sm8150auto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/sm8150autoconf.h
 	endif
 endif

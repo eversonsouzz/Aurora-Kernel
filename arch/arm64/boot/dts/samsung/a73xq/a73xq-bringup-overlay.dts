@@ -9,7 +9,7 @@
  * reach userspace/ADB while keeping pstore/ramoops (last_kmsg) alive in the stock 5.4 layout
  * (1 MiB @ 0xf0b00000, 0x40000 zones).
  *
- * Intentionally excluded in Phase 1.5 (zero I2C/SPI/GPIO conflicts with A52s peripherals):
+ * Intentionally excluded in Phase 1.5 (zero I2C/SPI/GPIO conflicts with A73 peripherals):
  *   - No display (msm_drm) — L8C/L13C left untouched so continuous splash stays as ABL left it
  *   - No touch (Synaptics S3908 / STM), IFPMIC (S2MU106 / SM5714), audio, fingerprint, NFC, camera
  *
@@ -38,7 +38,7 @@
  * A73 5.4 memory map (verified against live dmesg-ramoops on SM-A736B rev 8):
  *   adsp@86700000           0x84700000 + 0x4800000 (72 MiB)
  *   cvp@8b200000            0x8b200000 + 0x0500000 (5 MiB)
- *   removed_region@c0000000 0xc0000000 + 0x7d00000 (125 MiB; A52s uses 0x6a00000)
+ *   removed_region@c0000000 0xc0000000 + 0x7d00000 (125 MiB; A73 uses 0x6a00000)
  *   qseecom_region          0x1c00000 (28 MiB)
  *   qseecom_ta_region       0x2000000 (32 MiB)
  *   ramoops@F0B00000        0xf0b00000 + 0x100000 (1 MiB, 0x40000 zones — stock 5.4 layout)
@@ -64,7 +64,7 @@
 /*
  * A73 QSEECOM / ioncompat DMA-heap CMA pool sizes (from a73xq_eur_open_w00_r02.dts):
  *   qseecom_mem    = 28 MiB (0x1c00000; 6.12 yupik base is 20 MiB)
- *   qseecom_ta_mem = 32 MiB (0x2000000; A52s and 6.12 yupik base are 16 MiB — keep A73 32 MiB!)
+ *   qseecom_ta_mem = 32 MiB (0x2000000; A73 and 6.12 yupik base are 16 MiB — keep A73 32 MiB!)
  * Other active ioncompat backing regions (user_contig_mem 16 MiB, audio_cma_mem 28 MiB,
  * secure_display_memory 140 MiB, adsp_mem 12 MiB) and TZ nodes (qcom_qseecom, qtee_shmbridge,
  * qcom_smcinvoke, qcom_cedev) match 6.12 yupik.dtb unchanged.
@@ -177,10 +177,10 @@
 
 /*
  * A73 RPMh regulator deltas vs Qualcomm 6.12 yupik base:
- *   - pm8350c_l2  : 1.8 V always-on on A73 (not overridden on A52s)
- *   - pm8350c_l7  : 3.3 V on A73 (touch IO rail; 3.0 V on A52s), no boot-on
- *   - pm8350c_l12 : 1.8 V always-on (same as A52s)
- *   - pm7325_s1   : min 1.856 V (same as A52s)
+ *   - pm8350c_l2  : 1.8 V always-on on A73 (not overridden on A73)
+ *   - pm8350c_l7  : 3.3 V on A73 (touch IO rail; 3.0 V on A73), no boot-on
+ *   - pm8350c_l12 : 1.8 V always-on (same as A73)
+ *   - pm7325_s1   : min 1.856 V (same as A73)
  *   - L8C / L13C  : deliberately untouched in Phase 1 (no display consumer yet)
  */
 &pm8350c_l2 {
@@ -330,7 +330,7 @@
 		nvmem-cell-names = "restart_reason";
 	};
 
-	/* A73 volume-up key: pm7325 gpio 6, active low, debounce 15 ms (same as A52s) */
+	/* A73 volume-up key: pm7325 gpio 6, active low, debounce 15 ms (same as A73) */
 	a73_gpio_keys: gpio_keys {
 		compatible = "gpio-keys";
 		label = "gpio-keys";
@@ -393,7 +393,7 @@
 /*
  * A73 microSD slot (a73xq_eur_open_w00_r02.dts:3731-3743 + override 6459-6461):
  *   VDD    = L9C (2.96 V), VDD-IO = L6C (1.8..2.96 V)
- *   CD pin = TLMM gpio91 (0x5b), active-high (0x0; A52s uses 0x1)
+ *   CD pin = TLMM gpio91 (0x5b), active-high (0x0; A73 uses 0x1)
  */
 &sdhc_2 {
 	pinctrl-names = "default", "sleep";

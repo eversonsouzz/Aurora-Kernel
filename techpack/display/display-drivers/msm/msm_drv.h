@@ -153,7 +153,7 @@ enum msm_mdp_plane_property {
 	PLANE_PROP_FP16_UNMULT,
 	PLANE_PROP_UCSC_UNMULT,
 	PLANE_PROP_UCSC_ALPHA_DITHER,
-	/* a52sxq: LineageOS 5.4 FOD layer flag (set from the zpos bit, see sde_plane.c) */
+	/* a73xq: LineageOS 5.4 FOD layer flag (set from the zpos bit, see sde_plane.c) */
 	PLANE_PROP_FOD,
 
 	/* enum/bitmask properties */

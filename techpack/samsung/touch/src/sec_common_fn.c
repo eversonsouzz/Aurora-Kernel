@@ -591,7 +591,7 @@ void sec_input_gesture_report(struct device *dev, int id, int x, int y)
 	pdata->gesture_y = y;
 
 	/*
-	 * a52sxq (2026-11-23): as the 5.4 driver of this phone, report the gesture key for EVERY sponge
+	 * a73xq (2026-11-23): as the 5.4 driver of this phone, report the gesture key for EVERY sponge
 	 * gesture (FOD press/release/out, AOD double tap, SPAY, single tap). OneUI's sysinput/framework reads
 	 * gesture_id/scrub_pos only after KEY_BLACK_UI_GESTURE; the newer tree this file came from reported it
 	 * for SINGLE_TAP only, so FOD presses never reached the fingerprint HAL under OneUI 9 (no mask circle,

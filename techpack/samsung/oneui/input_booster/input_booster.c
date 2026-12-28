@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * Samsung SEC input booster - a52sxq Linux 6.12 module port.
+ * Samsung SEC input booster - a73xq Linux 6.12 module port.
  *
- * Derived from Samsung's sm7325 (Galaxy A52s, Linux 5.4) GPL sources
+ * Derived from Samsung's sm7325 (Galaxy A73, Linux 5.4) GPL sources
  *   drivers/input/input_boost/evdev_booster.c     (MODULE_AUTHOR "hongc.shim")
  *   drivers/input/input_boost/input_booster.c
  *   drivers/input/input_boost/input_booster_qc.c
@@ -13,7 +13,7 @@
  *  - Events come from an input_handler (.events, never consumes: returns count) instead of the
  *    5.4 evdev.c patch, so the GKI Image stays unchanged. The handle is opened only once
  *    userspace already opened the device (never powers a device up by itself).
- *  - The 5.4 device tree node (a52sxq_kor_single_w00_r02 "input_booster", = the A52s 5.4 boot
+ *  - The 5.4 device tree node (a73xq_kor_single_w00_r02 "input_booster", = the A73 5.4 boot
  *    dmesg: touch head 1324800 kHz / 200 ms, tail 300 ms) is built in; 6.12 DT has none.
  *  - All booster bookkeeping runs on ONE ordered high-priority workqueue under one mutex
  *    (5.4: unbound wq with racy RCU lists). Timing, max-aggregation and release values are the
@@ -56,8 +56,8 @@ extern int sched_set_boost(int type) __weak;
 static int (*p_sched_set_boost)(int type) = sched_set_boost;
 
 /* ----------------------------------------------------------------------------------------- */
-/* Built-in copy of the 5.4 DT node (arch/arm64/boot/dts/samsung/a52/a52sxq/                  */
-/* a52sxq_kor_single_w00_r02.dts "input_booster": max_resource_count 4, max_cluster_count 3,   */
+/* Built-in copy of the 5.4 DT node (arch/arm64/boot/dts/samsung/a52/a73xq/                  */
+/* a73xq_kor_single_w00_r02.dts "input_booster": max_resource_count 4, max_cluster_count 3,   */
 /* cpu_cluster_policy "7,4,0", ib_release_values "-1,0,-2,0", allowed_resources "0,1,2,3").    */
 /* Index == input_booster,type (the 5.4 code indexes ib_device_trees by device type).          */
 
@@ -89,7 +89,7 @@ static const int device_count = MAX_DEVICE_TYPE_NUM;
 static unsigned int debug_flag;
 static unsigned int enable_event_booster = INIT_ZERO;
 static int send_ev_enable;
-static unsigned int u_ib_mode;		/* ib_mode_state: not on the 5.4 A52s, see README */
+static unsigned int u_ib_mode;		/* ib_mode_state: not on the 5.4 A73, see README */
 static int level_value = IB_MAX;
 
 /* ----------------------------------------------------------------------------------------- */
@@ -1033,5 +1033,5 @@ module_init(input_booster_init);
 module_exit(input_booster_exit);
 
 MODULE_LICENSE("GPL");
-MODULE_AUTHOR("hongc.shim (Samsung); a52sxq 6.12 port");
-MODULE_DESCRIPTION("SEC input booster (5.4 A52s port: input handler, built-in boost tables)");
+MODULE_AUTHOR("hongc.shim (Samsung); a73xq 6.12 port");
+MODULE_DESCRIPTION("SEC input booster (5.4 A73 port: input handler, built-in boost tables)");

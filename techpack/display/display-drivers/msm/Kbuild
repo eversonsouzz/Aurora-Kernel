@@ -8,7 +8,7 @@ ifeq ($(CONFIG_ARCH_QCOM), y)
 	LINUX_INC += -include $(DISPLAY_ROOT)/config/qcomdispconf.h
 endif
 
-# a52sxq-mainline: lahaina/yupik on the 6.12 BSP. Qualcomm selects this file from the bazel
+# a73xq-mainline: lahaina/yupik on the 6.12 BSP. Qualcomm selects this file from the bazel
 # target (targets/lahaina.bzl); the plain-make path had no branch for it, so the module was
 # built with qcomdisp.conf only and lacked the display RSC driver (qcom,sde-rsc), without which
 # mdss_mdp never probes ("qcom,sde_rscc not probed yet", seen on the phone 2026-11-12).
@@ -296,13 +296,13 @@ msm_drm-$(CONFIG_DRM_MSM) += msm_atomic.o \
 CDEFINES += -DBUILD_TIMESTAMP=\"$(shell date -u +'%Y-%m-%dT%H:%M:%SZ')\"
 
 
-# ---- Samsung ss_dsi_panel framework (S23/sm8550 copy) + A52s/A73 panels (5.4 directories) ----
+# ---- Samsung ss_dsi_panel framework (S23/sm8550 copy) + A73/A73 panels (5.4 directories) ----
 # Enabled with CONFIG_DISPLAY_SAMSUNG=y on the make command line (see ../../build.sh).
 ifeq ($(CONFIG_DISPLAY_SAMSUNG), y)
 ccflags-y += -I$(DISPLAY_ROOT)/msm/samsung
 ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/panel_common_conf.h
-ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/a52sxq_conf.h
-# a52sxq: dynamic MIPI clock from the RIL band (5.4 CONFIG_DEV_RIL_BRIDGE=y). The listener is bound
+ccflags-y += -include $(DISPLAY_ROOT)/msm/samsung/a73xq_conf.h
+# a73xq: dynamic MIPI clock from the RIL band (5.4 CONFIG_DEV_RIL_BRIDGE=y). The listener is bound
 # with symbol_get() (ss_dsi_panel_common.c), so msm_drm gets no dependency on dev_ril_bridge.ko.
 # Header: samsung/linux/dev_ril_bridge.h = copy of drivers612/conn/rild/drb/include/linux/.
 ccflags-y += -DCONFIG_DEV_RIL_BRIDGE_MODULE=1

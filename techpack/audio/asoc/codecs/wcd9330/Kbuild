@@ -18,7 +18,7 @@ endif
 ifeq ($(KERNEL_BUILD), 0)
 	ifeq ($(CONFIG_ARCH_MDM9607), y)
 		include $(AUDIO_ROOT)/config/mdm9607auto.conf
-		# export (a52sxq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
+		# export (a73xq: export-all makes GNU make 4.4 expand every kbuild variable per $(shell); the .conf lines export themselves)
 		INCS    +=  -include $(AUDIO_ROOT)/config/mdm9607autoconf.h
 	endif
 endif

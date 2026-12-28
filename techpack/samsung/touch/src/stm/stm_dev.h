@@ -582,7 +582,7 @@ struct stm_ts_data {
 
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
 	struct notifier_block vbus_nb;
-	struct delayed_work vbus_bind_work;	/* a52sxq 6.12: late binding to vbus_notifier.ko */
+	struct delayed_work vbus_bind_work;	/* a73xq 6.12: late binding to vbus_notifier.ko */
 	int vbus_bind_tries;
 	bool vbus_bound;
 #endif	
@@ -591,7 +591,7 @@ struct stm_ts_data {
 	struct delayed_work work_read_functions;
 	struct delayed_work reset_work;
 	struct delayed_work work_read_info;
-	/* a52sxq 6.12: one late re-check when the fw bin was not readable at (first-stage) probe */
+	/* a73xq 6.12: one late re-check when the fw bin was not readable at (first-stage) probe */
 	struct delayed_work work_fw_recheck;
 	bool fw_bin_missing;
 	u8 fw_recheck_retry;

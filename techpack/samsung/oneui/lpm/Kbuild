@@ -1,1 +1,1 @@
-obj-m := a52sxq_lpm_nodes.o
+obj-m := a73xq_lpm_nodes.o

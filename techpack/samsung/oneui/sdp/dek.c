@@ -1277,7 +1277,7 @@ static ssize_t dek_read_log(struct file *file, char __user *buffer, size_t len, 
 		DEK_LOGD("process %i (%s) going to sleep\n",
 				current->pid, current->comm);
 		flag = 0;
-		/* a52sxq 6.12: 5.4 ignores a signal here and returns 0 bytes, which a stdio reader takes for EOF */
+		/* a73xq 6.12: 5.4 ignores a signal here and returns 0 bytes, which a stdio reader takes for EOF */
 		if (wait_event_interruptible(wq, flag != 0))
 			return -ERESTARTSYS;
 
@@ -1289,7 +1289,7 @@ static ssize_t dek_read_log(struct file *file, char __user *buffer, size_t len, 
 		tmp = list_first_entry(&log_buffer.list, struct log_struct, list);
 		memcpy(&log_buf, tmp->buf, tmp->len);
 		log_buf_len = tmp->len;
-		if (log_buf_len > len)	/* a52sxq 6.12: 5.4 copies the whole record whatever the caller's buffer size */
+		if (log_buf_len > len)	/* a73xq 6.12: 5.4 copies the whole record whatever the caller's buffer size */
 			log_buf_len = len;
 		list_del(&tmp->list);
 		kfree(tmp);
@@ -1413,7 +1413,7 @@ static struct miscdevice dek_misc_log = {
 		.fops = &dek_fops_log,
 };
 
-/* a52sxq 6.12 module: same objects as the 5.4 dek_init(), set up before the nodes appear, with unwinding */
+/* a73xq 6.12 module: same objects as the 5.4 dek_init(), set up before the nodes appear, with unwinding */
 int dek_init(void)
 {
 	int ret;
@@ -1487,7 +1487,7 @@ void dek_log_purge(void)
 
 void dek_exit(void)
 {
-	/* a52sxq 6.12 module: the built-in 5.4 driver never unloads; undo dek_init() */
+	/* a73xq 6.12 module: the built-in 5.4 driver never unloads; undo dek_init() */
 	dek_remove_sysfs(dek_misc_req.this_device, dek_misc_log.this_device);
 	misc_deregister(&dek_misc_log);
 	misc_deregister(&dek_misc_req);

@@ -47,7 +47,7 @@ static int is_nfc_logger_init;
 static int is_buf_full;
 static int g_log_max_count = -1;
 static void (*print_nfc_status)(void);
-static struct proc_dir_entry *g_entry;	/* a52sxq 6.12: was global */
+static struct proc_dir_entry *g_entry;	/* a73xq 6.12: was global */
 
 /* set max log count, if count is -1, no limit */
 void nfc_logger_set_max_count(int count)
@@ -236,7 +236,7 @@ void nfc_logger_deinit(void)
 
 	proc_remove(g_entry);
 	g_entry = NULL;
-	is_nfc_logger_init = 0;	/* a52sxq 6.12: no logging into a removed entry */
+	is_nfc_logger_init = 0;	/* a73xq 6.12: no logging into a removed entry */
 }
 
 #ifdef CONFIG_SEC_NFC_LOGGER_ADD_ACPM_LOG

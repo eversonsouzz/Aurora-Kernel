@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
 
-# a52sxq: Qualcomm's soc-repo headers (qcom_scm.h, qcom-io-pgtable.h, ...) must be found
+# a73xq: Qualcomm's soc-repo headers (qcom_scm.h, qcom-io-pgtable.h, ...) must be found
 # before the common kernel's. SOCINCLUDE is passed by build.sh.
 LINUXINCLUDE := $(SOCINCLUDE) $(LINUXINCLUDE)
 
@@ -17,9 +17,9 @@ ifeq ($(CONFIG_QTI_QUIN_GVM),)
 	endif
 endif
 
-# a52sxq: the donor tag has no gki_*.conf for lahaina/yupik (only *_gpuconf fragments).
+# a73xq: the donor tag has no gki_*.conf for lahaina/yupik (only *_gpuconf fragments).
 ifneq ($(filter y,$(CONFIG_ARCH_LAHAINA) $(CONFIG_ARCH_YUPIK)),)
-	include $(KGSL_PATH)/config/gki_a52sxq.conf
+	include $(KGSL_PATH)/config/gki_a73xq.conf
 endif
 ifeq ($(CONFIG_ARCH_WAIPIO), y)
 	include $(KGSL_PATH)/config/gki_waipiodisp.conf

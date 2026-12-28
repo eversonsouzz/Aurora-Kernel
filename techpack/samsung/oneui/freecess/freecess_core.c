@@ -6,16 +6,16 @@
  * Description: Use to thaw process from state 'D'
  * Author: chao.gu@samsung.com
  *
- * Module build for GKI android16-6.12 (a52sxq): the S26 6.12 freecess.c (version negotiation with
+ * Module build for GKI android16-6.12 (a73xq): the S26 6.12 freecess.c (version negotiation with
  * cgroup2/cgroup1 mode) with these differences:
- *  - loadable module (S26 and the 5.4 A52s kernel have it built in), init/exit of the pkg and hook parts
+ *  - loadable module (S26 and the 5.4 A73 kernel have it built in), init/exit of the pkg and hook parts
  *    from here, real errnos from init
  *  - a report for a mod whose framework port is not bound yet is dropped before it is built. The
  *    Samsung code unicasts it to portid 0 = the kernel socket itself, which lands in recv_handler and
  *    logs "freecess--uid: 0, permission denied" for every report until the framework says hello.
  *  - counters in /sys/module/freecess/parameters (read-only) for on-phone checks
  *  - param max_version (default 1): the highest kernel version to answer with. 1 = cgroup v1 freezer
- *    (/dev/freezer/frozen), what the 5.4 A52s kernel answers and what the OneUI 9 port has always run
+ *    (/dev/freezer/frozen), what the 5.4 A73 kernel answers and what the OneUI 9 port has always run
  *    with; 2 = cgroup2 freezer (the framework then freezes through cgroup.freeze); 6 = cgroup2 + "one
  *    freezer" (the full S26 negotiation). The framework accepts exactly 1, 2 and 6.
  *  - the framework's port is taken from the netlink sender (NETLINK_CB(skb).portid), not from the
@@ -52,7 +52,7 @@ static int FREECESS_KERNEL_VERSION = 2;
 module_param_named(kernel_version, FREECESS_KERNEL_VERSION, int, 0444);
 static int max_version = 1;
 module_param(max_version, int, 0444);
-MODULE_PARM_DESC(max_version, "highest kernel version to answer: 1 cgroup v1 freezer as the 5.4 A52s kernel (default), 2 cgroup2, 6 cgroup2 + one freezer (S26)");
+MODULE_PARM_DESC(max_version, "highest kernel version to answer: 1 cgroup v1 freezer as the 5.4 A73 kernel (default), 2 cgroup2, 6 cgroup2 + one freezer (S26)");
 static bool debug;
 module_param(debug, bool, 0644);
 

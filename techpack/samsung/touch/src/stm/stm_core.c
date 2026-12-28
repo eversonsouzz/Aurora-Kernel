@@ -10,7 +10,7 @@
  */
 
 #include "stm_dev.h"
-#include <linux/a52sxq_userspace.h>
+#include <linux/a73xq_userspace.h>
 
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
 static void stm_ts_vbus_bind_work(struct work_struct *work);
@@ -1848,9 +1848,9 @@ static void stm_ts_status_event(struct stm_ts_data *ts, u8 *event_buff)
 	} else if (p_event_status->stype == STM_TS_EVENT_STATUSTYPE_VENDORINFO) {
 		if (ts->plat_data->support_ear_detect) {
 			if (p_event_status->status_id == 0x6A) {
-				if (a52sxq_userspace_is_samsung()) {
+				if (a73xq_userspace_is_samsung()) {
 					/*
-					 * a52sxq.userspace=samsung (One UI): Samsung's 5.4 behaviour. The IC's raw
+					 * a73xq.userspace=samsung (One UI): Samsung's 5.4 behaviour. The IC's raw
 					 * value on every event, also with a finger down: the stock sensor HAL and
 					 * One UI's "Ear Hover Proximity (ProToS)" do the interpretation.
 					 */
@@ -2435,7 +2435,7 @@ int stm_ts_stop_device(void *data)
 
 	disable_irq(ts->irq);
 	/*
-	 * a52sxq 6.12: balance the enable_irq_wake() taken on LPM entry (stm_ts_set_lowpowermode).
+	 * a73xq 6.12: balance the enable_irq_wake() taken on LPM entry (stm_ts_set_lowpowermode).
 	 * A reset in LPM came through here without it and leaked wake depth; the 6.12 TLMM
 	 * (IRQCHIP_ENABLE_WAKEUP_ON_SUSPEND) then re-enables the disabled, wake-armed IRQ at suspend.
 	 */
@@ -2773,14 +2773,14 @@ error_allocate_mem:
  */
 #define STM_TS_VBUS_BIND_MS	2000
 
-extern int a52sxq_vbus_notifier_register(struct notifier_block *nb,
+extern int a73xq_vbus_notifier_register(struct notifier_block *nb,
 		notifier_fn_t notifier, vbus_notifier_device_t listener) __weak;
-extern int a52sxq_vbus_notifier_unregister(struct notifier_block *nb) __weak;
+extern int a73xq_vbus_notifier_unregister(struct notifier_block *nb) __weak;
 static int (*p_stm_vbus_reg)(struct notifier_block *nb,
 		notifier_fn_t notifier, vbus_notifier_device_t listener) =
-	a52sxq_vbus_notifier_register;
+	a73xq_vbus_notifier_register;
 static int (*p_stm_vbus_unreg)(struct notifier_block *nb) =
-	a52sxq_vbus_notifier_unregister;
+	a73xq_vbus_notifier_unregister;
 
 static void stm_ts_vbus_bind_work(struct work_struct *work)
 {
@@ -2873,7 +2873,7 @@ int stm_ts_probe(struct stm_ts_data *ts)
 	static int deferred_flag = 0;
 
 	/*
-	 * a52sxq 6.12: the 5.4 driver always failed its first probe with -EPROBE_DEFER.
+	 * a73xq 6.12: the 5.4 driver always failed its first probe with -EPROBE_DEFER.
 	 * A deferred device is only retried when some other driver binds afterwards, so
 	 * on a quiet system (test ramdisk, late insmod) the touchscreen would never probe.
 	 * The deferral is now opt-in: stm_ts.defer_first_probe=1 restores the 5.4 behaviour.
@@ -2929,7 +2929,7 @@ int stm_ts_probe(struct stm_ts_data *ts)
 	sec_input_register_notify(&ts->stm_input_nb, stm_touch_notify_call, 1);
 #endif
 #if IS_ENABLED(CONFIG_VBUS_NOTIFIER)
-	/* a52sxq 6.12: vbus_notifier.ko loads after this driver; bind when it is there */
+	/* a73xq 6.12: vbus_notifier.ko loads after this driver; bind when it is there */
 	schedule_delayed_work(&ts->vbus_bind_work, msecs_to_jiffies(STM_TS_VBUS_BIND_MS));
 #endif
 
@@ -2946,7 +2946,7 @@ int stm_ts_probe(struct stm_ts_data *ts)
 	if (!ts->plat_data->shutdown_called)
 		schedule_delayed_work(&ts->work_read_info, msecs_to_jiffies(50));
 
-	/* a52sxq 6.12: probe ran before /vendor/firmware was mounted; look at the bin once later */
+	/* a73xq 6.12: probe ran before /vendor/firmware was mounted; look at the bin once later */
 	if (ts->fw_bin_missing && !ts->plat_data->shutdown_called)
 		schedule_delayed_work(&ts->work_fw_recheck, msecs_to_jiffies(STM_TS_FW_RECHECK_MS));
 

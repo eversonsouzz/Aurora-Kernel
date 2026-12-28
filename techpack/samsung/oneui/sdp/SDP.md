@@ -3,7 +3,7 @@
 State 2026-11-22: built against bsp612, QEMU-tested on the bsp612 GKI Image (PASS).
 **Not loaded on a phone, not run against the real framework.**
 
-`sdp_dek.ko` = the 5.4 A52s kernel's `security/sdp` driver (`CONFIG_SDP=y`; Lineage tree and
+`sdp_dek.ko` = the 5.4 A73 kernel's `security/sdp` driver (`CONFIG_SDP=y`; Lineage tree and
 bone-machine tree are identical for these files) as one loadable module:
 
 | 5.4 object | what it is | in the module |
@@ -58,7 +58,7 @@ The port's framework is the S26 (SM-S948B) One UI 9 one. Samsung itself has empt
   No SDP engine is created for any user; Secure Folder / work profile creation has no SDP kernel call.
 - No smali in services.jar, framework.jar or knoxsdk.jar and no binary in system/vendor names
   `/dev/dek_evt`, `/dev/dek_req`, `/dev/dek_kek`, `/dev/sdp_mm` or `/dev/sdp_dlp`. The `DEK_ON_*` ioctl
-  users (`libsdp_kekm.so`, `libsdp_crypto`, `libsdp_sdk`) exist only in the old A528B firmware, not in
+  users (`libsdp_kekm.so`, `libsdp_crypto`, `libsdp_sdk`) exist only in the old A736B firmware, not in
   the port. `init.container.rc` only chowns the nodes (fails quietly when they are absent).
 - The port's `knox_kernel_compat` patch does not touch SDP (it preinstalls the root manager); `knoxpatch`
   forces three `DarManagerService` trust answers; `deknox` removes DualDAR (`dualdard`).
@@ -74,7 +74,7 @@ So for this ROM the module restores the two things the parity run flags (`sec.no
 `knox.sdp_netlink`) and puts vold's two EPM threads back into their 5.4 state (blocked in read/poll
 instead of ended). No user-visible feature of One UI 9 comes back with it, and none is lost
 without it. `/dev/dek_evt`, `/dev/dek_req` and netlink 29 are complete and tested but have no caller
-in the port; they matter only if an SDP userspace (the A528B `libsdp_*` set) were ever brought back,
+in the port; they matter only if an SDP userspace (the A736B `libsdp_*` set) were ever brought back,
 and even then "sensitive" files would still need the Image-side fscrypt work.
 
 One thing to watch on the first phone boot: vold restarts `FsHandlerThread::main()` in a loop without
@@ -84,14 +84,14 @@ bind) would spin a vold thread. Look for vold CPU and "fs_handler setPid success
 (These findings are from a static read of the smali and of `libepm.so`; vold itself was not run.)
 
 
-## 3. Differences from the 5.4 sources (all marked "a52sxq 6.12" in the code)
+## 3. Differences from the 5.4 sources (all marked "a73xq 6.12" in the code)
 
 - one `module_init` in `sdp_main.c` in the 5.4 link order instead of four built-in initcalls; real
   unwinding in `dek_init()`, and a module exit that deregisters the nodes, frees the log and zero-frees
   every key (`kek_pack_exit`);
 - API renames: `kzfree` -> `kfree_sensitive`, `getnstimeofday` -> `ktime_get_real_ts64`,
   `crypto/sha.h` -> `crypto/sha2.h`, `fallthrough;`;
-- `CONFIG_CRYPTO_FIPS` forced off inside `sdp_crypto.c` (5.4 A52s config: off), `CONFIG_FSCRYPT_SDP`
+- `CONFIG_CRYPTO_FIPS` forced off inside `sdp_crypto.c` (5.4 A73 config: off), `CONFIG_FSCRYPT_SDP`
   and `CONFIG_SDP_KEY_DUMP` are not defined;
 - netlink 28/29 receive: the message length is checked before the payload is read (5.4 reads
   `audit_status.pid` and the result struct whatever the length);

@@ -56,26 +56,26 @@ static DEFINE_SPINLOCK(suspend_lock);
 #define TAG "msm_adreno_tz: "
 
 /*
- * a52sxq (2026-11-19): on 6.12 the TZ algorithm was seen to leave a GPU that is 83 % busy on the
+ * a73xq (2026-11-19): on 6.12 the TZ algorithm was seen to leave a GPU that is 83 % busy on the
  * lowest level (broken screen, St gl 7: 61 fps at 315 MHz, 94 fps with min_freq forced to 550).
- * a52_busy_up_pct (0 = off = Qualcomm behaviour; e.g. 75): when TZ does not ask for a faster
+ * a73_busy_up_pct (0 = off = Qualcomm behaviour; e.g. 75): when TZ does not ask for a faster
  * level although busy/total of the evaluated window is at least this percentage, step one level
- * up. a52_trace=1 logs every TZ decision (rate limited). Both writable at run time:
+ * up. a73_trace=1 logs every TZ decision (rate limited). Both writable at run time:
  * /sys/module/governor_msm_adreno_tz/parameters/.
  */
-static unsigned int a52_busy_up_pct;
-module_param(a52_busy_up_pct, uint, 0644);
-static bool a52_trace;
-module_param(a52_trace, bool, 0644);
+static unsigned int a73_busy_up_pct;
+module_param(a73_busy_up_pct, uint, 0644);
+static bool a73_trace;
+module_param(a73_trace, bool, 0644);
 /*
- * a52sxq (2026-11-21): number of 32-bit words of the power level table handed to TZ at init
+ * a73xq (2026-11-21): number of 32-bit words of the power level table handed to TZ at init
  * (qcom_scm_dcvs_init_v2 size = words * 4). 5.4 on this phone passes 17 (MSM_ADRENO_MAX_PWRLEVELS
  * was 16 there: count + 16 levels = 68 bytes); this tree's header says 32, i.e. 33 words = 132
  * bytes, the only difference in what TZ receives between the two kernels. 0 = the whole array
  * (33). Read once at governor start (module load): set it in modules.options.
  */
-static unsigned int a52_tz_init_words = 17;
-module_param(a52_tz_init_words, uint, 0444);
+static unsigned int a73_tz_init_words = 17;
+module_param(a73_tz_init_words, uint, 0444);
 
 static u64 suspend_time;
 static u64 suspend_start;
@@ -430,12 +430,12 @@ static int tz_get_target_freq(struct devfreq *devfreq, unsigned long *freq)
 			priv->bin.busy_time, context_count, priv);
 	}
 
-	if (a52_trace)
-		pr_info_ratelimited(TAG "a52: level %d total %lld us busy %lld us ctx %d -> val %d (ca %d, 64 %d)\n",
+	if (a73_trace)
+		pr_info_ratelimited(TAG "a73: level %d total %lld us busy %lld us ctx %d -> val %d (ca %d, 64 %d)\n",
 			level, priv->bin.total_time, priv->bin.busy_time, context_count, val,
 			priv->ctxt_aware_enable, priv->is_64);
-	if (a52_busy_up_pct && a52_busy_up_pct <= 100 && val >= 0 && level > 0 &&
-	    priv->bin.busy_time * 100 >= priv->bin.total_time * (s64)a52_busy_up_pct)
+	if (a73_busy_up_pct && a73_busy_up_pct <= 100 && val >= 0 && level > 0 &&
+	    priv->bin.busy_time * 100 >= priv->bin.total_time * (s64)a73_busy_up_pct)
 		val = -1;
 
 	priv->bin.total_time = 0;
@@ -459,7 +459,7 @@ static int __tz_init(struct devfreq *devfreq)
 {
 	struct devfreq_msm_adreno_tz_data *priv;
 	unsigned int tz_pwrlevels[MSM_ADRENO_MAX_PWRLEVELS + 1];
-	unsigned int a52_words = ARRAY_SIZE(tz_pwrlevels);
+	unsigned int a73_words = ARRAY_SIZE(tz_pwrlevels);
 	int i, out, ret;
 	unsigned int version;
 
@@ -488,12 +488,12 @@ static int __tz_init(struct devfreq *devfreq)
 		return -EINVAL;
 	}
 
-	if (a52_tz_init_words && a52_tz_init_words <= ARRAY_SIZE(tz_pwrlevels) &&
-	    tz_pwrlevels[0] < a52_tz_init_words)
-		a52_words = a52_tz_init_words;
-	pr_info(TAG "a52: tz init table %u words (%u levels: %u %u %u ...)\n", a52_words,
+	if (a73_tz_init_words && a73_tz_init_words <= ARRAY_SIZE(tz_pwrlevels) &&
+	    tz_pwrlevels[0] < a73_tz_init_words)
+		a73_words = a73_tz_init_words;
+	pr_info(TAG "a73: tz init table %u words (%u levels: %u %u %u ...)\n", a73_words,
 		tz_pwrlevels[0], tz_pwrlevels[1], tz_pwrlevels[2], tz_pwrlevels[3]);
-	ret = tz_init(&devfreq->dev, priv, tz_pwrlevels, a52_words * sizeof(tz_pwrlevels[0]),
+	ret = tz_init(&devfreq->dev, priv, tz_pwrlevels, a73_words * sizeof(tz_pwrlevels[0]),
 			&version, sizeof(version));
 	if (ret != 0 || version > MAX_TZ_VERSION) {
 		pr_err(TAG "tz_init failed\n");

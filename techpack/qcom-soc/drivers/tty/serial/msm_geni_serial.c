@@ -1578,7 +1578,7 @@ static int vote_clock_off(struct uart_port *uport, bool force)
 	if (ret) {
 		UART_LOG_DBG(port->ipc_log_pwr, uport->dev,
 			"%s wait_for_transfer_inflight return ret: %d", __func__, ret);
-		/* a52sxq: force = 5.4 behaviour (log only, the vote is always dropped) */
+		/* a73xq: force = 5.4 behaviour (log only, the vote is always dropped) */
 		if (!force)
 			return -EAGAIN;
 	}
@@ -1606,7 +1606,7 @@ static int msm_geni_serial_ioctl(struct uart_port *uport, unsigned int cmd,
 	UART_LOG_DBG(port->ipc_log_misc, uport->dev,
 		     "%s:%s cmd 0x%x\n", __func__, current->comm, cmd);
 	/*
-	 * a52sxq: the 5.4 driver also took the generic TIOCPMGET/PUT/ACT numbers (0x544D-0x544F,
+	 * a73xq: the 5.4 driver also took the generic TIOCPMGET/PUT/ACT numbers (0x544D-0x544F,
 	 * asm-generic/ioctls.h of the 5.4 tree); vendor BT HALs built against 5.4 may use them.
 	 * Without this their UART clock votes fail and the port can suspend in the middle of the
 	 * BT patch download ("PatchDnldStuck", 6.12 run ab-s54).
@@ -1629,7 +1629,7 @@ static int msm_geni_serial_ioctl(struct uart_port *uport, unsigned int cmd,
 
 		ret = vote_clock_off(uport, false);
 		/*
-		 * a52sxq: the 5.4 driver never failed a PUT because of RX in flight, and HALs
+		 * a73xq: the 5.4 driver never failed a PUT because of RX in flight, and HALs
 		 * built against it (legacy 0x544E) do not retry: a lost PUT leaves the clock
 		 * vote and the geni_wake wakeup source held until the next full ON/OFF cycle.
 		 * Retry for up to ~20 ms, then drop the vote anyway as 5.4 did.
@@ -6209,7 +6209,7 @@ static int msm_geni_serial_read_dtsi(struct platform_device *pdev,
 	bool is_console = dev_port->is_console;
 	u32 wake_char = 0;
 
-	/* a52sxq: wrapper by qcom,wrapper-core phandle (5.4 layout) or the parent */
+	/* a73xq: wrapper by qcom,wrapper-core phandle (5.4 layout) or the parent */
 	dev_port->wrapper_dev = geni_se_common_wrapper_dev(&pdev->dev);
 	dev_port->serial_rsc.wrapper_dev = dev_port->wrapper_dev;
 	dev_port->serial_rsc.ctrl_dev = &pdev->dev;
