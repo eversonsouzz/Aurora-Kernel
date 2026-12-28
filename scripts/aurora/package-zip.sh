@@ -82,11 +82,14 @@ GIT_REV=$(git -C "$TOP" rev-parse --short=8 HEAD 2>/dev/null || echo "nogit")
 REL_TAG="${NAME#aurora-}"
 REL_TAG="${REL_TAG%-ksu}"
 BASE_VER="${REL_TAG%-kmi*}"
-# Look like a stock GKI phone kernel (6.12.x-android16-Aurora-vX.Y-g<hash>-4k): no
-# KMI number or flavor/ROM name in Settings -> About phone -> Kernel version.
-UTS_REL="${KVER}-android16-Aurora-${BASE_VER}-g${GIT_REV}-4k"
-UTS_VER="#1 SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
-echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL"
+KMI_GEN=$(sed -n 's/^KMI_GENERATION=\([0-9][0-9]*\).*/\1/p' "$TOP/build.config.constants" "$TOP/bazel/constants.scl" 2>/dev/null | head -n 1)
+KMI_GEN=${KMI_GEN:-7}
+BUILD_NUM=${BUILD_NUM:-${GITHUB_RUN_NUMBER:-1}}
+# Stock GKI style with KMI generation and dynamic CI build number
+# (e.g. 6.12.97-android16-7-Aurora-v2.1-g<hash>-4k, #115 SMP PREEMPT ...).
+UTS_REL="${KVER}-android16-${KMI_GEN}-Aurora-${BASE_VER}-g${GIT_REV}-4k"
+UTS_VER="#${BUILD_NUM} SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
+echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL ($UTS_VER)"
 
 # Stamp init_uts_ns.name.{release,version} in the staged Image so uname -r,
 # /proc/version, Settings -> About Phone, and KernelSU Manager display the exact
@@ -579,10 +582,10 @@ fi
 
 if [ "$FLAVOR" = "aosp" ]; then
 	ZK="Aurora-Kernel-${VER_TAG}-aosp-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP ($KREL)"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} AOSP ($UTS_REL)"
 else
 	ZK="Aurora-Kernel-${VER_TAG}-oneui-a73xq-twrp.zip"
-	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI ($KREL)"
+	TITLE_INSTALL="Aurora Kernel ${VER_TAG} OneUI ($UTS_REL)"
 fi
 
 IMG_WORK=$ST/imgwork
