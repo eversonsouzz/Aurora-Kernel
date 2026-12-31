@@ -658,11 +658,30 @@ ui_print "********************************************"
 if ! getprop ro.boot.bootloader | grep -qE "A736"; then ui_print "! Not Galaxy A73 5G, aborting"; exit 1; fi
 rm -rf "\$TMPDIR" && mkdir -p "\$TMPDIR"
 unzip -o "\$ZIPFILE" "images/boot.img" "images/vendor_boot.img" "images/dtbo.img" -d "\$TMPDIR" >/dev/null || exit 1
+wipe_tail() {
+  dev="\$1"
+  real=\$(readlink -f "\$dev" 2>/dev/null || echo "\$dev")
+  blk=\$(basename "\$real")
+  sz_4k=""
+  if [ -r "/sys/class/block/\$blk/size" ]; then
+    sz_512=\$(cat "/sys/class/block/\$blk/size" 2>/dev/null)
+    [ -n "\$sz_512" ] && sz_4k=\$(( sz_512 / 8 ))
+  elif command -v blockdev >/dev/null 2>&1; then
+    sz_b=\$(blockdev --getsize64 "\$dev" 2>/dev/null || echo 0)
+    sz_4k=\$(( sz_b / 4096 ))
+  fi
+  if [ -n "\$sz_4k" ] && [ "\$sz_4k" -gt 16 ]; then
+    dd if=/dev/zero of="\$dev" bs=4096 seek=\$(( sz_4k - 16 )) count=16 conv=notrunc 2>/dev/null || true
+  fi
+}
 set_progress 20; ui_print "- Flashing boot.img..."
+wipe_tail "/dev/block/bootdevice/by-name/boot"
 dd if="\$TMPDIR/images/boot.img" of="/dev/block/bootdevice/by-name/boot" bs=4M || exit 1
 set_progress 50; ui_print "- Flashing dtbo.img..."
+wipe_tail "/dev/block/bootdevice/by-name/dtbo"
 dd if="\$TMPDIR/images/dtbo.img" of="/dev/block/bootdevice/by-name/dtbo" bs=4M || exit 1
 set_progress 80; ui_print "- Flashing vendor_boot.img..."
+wipe_tail "/dev/block/bootdevice/by-name/vendor_boot"
 dd if="\$TMPDIR/images/vendor_boot.img" of="/dev/block/bootdevice/by-name/vendor_boot" bs=4M || exit 1
 sync; set_progress 100; rm -rf "\$TMPDIR"
 ui_print "$TITLE_INSTALL installed successfully!"
