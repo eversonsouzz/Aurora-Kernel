@@ -669,8 +669,8 @@ static int mem_buf_lend_internal(struct dma_buf *dmabuf,
 	 * whether they require cache maintenance prior to caling this function
 	 * for backwards compatibility with ion we will always do CMO.
 	 */
-	dma_map_sgtable(mem_buf_dev, vmperm->sgt, DMA_TO_DEVICE, 0);
-	dma_unmap_sgtable(mem_buf_dev, vmperm->sgt, DMA_TO_DEVICE, 0);
+	dma_map_sgtable(mem_buf_dev, vmperm->sgt, DMA_BIDIRECTIONAL, 0);
+	dma_unmap_sgtable(mem_buf_dev, vmperm->sgt, DMA_BIDIRECTIONAL, 0);
 
 	ret = mem_buf_vmperm_resize(vmperm, arg->nr_acl_entries);
 	if (ret)
