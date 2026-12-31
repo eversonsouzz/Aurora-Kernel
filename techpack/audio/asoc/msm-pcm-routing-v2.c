@@ -37194,6 +37194,15 @@ static const struct snd_soc_dapm_route intercon[] = {
 	{"LSM1 Mixer", "VA_CDC_DMA_TX_2", "VA_CDC_DMA_TX_2"},
 	{"LSM1 Mixer", "TX_CDC_DMA_TX_3", "TX_CDC_DMA_TX_3"},
 	{"LSM1_UL_HL", NULL, "LSM1 Mixer"},
+	/* Linux 6.18 strict DPCM: keep VA_CDC_DMA_TX_0 bound for LSM open() */
+	{"LSM1_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM2_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM3_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM4_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM5_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM6_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM7_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
+	{"LSM8_UL_HL", NULL, "VA_CDC_DMA_TX_0"},
 
 	{"LSM2 Mixer", "SLIMBUS_0_TX", "SLIMBUS_0_TX"},
 	{"LSM2 Mixer", "SLIMBUS_1_TX", "SLIMBUS_1_TX"},
