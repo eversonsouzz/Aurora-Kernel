@@ -486,12 +486,12 @@
 			#size-cells = <0>;
 
 			qcom,speed-bin = <117>;
-			qcom,initial-pwrlevel = <4>;
+			qcom,initial-pwrlevel = <2>;
 
-			/* OC 560 MHz @ stock SVS_L1 + maxed DDR7/DDR8 bandwidth */
+			/* Stock 550 MHz @ SVS_L1 + maxed DDR7/DDR8 bandwidth */
 			qcom,gpu-pwrlevel@0 {
 				reg = <0>;
-				qcom,gpu-freq = <560000000>;
+				qcom,gpu-freq = <550000000>;
 				qcom,level = <RPMH_REGULATOR_LEVEL_SVS_L1>;
 
 				qcom,bus-freq-ddr7 = <11>;
@@ -505,10 +505,10 @@
 				qcom,acd-level = <0x802B5FFD>;
 			};
 
-			/* Undervolted sustained gaming tier: 500 MHz @ SVS (stock 450 MHz rail) */
+			/* Stock 450 MHz @ SVS (matches PixelOS powerhint) */
 			qcom,gpu-pwrlevel@1 {
 				reg = <1>;
-				qcom,gpu-freq = <500000000>;
+				qcom,gpu-freq = <450000000>;
 				qcom,level = <RPMH_REGULATOR_LEVEL_SVS>;
 
 				qcom,bus-freq-ddr7 = <10>;
@@ -551,23 +551,6 @@
 				qcom,bus-freq-ddr8 = <4>;
 				qcom,bus-min-ddr8 = <3>;
 				qcom,bus-max-ddr8 = <8>;
-
-				qcom,acd-level = <0x882F5FFD>;
-			};
-
-			/* Low-power idle/UI floor: 220 MHz @ LOW_SVS */
-			qcom,gpu-pwrlevel@4 {
-				reg = <4>;
-				qcom,gpu-freq = <220000000>;
-				qcom,level = <RPMH_REGULATOR_LEVEL_LOW_SVS>;
-
-				qcom,bus-freq-ddr7 = <2>;
-				qcom,bus-min-ddr7 = <1>;
-				qcom,bus-max-ddr7 = <8>;
-
-				qcom,bus-freq-ddr8 = <2>;
-				qcom,bus-min-ddr8 = <1>;
-				qcom,bus-max-ddr8 = <7>;
 
 				qcom,acd-level = <0x882F5FFD>;
 			};
