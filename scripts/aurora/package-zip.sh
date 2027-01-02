@@ -25,7 +25,7 @@ PROCA_MAGIC=${PROCA_MAGIC:-1}
 SHM_BRIDGE_OFF=${SHM_BRIDGE_OFF:-1}
 ICE_RAW=${ICE_RAW:-1}
 GPU_BUSY_UP=${GPU_BUSY_UP:-75}
-NAME=${1:-aurora-v2.1}
+NAME=${1:-aurora-v2.2}
 OUT=${2:-$TOP/out-aurora}
 
 die() { printf "package-zip: %b\n" "$*" >&2; exit 1; }
@@ -91,7 +91,7 @@ done
 KMI_GEN=${KMI_GEN:-7}
 BUILD_NUM=${BUILD_NUM:-${GITHUB_RUN_NUMBER:-1}}
 # Stock GKI style with KMI generation and dynamic CI build number
-# (e.g. 6.12.97-android16-7-Aurora-v2.1-g<hash>-4k, #115 SMP PREEMPT ...).
+# (e.g. 6.12.97-android16-7-Aurora-v2.2-g<hash>-4k, #115 SMP PREEMPT ...).
 UTS_REL="${KVER}-android16-${KMI_GEN}-Aurora-${BASE_VER}-g${GIT_REV}-4k"
 UTS_VER="#${BUILD_NUM} SMP PREEMPT $(LC_ALL=C date -u '+%a %b %d %H:%M:%S UTC %Y')"
 echo "== kernel release: $KREL -> stamped uname -r: $UTS_REL ($UTS_VER)"
