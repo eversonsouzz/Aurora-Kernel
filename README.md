@@ -35,8 +35,8 @@ Clean, self-contained **Linux 6.12.97 (ACK `android16-6.12-2026-12_r7` GKI KMI 7
 | --- | --- | --- | --- | --- |
 | [**`oneui`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui) *(default)* | Samsung One UI (UN1CA / stock-based) | Direct TWRP zip (`boot.img`, `vendor_boot.img`, `dtbo.img`) + One UI compat + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** on One UI 8 & 9 (3rd-party AnyKernel3 verified on One UI 9) |
 | [**`aosp`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp) | AOSP / LineageOS (`sm7325`) | Unified direct TWRP zip + AOSP `fstab.qcom` + LineageOS UDFPS/FOD + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — verified on AOSP (Android 16/17) & 3rd-party AnyKernel3 |
-| [**`oneui-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-ksu) | Samsung One UI (UN1CA / stock-based) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`560/500/380/315/220 MHz`, max DDR, SSRM compat) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — One UI + pre-patched KSU LKM + GPU OC/UV |
-| [**`aosp-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-ksu) | AOSP / LineageOS (`sm7325`) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`560/500/380/315/220 MHz`, max DDR) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — AOSP + pre-patched KSU LKM + GPU OC/UV |
+| [**`oneui-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/oneui-ksu) | Samsung One UI (UN1CA / stock-based) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`550/450/380/315 MHz`, max DDR, SSRM compat) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — One UI + pre-patched KSU LKM + GPU OC/UV |
+| [**`aosp-ksu`**](https://github.com/eversonsouzz/Aurora-Kernel/tree/aosp-ksu) | AOSP / LineageOS (`sm7325`) | Official KernelSU LKM (`android16-6.12`) + GPU OC/UV (`550/450/380/315 MHz`, max DDR) + Multi-zRAM | **100% strict `android16-6.12` KMI audited** | **Stable** — AOSP + pre-patched KSU LKM + GPU OC/UV |
 
 ## Guides & Documentation
 
