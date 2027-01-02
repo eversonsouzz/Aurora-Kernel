@@ -107,12 +107,24 @@ static void walt_guard_fn(struct work_struct *w)
 		pr_info("a73xq_dsp_boot: walt guard: %u policy(ies) not on walt, cpufreq rows applied again (%u ok, time %u)\n",
 			bad, ok, walt_guard_reapplied);
 	}
-	/* Aurora v1.1: post_boot/PerfHAL overwrites input_boost_ms back to 150 at boot_completed; keep it off */
-	if (a73_sysctl_read("/proc/sys/walt/input_boost/input_boost_ms", cur, sizeof(cur)) > 0 &&
-	    strcmp(strim(cur), "0")) {
-		a73_sysctl_write("/proc/sys/walt/input_boost/input_boost_freq", "0 0 0 0 0 0 0 0");
-		a73_sysctl_write("/proc/sys/walt/input_boost/input_boost_ms", "0");
-		pr_info("a73xq_dsp_boot: walt guard: input_boost_ms was '%s', reset to 0\n", strim(cur));
+	/* Guard input_boost_ms against post_boot/PerfHAL resets using the flavor's configured target */
+	{
+		const char *want_ms = "0";
+		const char *want_freq = "0 0 0 0 0 0 0 0";
+
+		for (i = 0; i < ARRAY_SIZE(a73_tunables); i++) {
+			if (!strcmp(a73_tunables[i].path, "/proc/sys/walt/input_boost/input_boost_ms"))
+				want_ms = a73_tunables[i].val;
+			else if (!strcmp(a73_tunables[i].path, "/proc/sys/walt/input_boost/input_boost_freq"))
+				want_freq = a73_tunables[i].val;
+		}
+		if (a73_sysctl_read("/proc/sys/walt/input_boost/input_boost_ms", cur, sizeof(cur)) > 0 &&
+		    strcmp(strim(cur), want_ms)) {
+			a73_sysctl_write("/proc/sys/walt/input_boost/input_boost_freq", want_freq);
+			a73_sysctl_write("/proc/sys/walt/input_boost/input_boost_ms", want_ms);
+			pr_info("a73xq_dsp_boot: walt guard: input_boost_ms was '%s', restored to %s\n",
+				strim(cur), want_ms);
+		}
 	}
 	schedule_delayed_work(&walt_guard_work, 10 * HZ);
 }
